@@ -1,5 +1,7 @@
 name: APK de Android
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -21,3 +23,12 @@ jobs:
         with:
           name: mis-finanzas-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+      # Enlace fijo de descarga. Solo con la firma estable y desde main.
+      - name: Publicar APK
+        if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}', KEYSTORE: '${{ secrets.ANDROID_KEYSTORE_B64 }}' }
+        run: |
+          [ -n "$KEYSTORE" ] || exit 0
+          cp android/app/build/outputs/apk/debug/app-debug.apk mis-finanzas.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --latest --title "Mis finanzas para Android" --notes "Descargá mis-finanzas.apk e instalala encima de la anterior."
+          gh release upload apk mis-finanzas.apk --clobber

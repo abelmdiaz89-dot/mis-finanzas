@@ -11,7 +11,7 @@ SECCIONES = [
 
  ('Instalar y actualizar', [
    ('h', 'Android'),
-   ('l', ['En el celular abrí github.com/abelmdiaz89-dot/mis-finanzas e iniciá sesión en GitHub.', 'Tocá Actions (puede estar en el menú de tres puntos) y elegí "APK de Android".', 'Abrí la primera ejecución con tilde verde.', 'Abajo, en Artifacts, tocá "mis-finanzas-apk" y esperá la descarga.', 'Abrí el archivo ZIP, extraelo y tocá el archivo .apk.', 'Si Android lo pide, permití instalar apps desde esa aplicación y tocá Instalar.']),
+   ('l', ['En el celular tocá este enlace: github.com/abelmdiaz89-dot/mis-finanzas/releases/latest/download/mis-finanzas.apk', 'Esperá la descarga y abrí el archivo (está en Descargas).', 'Si Android lo pide, permití instalar apps desde esa aplicación.', 'Tocá Instalar (o Actualizar) y abrí la app.']),
    ('p', 'Para actualizar repetí los mismos pasos e instalá encima. No desinstales la app: perderías lo que no esté sincronizado o copiado.'),
    ('h', 'iPhone'),
    ('l', ['Abrí en Safari: abelmdiaz89-dot.github.io/mis-finanzas', 'Tocá el botón Compartir (cuadrado con flecha).', 'Elegí "Agregar a inicio" y confirmá.', 'Abrí siempre la app desde el ícono nuevo e iniciá sesión ahí.']),

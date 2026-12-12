@@ -53,15 +53,11 @@ RUTINA RECOMENDADA
 
 ANDROID
 
-1) En el celular abrí github.com/abelmdiaz89-dot/mis-finanzas e iniciá sesión en
-   GitHub.
-2) Tocá Actions (puede estar en el menú de tres puntos) y elegí "APK de
-   Android".
-3) Abrí la primera ejecución con tilde verde.
-4) Abajo, en Artifacts, tocá "mis-finanzas-apk" y esperá la descarga.
-5) Abrí el archivo ZIP, extraelo y tocá el archivo .apk.
-6) Si Android lo pide, permití instalar apps desde esa aplicación y tocá
-   Instalar.
+1) En el celular tocá este enlace: github.com/abelmdiaz89-dot/mis-
+   finanzas/releases/latest/download/mis-finanzas.apk
+2) Esperá la descarga y abrí el archivo (está en Descargas).
+3) Si Android lo pide, permití instalar apps desde esa aplicación.
+4) Tocá Instalar (o Actualizar) y abrí la app.
 
 Para actualizar repetí los mismos pasos e instalá encima. No desinstales la app:
 perderías lo que no esté sincronizado o copiado.
