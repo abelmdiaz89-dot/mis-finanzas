@@ -4,6 +4,7 @@ import { tokens, type Draft, type Result } from '../../core/parser';
 import type { Card, Due, Plan, Recurring } from '../../core/agenda';
 import type { AiSettings } from '../../core/assistant';
 import type { SyncState } from '../../core/sync';
+import type { ItemMeta } from '../../core/items';
 import type { Budget, Category, Currency, Goal, Tx } from '../../core/types';
 
 export type Reply =
@@ -20,11 +21,13 @@ export interface State {
   cards: Card[]; plans: Plan[]; recurring: Recurring[];
   sync: SyncState | null;
   shared: Tx[];                           // movimientos de otras personas que los candados permiten ver
+  itemMeta: ItemMeta;                     // versión sincronizada de objetivos, tarjetas, etc.
+  groupSpent: { month: string; cats: Record<string, number> } | null;   // total del grupo por rubro
 }
 
 const fresh = (): State => ({
   txs: [], categories: defaultCategories(), learned: {}, budgets: [], goals: [], messages: [], rates: {}, theme: 'auto',
-  money: {}, alerted: {}, ai: { mode: 'auto', online: 'gemini', manual: 'rules', localModel: 'qwen' }, sync: null, shared: [], cards: [], plans: [], recurring: [],
+  money: {}, alerted: {}, ai: { mode: 'auto', online: 'gemini', manual: 'rules', localModel: 'qwen' }, sync: null, shared: [], itemMeta: {}, groupSpent: null, cards: [], plans: [], recurring: [],
 });
 
 export const today = () => {
@@ -170,11 +173,11 @@ export function parseBackup(text: string): State {
   const j = JSON.parse(text);
   const okTx = (t: Tx) => typeof t.id === 'string' && Number.isInteger(t.amountMinor) && t.amountMinor > 0 && /^\d{4}-\d\d-\d\d$/.test(t.date);
   if (!j || !Array.isArray(j.txs) || !Array.isArray(j.categories) || !j.txs.every(okTx)) throw new Error('El archivo no es una copia válida.');
-  return { ...fresh(), ...j, sync: null, shared: [] };
+  return { ...fresh(), ...j, sync: null, shared: [], itemMeta: {}, groupSpent: null };
 }
 export const replaceAll = (s: State) => update(() => s);
 // La copia no incluye claves de IA (se guardan aparte), ni datos de la cuenta, ni nada de la otra persona.
-export const exportState = () => JSON.stringify({ ...state, sync: null, shared: [] }, null, 1);
+export const exportState = () => JSON.stringify({ ...state, sync: null, shared: [], itemMeta: {}, groupSpent: null }, null, 1);
 export const getState = () => state;
 export const onChange = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 

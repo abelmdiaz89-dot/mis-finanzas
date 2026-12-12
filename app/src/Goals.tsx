@@ -5,6 +5,7 @@ import { Calendar } from './Calendar';
 import { Cards } from './Cards';
 import { peekView } from './nav';
 import { Cash } from './Cash';
+import { Share } from './Share';
 import { saveTx, today, txFromDraft, uid, update, useStore } from './store';
 import { Confirm, Field, Sheet, catName, fromMinor, money, toMinor } from './ui';
 
@@ -60,7 +61,7 @@ function GoalsList({ tabs }: { tabs: React.ReactNode }) {
   const [edit, setEdit] = useState<Goal | null>(null);
   const blank = (extra: Partial<Goal> = {}): Goal => ({ id: uid(), name: '', targetMinor: 0, initialMinor: 0, monthlyMinor: null, targetDate: null, priority: 2, ...extra });
   const proposal = emergencyFundProposal(state.txs, today());
-  const budgets = budgetStatus(state.budgets, state.txs, today());
+  const budgets = budgetStatus(state.budgets, state.txs, today(), state.groupSpent ?? undefined);
   const [cat, setCat] = useState('alim');
   const [limit, setLimit] = useState('');
   const suggestion = suggestBudget(state.txs, cat, today());
@@ -83,12 +84,15 @@ function GoalsList({ tabs }: { tabs: React.ReactNode }) {
         <p>{money(p.saved)} de {money(g.targetMinor)} ({p.pct.toFixed(0)}%)</p>
         {p.monthly !== null && p.remaining > 0 && <p>{money(p.monthly)} por mes · {money(p.weekly!)} por semana · {money(p.daily!)} por día · unos {Math.ceil(p.months!)} mes(es)</p>}
         <small className="muted">{p.basis}</small>
+        {!!g.othersMinor && <p className="muted">Incluye {money(g.othersMinor)} que aportó la otra persona.</p>}
+        <Share item={g} onChange={priv => update(s => ({ goals: s.goals.map(x => x.id === g.id ? { ...x, private: priv } : x) }))} />
         <Contribute goal={g} />
       </div>;
     })}
     <button className="primary" onClick={() => setEdit(blank())}>Nuevo objetivo</button>
 
     <h3>Presupuestos del mes</h3>
+    {state.sync && <p className="muted">Son compartidos: cuentan el gasto de los dos.</p>}
     {budgets.map(b => <div key={b.categoryId} className="card">
       <div className="row between"><b>{catName(state.categories, b.categoryId)}</b>
         <Confirm label="Quitar" onYes={() => update(s => ({ budgets: s.budgets.filter(x => x.categoryId !== b.categoryId) }))} /></div>
@@ -100,7 +104,7 @@ function GoalsList({ tabs }: { tabs: React.ReactNode }) {
       e.preventDefault();
       const a = toMinor(limit);
       if (!a) return;
-      update(s => ({ budgets: [...s.budgets.filter(x => x.categoryId !== cat), { categoryId: cat, monthlyMinor: a }] }));
+      update(s => ({ budgets: [...s.budgets.filter(x => x.categoryId !== cat), { ...s.budgets.find(x => x.categoryId === cat), categoryId: cat, monthlyMinor: a }] }));
       setLimit('');
     }}>
       <Field label="Categoría"><select value={cat} onChange={e => setCat(e.target.value)}>

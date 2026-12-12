@@ -30,8 +30,11 @@ export interface Tx {
   deletedAt: string | null;
 }
 
-export interface Budget { categoryId: string; monthlyMinor: number }
+export interface Budget { categoryId: string; monthlyMinor: number; owner?: string; private?: boolean }
+export interface Owned { owner?: string; private?: boolean }   // private = no se comparte con el grupo
 export interface Goal {
   id: string; name: string; targetMinor: number; initialMinor: number;
   monthlyMinor: number | null; targetDate: string | null; priority: number;
+  owner?: string; private?: boolean;
+  by?: Record<string, number>; othersMinor?: number;   // aportes de cada persona; lo aportado por los demás
 }

@@ -1,6 +1,6 @@
 # Texto del manual: única fuente para Word, PDF y TXT. ('p', texto) párrafo, ('l', [..]) pasos, ('img', nombre) captura.
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.4, diciembre de 2026.'
+INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.5, diciembre de 2026.'
 SECCIONES = [
  ('Cómo moverse por la app', [
    ('p', 'El menú de abajo tiene cinco botones: Estadísticas, Movimientos, Inicio (al medio), Objetivos y Configuración. El botón redondo con la cabeza de robot es el asistente y aparece en todas las pantallas.')]),
@@ -31,8 +31,10 @@ SECCIONES = [
    ('p', 'Importante: cada cuota cuenta como gasto cuando la marcás pagada. No anotes además la compra ni el pago del resumen en el chat, para no contar dos veces. Si ya anotaste una compra en cuotas, usá el botón "A (tarjeta)" para pasarla. El capital pendiente del préstamo es una aproximación; el banco puede amortizar distinto.'),
    ('img', 'tarjetas')]),
  ('El asistente (robot)', [
-   ('l', ['Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en huevos?", "¿qué vence?", "¿cuánto debo de la tarjeta?".', 'Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".', 'Para ubicarte: "¿dónde están los candados?" o "¿cómo exporto a PDF?". El botón debajo de la respuesta te lleva.', 'Para anotar: "anotá 5000 de pan".', 'Arrastralo con el dedo para ponerlo donde no te moleste.']),
-   ('p', 'Las cifras, el dólar y la ayuda los responde la app, sin modelo. Para preguntas libres configurá Gemini (con wifi) o descargá el modelo del teléfono en Configuración > Asistente de IA. Lo que escribe un modelo puede tener errores. Las respuestas sobre gastos usan lo que ves en tu teléfono, no el detalle bloqueado de la otra persona.')]),
+   ('l', ['Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en huevos?", "¿qué vence?".', 'Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".', 'Para ubicarte: "¿dónde están los candados?". El botón debajo de la respuesta te lleva.', 'Para anotar: "anotá 5000 de pan".', 'El tacho de arriba borra la conversación.', 'Arrastralo con el dedo para ponerlo donde no te moleste.']),
+   ('p', 'Para que entienda las preguntas de cualquier forma, pegá en Configuración > Asistente de IA una clave de Gemini (gratis en aistudio.google.com/apikey), en cada teléfono. Gemini interpreta la pregunta y las cifras las calcula la app. Recibe tu pregunta y un resumen de totales, sin descripciones; en el plan gratuito, Google puede usar y revisar lo enviado. Sin clave, el robot entiende las preguntas más comunes. En modo Automático usa Gemini con wifi; si el teléfono no informa la red (iPhone) y no hay modelo descargado, también.')]),
+ ('Lo que se comparte entre los dos', [
+   ('p', 'Con la cuenta creada se sincronizan objetivos, presupuestos, tarjetas, préstamos y gastos fijos. En cada objetivo, tarjeta, préstamo o gasto fijo podés tocar "Compartido" para dejarlo en "Solo mío". Los presupuestos son siempre compartidos y cuentan el gasto de los dos. La "Plata de este mes" es de cada uno. Los movimientos siguen protegidos por los candados.')]),
  ('Cuenta, sincronización y candados', [
    ('l', ['En Configuración > Cuenta y sincronización cargá la dirección y la clave pública del servidor (ver la guía de puesta en marcha).', 'Cada persona crea su cuenta.', 'Una toca "Crear grupo" e "Invitar", y le pasa el código a la otra, que toca "Unirme".', 'Para ver lo compartido tocá Estadísticas > Nosotros.', 'En un rubro tocá "Pedir". La otra persona toca "Aceptar" y recién ahí se abre el detalle.', 'Cualquiera puede tocar "Cerrar" para volver a bloquearlo.']),
    ('p', 'Se sincronizan movimientos y categorías. Objetivos, presupuestos, plata del mes, tarjetas, préstamos y gastos fijos quedan en cada teléfono.')]),

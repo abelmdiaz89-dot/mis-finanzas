@@ -2,6 +2,8 @@
 import pg from 'pg';
 import { afterAll, describe, expect, it } from 'vitest';
 import { defaultCategories } from '../../core/categories';
+import { syncItems, type ItemBackend, type Items } from '../../core/items';
+import { planDues } from '../../core/agenda';
 import { sync, type Backend, type SyncState } from '../../core/sync';
 import type { Tx } from '../../core/types';
 
@@ -84,5 +86,59 @@ describe.skipIf(!host)('sincronización entre dos personas', () => {
     a = await sync(backend(ca), { ...a, categories: a.categories.filter(c => c.id !== 'peaje').map(c => (c.id === 'super' ? { ...c, name: 'Súper' } : c)) }, a.state);
     b = await sync(backend(cb), b, b.state);
     expect([b.categories.find(c => c.id === 'super')?.name, b.categories.some(c => c.id === 'peaje')]).toEqual(['Súper', false]);
+
+    // ---- objetivos, tarjetas y gastos fijos ----
+    const items = (c: pg.Client): ItemBackend => ({
+      items: async id => (await c.query('select group_id,id,kind,owner_id,shared,data,version,deleted from public.shared_items where group_id = $1', [id])).rows,
+      insertItem: async row => { await insert(c, 'shared_items', row); },
+      updateItem: async (row, version) => {
+        const { id, group_id, owner_id: _o, kind: _k, ...change } = row;
+        return set(c, 'shared_items', change, { group_id, id, version });
+      },
+    });
+    const none: Items = { goals: [], budgets: [], cards: [], plans: [], recurring: [] };
+    const ids = cats.map(c => c.id);
+    const runner = (c: pg.Client, userId: string) => {
+      let meta = {};
+      return async (local: Items, txs: Tx[] = []) => {
+        const r = await syncItems(items(c), local, txs, ids, { userId, groupId: g, meta });
+        meta = r.meta; expect(r.skipped).toBe(0); return r.items;
+      };
+    };
+    const sa = runner(ca, A), sb = runner(cb, B);
+    const goal = { id: 'meta', name: 'Viaje', targetMinor: 1000, initialMinor: 0, monthlyMinor: null, targetDate: null, priority: 2 };
+    const fixed = { id: 'alq1', name: 'Alquiler', amountMinor: 500, categoryId: 'alq', day: 5, since: '2026-12', paid: {} };
+    const secret = { id: 'card1', name: 'Regalo', limitMinor: 100, closeDay: 1, dueDay: 10, private: true };
+    let ia = await sa({ ...none, goals: [goal], recurring: [fixed], cards: [secret], budgets: [{ categoryId: 'alim', monthlyMinor: 900 }] });
+    let ib = await sb(none);
+    expect([ib.goals.length, ib.recurring[0].categoryId, ib.budgets[0].categoryId, ib.cards.length]).toEqual([1, 'alq', 'alim', 0]);
+
+    // B paga el alquiler y aporta; A lo ve sin ver el movimiento
+    const pay = tx('bbbbbbbb-0000-4000-8000-000000000002', {});
+    const save = tx('bbbbbbbb-0000-4000-8000-000000000003', { kind: 'saving', goalId: 'meta', amountMinor: 300 });
+    ib = await sb({ ...ib, recurring: [{ ...ib.recurring[0], paid: { '2026-12': pay.id } }] }, [pay, save]);
+    ia = await sa(ia);
+    expect(ia.recurring[0].paid['2026-12']).toBe(pay.id);
+    expect(ia.goals[0].othersMinor).toBe(300);
+    // los dos aportan: no se pisan
+    const mineSave = tx('aaaaaaaa-0000-4000-8000-000000000009', { kind: 'saving', goalId: 'meta', amountMinor: 50 });
+    ia = await sa(ia, [mineSave]);
+    ib = await sb(ib, [pay, save]);
+    expect([ib.goals[0].othersMinor, ia.goals[0].othersMinor]).toEqual([50, 300]);
+    // B borra su pago: vuelve a pendiente en el teléfono de A
+    const gone = { ...pay, deletedAt: '2026-12-11T00:00:00.000Z' };
+    ib = await sb(ib, [gone, save]);
+    ia = await sa(ia, [mineSave]);
+    expect(ia.recurring[0].paid['2026-12']).toBe(`!${pay.id}`);
+    expect(planDues({ id: 'x', type: 'loan', cardId: null, name: 'x', categoryId: 'x', installmentMinor: 1, count: 1, firstDue: '2026-12-01', principalMinor: 1, paid: { 0: `!${pay.id}` }, skipped: 0 }, [])[0].paid).toBe(false);
+
+    // dejar de compartir y borrar
+    ia = await sa({ ...ia, goals: [{ ...ia.goals[0], private: true }], recurring: [] }, [mineSave]);
+    ib = await sb(ib, [gone, save]);
+    expect([ib.goals.length, ib.recurring.length]).toEqual([0, 0]);
+    expect(ia.goals).toHaveLength(1);
+    // la otra persona no puede leer lo "solo mío" ni hacerlo compartido
+    expect((await cb.query("select count(*)::int n from public.shared_items where not shared")).rows[0].n).toBe(0);
+    expect((await cb.query("update public.shared_items set shared = true, version = version + 1 where id = 'card1'")).rowCount).toBe(0);
   });
 });

@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos
-de ejemplo. Versión 0.4, diciembre de 2026.
+de ejemplo. Versión 0.5, diciembre de 2026.
 
 1. CÓMO MOVERSE POR LA APP
 
@@ -95,20 +95,31 @@ distinto.
 9. EL ASISTENTE (ROBOT)
 
 1) Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en
-   huevos?", "¿qué vence?", "¿cuánto debo de la tarjeta?".
+   huevos?", "¿qué vence?".
 2) Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".
-3) Para ubicarte: "¿dónde están los candados?" o "¿cómo exporto a PDF?". El
-   botón debajo de la respuesta te lleva.
+3) Para ubicarte: "¿dónde están los candados?". El botón debajo de la respuesta
+   te lleva.
 4) Para anotar: "anotá 5000 de pan".
-5) Arrastralo con el dedo para ponerlo donde no te moleste.
+5) El tacho de arriba borra la conversación.
+6) Arrastralo con el dedo para ponerlo donde no te moleste.
 
-Las cifras, el dólar y la ayuda los responde la app, sin modelo. Para preguntas
-libres configurá Gemini (con wifi) o descargá el modelo del teléfono en
-Configuración > Asistente de IA. Lo que escribe un modelo puede tener errores.
-Las respuestas sobre gastos usan lo que ves en tu teléfono, no el detalle
-bloqueado de la otra persona.
+Para que entienda las preguntas de cualquier forma, pegá en Configuración >
+Asistente de IA una clave de Gemini (gratis en aistudio.google.com/apikey), en
+cada teléfono. Gemini interpreta la pregunta y las cifras las calcula la app.
+Recibe tu pregunta y un resumen de totales, sin descripciones; en el plan
+gratuito, Google puede usar y revisar lo enviado. Sin clave, el robot entiende
+las preguntas más comunes. En modo Automático usa Gemini con wifi; si el
+teléfono no informa la red (iPhone) y no hay modelo descargado, también.
 
-10. CUENTA, SINCRONIZACIÓN Y CANDADOS
+10. LO QUE SE COMPARTE ENTRE LOS DOS
+
+Con la cuenta creada se sincronizan objetivos, presupuestos, tarjetas, préstamos
+y gastos fijos. En cada objetivo, tarjeta, préstamo o gasto fijo podés tocar
+"Compartido" para dejarlo en "Solo mío". Los presupuestos son siempre
+compartidos y cuentan el gasto de los dos. La "Plata de este mes" es de cada
+uno. Los movimientos siguen protegidos por los candados.
+
+11. CUENTA, SINCRONIZACIÓN Y CANDADOS
 
 1) En Configuración > Cuenta y sincronización cargá la dirección y la clave
    pública del servidor (ver la guía de puesta en marcha).
@@ -123,7 +134,7 @@ bloqueado de la otra persona.
 Se sincronizan movimientos y categorías. Objetivos, presupuestos, plata del mes,
 tarjetas, préstamos y gastos fijos quedan en cada teléfono.
 
-11. CONFIGURACIÓN Y PANEL DE ADMINISTRACIÓN
+12. CONFIGURACIÓN Y PANEL DE ADMINISTRACIÓN
 
 El icono de hoja con flecha, arriba a la derecha, descarga este manual. Desde
 Configuración también se elige el tema, la cotización y las categorías.
@@ -136,7 +147,7 @@ invitar o quitar integrantes, ver los totales y configurar categorías. No
 muestra detalles bloqueados. En la versión web se abre agregando #admin al final
 de la dirección.
 
-12. COPIAS DE SEGURIDAD
+13. COPIAS DE SEGURIDAD
 
 1) En Configuración > Tus datos tocá "Guardar copia de seguridad" y guardá el
    archivo fuera del teléfono.

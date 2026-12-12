@@ -52,10 +52,12 @@ export function periods(today: string, type: 'week' | 'month') {
 
 export const pctChange = (now: number, before: number) => (before > 0 ? ((now - before) / before) * 100 : null);
 
-export function budgetStatus(budgets: Budget[], txs: Tx[], today: string) {
+export function budgetStatus(budgets: Budget[], txs: Tx[], today: string, group?: { month: string; cats: Record<string, number> }) {
   const s = summarize(txs, monthStart(today), monthEnd(today));
   return budgets.map(b => {
-    const spent = s.byCategory.get(b.categoryId) ?? 0;
+    // Presupuesto compartido: cuenta lo de los dos (total del grupo, sin detalle de quién).
+    const both = !b.private && group?.month === today.slice(0, 7) ? group.cats[b.categoryId] ?? 0 : 0;
+    const spent = Math.max(s.byCategory.get(b.categoryId) ?? 0, both);
     const pct = (spent / b.monthlyMinor) * 100;
     const alert = pct >= 100 ? 100 : pct >= 90 ? 90 : pct >= 70 ? 70 : null;
     return { ...b, spent, left: b.monthlyMinor - spent, pct, alert: alert as 70 | 90 | 100 | null };
@@ -80,7 +82,7 @@ export function suggestBudget(txs: Tx[], categoryId: string, today: string): num
 export function goalPlan(goal: Goal, txs: Tx[], today: string) {
   const contributed = active(txs).filter(t => t.goalId === goal.id && (t.kind === 'saving' || t.kind === 'investment'))
     .reduce((a, t) => a + (toARS(t) ?? 0), 0);
-  const saved = goal.initialMinor + contributed;
+  const saved = goal.initialMinor + contributed + (goal.othersMinor ?? 0);
   const remaining = Math.max(0, goal.targetMinor - saved);
   const h = history(txs, today);
   const avgReal = h.length ? Math.round(h.reduce((a, s) => a + s.balance, 0) / h.length) : null;

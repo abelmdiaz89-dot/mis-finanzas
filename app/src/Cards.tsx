@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { cardUsage, firstDueDate, loanSummary, planDues, type Card, type Plan } from '../../core/agenda';
+import { Share } from './Share';
 import { payDue, removeTx, today, uid, update, useStore } from './store';
 import { Confirm, Field, Sheet, catName, money, shortDate, toMinor } from './ui';
 
@@ -78,6 +79,7 @@ export function Cards() {
       <span><b>{p.name}</b><small>{s.paid}/{p.count} pagas · falta {money(s.pending)}{p.type === 'loan' ? ` · capital aprox. ${money(s.capitalLeft)}` : ''}{s.interest ? ` · interés total ${money(s.interest)}` : ''}</small>
         <small>{next ? `Próxima: ${shortDate(next.date)} por ${money(next.amountMinor)} · ${catName(state.categories, p.categoryId)}` : 'Terminado'}</small></span>
       {next && <button className="chip" onClick={() => payDue(next)}>Pagar</button>}
+      {p.type === 'loan' && <Share item={p} onChange={priv => update(x => ({ plans: x.plans.map(y => y.id === p.id ? { ...y, private: priv } : y) }))} />}
       <Confirm label="✕" onYes={() => update(x => ({ plans: x.plans.filter(y => y.id !== p.id) }))} />
     </div>;
   };
@@ -86,7 +88,8 @@ export function Cards() {
     {state.cards.map(c => {
       const u = cardUsage(c, state.plans, state.txs);
       return <div key={c.id} className="card">
-        <b>{c.name}</b>
+        <div className="row between"><b>{c.name}</b>
+          <Share item={c} onChange={priv => update(s => ({ cards: s.cards.map(x => x.id === c.id ? { ...x, private: priv } : x) }))} /></div>
         <p>Disponible {money(u.available)} de {money(c.limitMinor)} · cierra el {c.closeDay}, vence el {c.dueDay}</p>
         <p>Saldo pendiente: {money(u.pending)}</p>
         {state.plans.filter(p => p.cardId === c.id).map(planLine)}

@@ -1,7 +1,9 @@
 // Cuentas y sincronización con Supabase. La privacidad la aplica la base, no este archivo.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { syncItems, type ItemBackend, type ItemRow, type Items } from '../../core/items';
 import { sync, type Backend, type CategoryRow, type Row, type SyncState } from '../../core/sync';
-import { getState, onChange, update } from './store';
+import { uuidFor } from '../../core/sync';
+import { getState, onChange, today, update } from './store';
 
 export interface CloudConfig { url: string; key: string }
 // Proyecto de esta instalación. La clave "publishable" es pública: la protección la dan las políticas de la base.
@@ -53,6 +55,40 @@ function backend(db: SupabaseClient): Backend {
   };
 }
 
+const itemBackend = (db: SupabaseClient): ItemBackend => ({
+  items: async g => check(await db.from('shared_items').select('group_id,id,kind,owner_id,shared,data,version,deleted').eq('group_id', g).limit(1000)) as ItemRow[],
+  insertItem: async row => { check(await db.from('shared_items').insert(row)); },
+  updateItem: async (row, version) => {
+    const { id, group_id, owner_id: _o, kind: _k, ...change } = row;
+    return (check(await db.from('shared_items').update(change).eq('group_id', group_id).eq('id', id).eq('version', version).select('id')) ?? []).length > 0;
+  },
+});
+const KEYS = ['goals', 'budgets', 'cards', 'plans', 'recurring'] as const;
+const itemId = (x: any) => x.id ?? x.categoryId;
+/** Respeta lo que se tocó mientras se sincronizaba (sube en la próxima pasada). */
+function reconcile(now: any[], before: any[], result: any[]) {
+  if (now === before) return result;
+  const old = new Map(before.map(x => [itemId(x), x])), cur = new Map(now.map(x => [itemId(x), x]));
+  const out = result.filter(x => !(old.has(itemId(x)) && !cur.has(itemId(x))))
+    .map(x => (cur.has(itemId(x)) && cur.get(itemId(x)) !== old.get(itemId(x)) ? cur.get(itemId(x)) : x));
+  const have = new Set(out.map(itemId));
+  return [...out, ...now.filter(x => !have.has(itemId(x)) && old.get(itemId(x)) !== x)];
+}
+
+/** Total del mes por rubro principal (de los dos juntos), para los presupuestos compartidos. */
+async function groupSpent(db: SupabaseClient, groupId: string) {
+  const day = today();
+  const rows = check(await db.rpc('group_totals', { p_group: groupId, p_period: 'month', p_anchor: day })) as { dimension: string; key: string; kind: string; total_base: number }[];
+  const local = new Map<string, string>();
+  for (const c of getState().categories) local.set(await uuidFor(groupId, c.id), c.id);
+  const cats: Record<string, number> = {};
+  for (const r of rows) if (r.dimension === 'category' && r.key) {
+    const id = local.get(r.key) ?? r.key;
+    cats[id] = (cats[id] ?? 0) + (r.kind === 'refund' ? -1 : 1) * Number(r.total_base);
+  }
+  return { month: day.slice(0, 7), cats };
+}
+
 export interface Account { userId: string; email: string; groupId: string | null; groupName: string; members: { id: string; name: string; shareIncome: boolean; role: string }[] }
 
 export async function account(): Promise<Account | null> {
@@ -92,6 +128,14 @@ async function run(): Promise<string> {
   const state: SyncState = before.sync?.groupId === acc.groupId ? before.sync
     : { userId: acc.userId, groupId: acc.groupId, meta: {}, names: {}, last: null };
   const result = await sync(backend(db), before, state);
+  // Si esta parte falla (sin red a mitad de camino), los movimientos igual quedan sincronizados.
+  let items: Items | null = null, itemMeta = before.itemMeta, spent = before.groupSpent, pending = 0, itemsError = '';
+  try {
+    const ids = [...new Set([...before.categories, ...result.categories].map(c => c.id))];
+    const r = await syncItems(itemBackend(db), before, result.txs, ids, { userId: acc.userId, groupId: acc.groupId, meta: before.sync?.groupId === acc.groupId ? before.itemMeta : {} });
+    items = r.items; itemMeta = r.meta; pending = r.skipped;
+    spent = await groupSpent(db, acc.groupId);
+  } catch (e) { itemsError = e instanceof Error ? e.message : 'error'; }
   applying = true;
   update(now => {
     // Lo que se anotó o editó mientras se sincronizaba no se pisa: sube en la próxima pasada.
@@ -102,11 +146,12 @@ async function run(): Promise<string> {
     return {
       txs: [...txs, ...[...changed.values()].filter(t => !have.has(t.id))],
       categories: now.categories === before.categories ? result.categories : now.categories,
-      shared: result.shared, sync: result.state,
+      shared: result.shared, sync: result.state, itemMeta, groupSpent: spent,
+      ...(items ? Object.fromEntries(KEYS.map(k => [k, reconcile(now[k], before[k], items![k])])) : {}),
     };
   });
   applying = false;
-  return `Sincronizado${result.conflicts ? ` · ${result.conflicts} cambio(s) cruzado(s): quedó el más reciente` : ''}${result.skipped ? ` · ${result.skipped} pendiente(s) de reintento` : ''}.`;
+  return `${itemsError ? 'Movimientos sincronizados; falló lo demás (' + itemsError + ')' : 'Sincronizado'}${result.conflicts ? ` · ${result.conflicts} cambio(s) cruzado(s): quedó el más reciente` : ''}${result.skipped + pending ? ` · ${result.skipped + pending} pendiente(s) de reintento` : ''}.`;
 }
 
 /** Sincroniza al abrir, al volver la conexión, al volver a la app y poco después de cada cambio. */
@@ -119,15 +164,16 @@ export function autoSync() {
   const soon = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (getConfig() && navigator.onLine) syncNow().catch(() => {}); }, 2500); };
   onChange(() => {
     const s = getState();
-    if (!applying && (s.txs !== last.txs || s.categories !== last.categories)) soon();
+    if (!applying && (s.txs !== last.txs || s.categories !== last.categories || KEYS.some(k => s[k] !== last[k]))) soon();
     last = s;
   });
   window.addEventListener('online', soon);
+  window.setInterval(() => { if (!document.hidden) soon(); }, 60000);   // trae lo que cargó la otra persona
   document.addEventListener('visibilitychange', () => { if (!document.hidden) soon(); });
   soon();
 }
 
 export async function signOut() {
   await supabase()?.auth.signOut();
-  update(() => ({ shared: [] }));
+  update(() => ({ shared: [], groupSpent: null }));
 }

@@ -4,6 +4,8 @@ export interface Topic { keys: RegExp; title: string; text: string; go?: Go }
 
 // Orden: de lo más específico a lo más general (gana el primero que coincide).
 export const TOPICS: Topic[] = [
+  { keys: /solo mio|comparti(r|do) (un |el |la )?(objetivo|tarjeta|prestamo|gasto)|sincroniz/, title: 'Compartir',
+    text: 'Objetivos, presupuestos, tarjetas, préstamos y gastos fijos se sincronizan entre los dos. En cada objetivo, tarjeta, préstamo o gasto fijo, el botón "Compartido / Solo mío" decide si la otra persona lo ve.', go: { tab: 'goals', label: 'Ir a Objetivos' } },
   { keys: /candado|desbloque|bloque|nosotros|detalle del otro|compartid/, title: 'Candados',
     text: 'En Estadísticas > Nosotros. Cada rubro arranca cerrado: tocá "Pedir"; cuando la otra persona toca "Aceptar", se abre. "Cerrar" lo vuelve a bloquear.', go: { tab: 'stats', view: 'group', label: 'Ir a los candados' } },
   { keys: /informe|reporte|pdf|excel|exportar/, title: 'Informes',
@@ -23,9 +25,9 @@ export const TOPICS: Topic[] = [
   { keys: /copia|respaldo|backup|restaurar/, title: 'Copia de seguridad',
     text: 'En Configuración > Tus datos: "Guardar copia de seguridad" y "Restaurar copia".', go: { tab: 'config', label: 'Ir a Configuración' } },
   { keys: /invit|codigo|grupo|cuenta|contrasena|sesion|sincroniz/, title: 'Cuenta y sincronización',
-    text: 'En Configuración > Cuenta y sincronización: entrar, "Sincronizar ahora", invitar y cerrar sesión. Se sincronizan movimientos y categorías.', go: { tab: 'config', section: 'Cuenta y sincronización', label: 'Ir a la cuenta' } },
+    text: 'En Configuración > Cuenta y sincronización: entrar, "Sincronizar ahora", invitar y cerrar sesión. Se sincronizan movimientos, categorías, objetivos, presupuestos, tarjetas, préstamos y gastos fijos. Lo marcado "Solo mío" no lo ve la otra persona.', go: { tab: 'config', section: 'Cuenta y sincronización', label: 'Ir a la cuenta' } },
   { keys: /gemini|clave|z\.?ai|modelo|inteligencia|robot|asistente/, title: 'Asistente',
-    text: 'En Configuración > Asistente de IA elegís Automático o Manual, pegás la clave de Gemini o descargás el modelo. El robot se arrastra con el dedo.', go: { tab: 'config', section: 'Asistente de IA', label: 'Ir al asistente' } },
+    text: 'En Configuración > Asistente de IA elegís Automático o Manual, pegás la clave de Gemini (gratis en aistudio.google.com/apikey) o descargás el modelo. El robot se arrastra con el dedo y el tacho borra la conversación.', go: { tab: 'config', section: 'Asistente de IA', label: 'Ir al asistente' } },
   { keys: /categoria|rubro/, title: 'Categorías',
     text: 'En Configuración > Categorías podés agregar, renombrar, ordenar y borrar.', go: { tab: 'config', section: 'Categorías', label: 'Ir a Categorías' } },
   { keys: /panel|administra|quitar (a )?(un )?usuario/, title: 'Panel de administración',

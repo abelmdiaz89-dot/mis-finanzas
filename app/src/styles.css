@@ -116,3 +116,5 @@ main, .app { position: relative; }
 .icon-btn svg { width: 20px; height: 20px; display: block; }
 
 .source { display: block; margin-top: 4px; }
+
+.sheet header .actions { display: flex; gap: 8px; }

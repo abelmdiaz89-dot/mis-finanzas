@@ -1,5 +1,5 @@
 import { cardUsage, committed, dues, firstDueDate, onDay, planDues } from './agenda';
-import { answerWithRules, reply } from './assistant';
+import { answerWithRules, chooseProvider, parseModel, reply } from './assistant';
 import { describe, expect, it } from 'vitest';
 import { defaultCategories } from './categories';
 import { budgetStatus, cashStatus, goalPlan, periods, summarize } from './finance';
@@ -141,9 +141,11 @@ describe('tarjetas, préstamos y calendario', () => {
     const card = { id: 'c', name: 'Visa', limitMinor: 10000, closeDay: 25, dueDay: 10 };
     const paid = [{ id: 't1', deletedAt: null }] as never;
     expect(cardUsage(card, [plan], paid).available).toBe(8000);
-    expect(cardUsage(card, [plan], []).available).toBe(7000);
+    expect(cardUsage(card, [plan], [{ id: 't1', deletedAt: '2026-12-11' }] as never).available).toBe(7000);   // lo borré: vuelve a pendiente
+    expect(cardUsage(card, [plan], []).available).toBe(8000);                                                  // lo pagó la otra persona
+    expect(cardUsage(card, [{ ...plan, paid: { 0: '!t1' } }], []).available).toBe(7000);                        // la otra persona lo anuló
     expect(planDues(plan, paid).map(d => d.paid)).toEqual([true, false, false]);
-    expect(committed({ plans: [plan], recurring: [] }, [], '2027-01-05')).toBe(2000);
+    expect(committed({ plans: [{ ...plan, paid: {} }], recurring: [] }, [], '2027-01-05')).toBe(2000);
   });
   it('gasto fijo mensual desde que se cargó', () => {
     const r = { id: 'r', name: 'Alquiler', amountMinor: 500, categoryId: 'alq', day: 5, since: '2026-12', paid: {} };
@@ -173,5 +175,23 @@ describe('asistente: dólar, ayuda y registros', () => {
     expect(ask('mis últimos movimientos').text).toContain('Huevos');
     expect(ask('¿cómo vamos este mes?').text).toContain('gastos');
     expect(ask('cuánto debo de la tarjeta').text).toContain('No hay tarjetas');
+  });
+});
+
+describe('entender cualquier forma de preguntar', () => {
+  const d = { txs: [], categories: defaultCategories(), budgets: [], goals: [], money: {} };
+  it('modismos sin modelo', () => {
+    expect(answerWithRules('cuánta guita se me fue este mes', d, '2026-12-12')).toContain('Gastos este mes');
+    expect(answerWithRules('cuánto llevo gastado en morfi', d, '2026-12-12')).toContain('este mes');
+  });
+  it('consultas que devuelve el modelo', () => {
+    expect(parseModel('CONSULTA: cuánto gasté este mes\n**CONSULTA:** qué vence este mes')).toEqual({ queries: ['cuánto gasté este mes', 'qué vence este mes'], rest: '' });
+    expect(parseModel('Te conviene esperar.')).toEqual({ queries: [], rest: 'Te conviene esperar.' });
+  });
+  it('sin red detectada y sin modelo usa el online', () => {
+    const s = { mode: 'auto' as const, online: 'gemini' as const, manual: 'rules' as const, localModel: 'qwen' };
+    const ready = { rules: true, local: false, gemini: true, zai: false };
+    expect(chooseProvider(s, 'unknown', ready).provider).toBe('gemini');
+    expect(chooseProvider(s, 'cellular', ready).provider).toBe('rules');
   });
 });

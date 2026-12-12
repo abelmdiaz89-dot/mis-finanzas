@@ -8,7 +8,7 @@ SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/tmp'
 ME, OTHER, GROUP = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999'
 b64 = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
 jwt = lambda role: f"{b64({'alg': 'HS256', 'typ': 'JWT'})}.{b64({'role': role, 'sub': ME, 'exp': 4102444800})}.firma"
-tables = {'categories': [], 'transactions': [], 'unlock_consents': []}
+tables = {'categories': [], 'transactions': [], 'unlock_consents': [], 'shared_items': []}
 group = []
 
 def fake(route):
@@ -55,6 +55,13 @@ with sync_playwright() as p:
     pg.get_by_role('button', name='Crear grupo').click()
     expect(pg.locator('.page')).to_contain_text('Grupo: Ana, Beto')
     assert len(tables['transactions']) == 1 and len(tables['categories']) > 50, 'no subió los datos'
+    # objetivos y gastos fijos viajan; "Solo mío" cambia la marca en el servidor
+    nav('Objetivos'); pg.get_by_role('button', name='Nuevo objetivo').click()
+    pg.get_by_role('dialog').get_by_label('Importe deseado').fill('100000'); pg.get_by_role('dialog').get_by_role('button', name='Guardar').click()
+    pg.wait_for_timeout(4500)
+    assert [r['kind'] for r in tables['shared_items']] == ['goal'] and tables['shared_items'][0]['shared'], tables['shared_items']
+    pg.get_by_role('button', name='Dejar de compartir').click(); expect(pg.get_by_role('button', name='Compartir con el grupo')).to_be_visible()
+    pg.screenshot(path=f'{SHOTS}/compartir.png')
     nav('Estadísticas'); pg.get_by_role('button', name='Nosotros').click()
     expect(pg.locator('.page')).to_contain_text('20.000')
     line = pg.locator('.lockline', has_text='Alimentación')

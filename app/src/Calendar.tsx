@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { dues, onDay } from '../../core/agenda';
 import { active, addMonths, monthEnd, monthStart } from '../../core/finance';
 import { CategorySelect } from './Cards';
+import { Share } from './Share';
 import { payDue, today, uid, update, useStore } from './store';
 import { Confirm, Field, Sheet, money, shortDate, sign, toMinor } from './ui';
 
@@ -67,6 +68,7 @@ export function Calendar() {
     <p className="muted">Pagar anota el gasto con fecha de hoy. Si lo borrás en Movimientos, vuelve a quedar pendiente.</p>
     <button onClick={() => setAdding(true)}>Agregar gasto fijo</button>
     {state.recurring.map(r => <div key={r.id} className="lockline"><span><b>{r.name}</b><small>Todos los meses, día {r.day}</small></span><em>{money(r.amountMinor)}</em>
+      <Share item={r} onChange={priv => update(s => ({ recurring: s.recurring.map(x => x.id === r.id ? { ...x, private: priv } : x) }))} />
       <Confirm label="✕" onYes={() => update(s => ({ recurring: s.recurring.filter(x => x.id !== r.id) }))} /></div>)}
     {adding && <FixedForm onClose={() => setAdding(false)} />}
   </>;

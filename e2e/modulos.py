@@ -64,6 +64,8 @@ with sync_playwright() as p:
     expect(pg.get_by_role('button', name='Nosotros')).to_have_class('on')
     pg.get_by_label('Abrir asistente').click(); q('donde pongo la clave de gemini'); btn('Ir al asistente →').click()
     expect(pg.get_by_label('Clave de API de Gemini')).to_be_visible()
+    pg.get_by_label('Abrir asistente').click(); q('hola'); btn('Borrar conversación').click()
+    expect(pg.get_by_role('dialog')).to_contain_text('¿Cómo vamos este mes?'); btn('Cerrar').click()
     nav('Movimientos'); expect(pg.locator('.page')).to_contain_text('Pan')
     pg.screenshot(path=f'{SHOTS}/robot-anota.png')
     assert not errors, errors

@@ -11,7 +11,8 @@ export type Network = 'wifi' | 'cellular' | 'none' | 'unknown';
 
 /** En automático: wifi usa el servicio en línea; datos móviles, sin señal o red desconocida usan el local. */
 export function chooseProvider(s: AiSettings, net: Network, ready: Record<Provider, boolean>): { provider: Provider; why: string } {
-  const wanted: Provider = s.mode === 'manual' ? s.manual : net === 'wifi' ? s.online : 'local';
+  // Con red no detectada (iPhone, navegador) y sin modelo descargado, se usa el online.
+  const wanted: Provider = s.mode === 'manual' ? s.manual : net === 'wifi' || (net === 'unknown' && !ready.local && ready[s.online]) ? s.online : 'local';
   const netName = { wifi: 'wifi', cellular: 'datos móviles', none: 'sin conexión', unknown: 'red no detectada' }[net];
   const base = s.mode === 'manual' ? 'elegido a mano' : `automático, ${netName}`;
   if (net === 'none' && (wanted === 'gemini' || wanted === 'zai')) return { provider: ready.local ? 'local' : 'rules', why: 'sin conexión' };
@@ -70,6 +71,16 @@ function rateAnswer(q: string, d: Data): string {
   return lines.join('\n');
 }
 
+/** Separa las consultas que pide el modelo ("CONSULTA: ...") del texto libre. */
+export function parseModel(text: string): { queries: string[]; rest: string } {
+  const queries: string[] = [], rest: string[] = [];
+  for (const line of text.split('\n')) {
+    const m = line.match(/^\W*CONSULTA[\s*]*:[\s*"]*(.+?)[\s*"]*$/i);
+    if (m) queries.push(m[1].trim()); else rest.push(line);
+  }
+  return { queries: queries.slice(0, 4), rest: rest.join('\n').trim() };
+}
+
 export interface Reply { text: string; kind: 'rate' | 'help' | 'money'; go?: Go }
 
 /** Responde sin modelo: cotizaciones, ayuda de la app y preguntas sobre los registros. null si no entiende. */
@@ -87,8 +98,16 @@ export function reply(question: string, d: Data, today: string): Reply | null {
 }
 
 /** Respuestas exactas a las preguntas frecuentes. null si no entiende la pregunta. */
+/** Formas comunes de decir lo mismo, para entender sin modelo. */
+export const plain = (q: string) => strip(q)
+  .replace(/\b(guita|mangos?|billete)\b/g, 'plata')
+  .replace(/\bse (me|nos) (fue|va|esta yendo|fueron|van)\b/g, 'gaste')
+  .replace(/\b(fui gastando|llevo gastado|llevo gastados|vengo gastando|me gaste|nos gastamos|garpe)\b/g, 'gaste')
+  .replace(/\bcuanta plata (tengo|hay)\b/g, 'cuanto queda')
+  .replace(/\b(morfi|comer)\b/g, 'comida');
+
 export function answerWithRules(question: string, d: Data, today: string): string | null {
-  const q = strip(question);
+  const q = plain(question);
   const name = (id: string) => d.categories.find(c => c.id === id)?.name ?? 'Otros';
   const week = /\bsemana\b/.test(q), lastMonth = /\bmes pasado\b/.test(q);
   const from = week ? periods(today, 'week').from : lastMonth ? periods(today, 'month').prevFrom : monthStart(today);

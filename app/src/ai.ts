@@ -1,7 +1,7 @@
 import { Capacitor } from '@capacitor/core';
 import { Network } from '@capacitor/network';
-import { RULES_HELP, asksRate, chooseProvider, context, reply, type Data, type Network as Net, type Provider, type Quote } from '../../core/assistant';
-import { guide, type Go } from '../../core/help';
+import { RULES_HELP, asksRate, chooseProvider, context, parseModel, plain, reply, type Data, type Network as Net, type Provider, type Quote } from '../../core/assistant';
+import { HOWTO, guide, type Go } from '../../core/help';
 import { parseMessage, strip } from '../../core/parser';
 import { PREVIEW } from './env';
 import { getKeys, getState, refreshRates, send, today } from './store';
@@ -42,7 +42,15 @@ export async function loadLocal(id: string, progress: (pct: number) => void) {
 
 const SYSTEM = 'Sos el asistente de la app de finanzas "Mis finanzas". Respondé en español rioplatense, breve. Para cifras usá SOLO los números de los DATOS; ' +
   'no inventes ni calcules cifras nuevas. Si el dato no está, decilo. Distinguí ahorro posible de ahorro realizado. ' +
-  'Para explicar la app usá solo la GUÍA; si algo no está en la guía, decí que la app no lo tiene.\nGUÍA:\n' + guide();
+  'Para explicar la app usá solo la GUÍA; si algo no está en la guía, decí que la app no lo tiene. ' +
+  'Podés explicar conceptos generales de finanzas aclarando que es información general.\nGUÍA:\n' + guide();
+
+// Con un modelo online, la app entiende cualquier forma de preguntar y las cifras las sigue calculando ella.
+const ROUTE = 'Si la pregunta se responde con los registros, contestá SOLO con una o más líneas "CONSULTA: <frase>", usando estas frases ' +
+  '(completá <...>; el período es "este mes", "esta semana" o "el mes pasado"): "cuánto gasté <período>", "cuánto gasté en <rubro o producto> <período>", ' +
+  '"en qué gasté más <período>", "cuánto gasté hoy", "cuánto gasté ayer", "cuánto cobré <período>", "cuánto me queda", "cómo vamos este mes", ' +
+  '"mis últimos movimientos", "qué vence este mes", "cuánto debo de la tarjeta", "cómo van mis presupuestos", "cómo van mis objetivos", ' +
+  '"dame consejos para ahorrar", "a cuánto está el dólar". Si es otra cosa (una opinión, un plan, una explicación), contestá normalmente.';
 
 async function online(p: 'gemini' | 'zai', user: string): Promise<string> {
   const key = getKeys()[p];
@@ -90,26 +98,38 @@ async function quotes(question: string): Promise<Data['rates']> {
   return { USD: q(r.USD), EUR: q(r.EUR), blue };
 }
 
-export async function ask(question: string): Promise<Answer> {
+export async function ask(question: string, previous: string[] = []): Promise<Answer> {
   const done = record(question);
   if (done) return done;
   const rates = await quotes(question);
   const s = getState(), day = today();
   const data: Data = { txs: s.txs, categories: s.categories, budgets: s.budgets, goals: s.goals, money: s.money, plans: s.plans, recurring: s.recurring, cards: s.cards, rates };
   const exact = reply(question, data, day);
-  // La cotización y la ayuda de la app no necesitan modelo.
-  if (exact && exact.kind !== 'money') return { text: exact.text, source: 'App', go: exact.go };
   const choice = chooseProvider(s.ai, await network(), await ready());
+  const online_ = choice.provider === 'gemini' || choice.provider === 'zai';
+  // La cotización y el "dónde está" no necesitan modelo; lo demás, si hay uno online, lo interpreta él.
+  if (exact && (exact.kind === 'rate' || (exact.kind === 'help' && (!online_ || HOWTO.test(plain(question)))))) return { text: exact.text, source: 'App', go: exact.go };
   const rules = (why: string): Answer => ({ text: exact?.text ?? `${RULES_HELP}\nPara preguntas libres configurá Gemini en Configuración.`, source: `${NAMES.rules} · ${why}` });
   if (choice.provider === 'rules') return rules(choice.why);
   const summary = context(data, day);
-  const prompt = `DATOS:\n${summary}${exact ? `\nRESPUESTA EXACTA CALCULADA:\n${exact.text}` : ''}\n\nPREGUNTA: ${question}`;
+  const before = previous.length ? `\nPREGUNTAS ANTERIORES: ${previous.join(' | ')}` : '';
+  const prompt = online_
+    ? `${ROUTE}\n\nDATOS:\n${summary}${before}\n\nPREGUNTA: ${question}`
+    : `DATOS:\n${summary}${exact ? `\nRESPUESTA EXACTA CALCULADA:\n${exact.text}` : ''}\n\nPREGUNTA: ${question}`;
   try {
     const text = choice.provider === 'local'
       ? await (await loadLocal(s.ai.localModel, () => {})).run(SYSTEM, prompt)
-      : await online(choice.provider, prompt);
+      : await online(choice.provider as 'gemini' | 'zai', prompt);
+    const source = `${NAMES[choice.provider]} · ${choice.why}`;
+    if (online_) {
+      const { queries, rest } = parseModel(text);
+      if (!queries.length) return { text: rest, source, data: summary };
+      const found = await Promise.all(queries.map(async q => reply(q, asksRate(q) ? { ...data, rates: await quotes(q) } : data, day)));
+      const answers = found.flatMap(r => (r ? [r.text] : []));
+      return { text: [...answers, rest].filter(Boolean).join('\n\n') || exact?.text || RULES_HELP, source, data: summary };
+    }
     // La cifra exacta de la app va primero: un modelo puede equivocarse al redactar.
-    return { text: exact ? `${exact.text}\n\n— Comentario del modelo —\n${text}` : text, source: `${NAMES[choice.provider]} · ${choice.why}`, data: summary };
+    return { text: exact ? `${exact.text}\n\n— Comentario del modelo —\n${text}` : text, source, data: summary };
   } catch (e) {
     return rules(`${NAMES[choice.provider]} falló: ${e instanceof Error ? e.message : 'error'}`);
   }

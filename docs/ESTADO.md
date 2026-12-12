@@ -10,3 +10,9 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 
 - El asistente responde cotizaciones (Banco Nación y blue), ayuda de la app con acceso directo, preguntas sobre registros, y anota movimientos.
 - Probado con pruebas unitarias y de navegador (cotización simulada). Sin probar contra CriptoYa/DolarAPI reales, Gemini ni el modelo local.
+
+## 0.5
+
+- Sincronización de objetivos, presupuestos, tarjetas, préstamos y gastos fijos (tabla shared_items con RLS; "Solo mío"). Probada contra PostgreSQL real y servidor simulado; falta probar entre los dos teléfonos.
+- Con clave de Gemini, el modelo interpreta la pregunta y la app calcula las cifras. Sin probar contra Gemini real.
+- Botón para borrar la conversación del asistente.

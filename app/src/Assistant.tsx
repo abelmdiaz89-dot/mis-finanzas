@@ -19,6 +19,7 @@ const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cu�
 export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
+  const epoch = useRef(0);   // una respuesta que llega después de borrar se descarta
   const [text, setText] = useState('');
   const busy = turns.some(t => !t.a);
   const end = useRef<HTMLDivElement>(null);
@@ -28,14 +29,18 @@ export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   const send = async (q: string) => {
     if (!q.trim() || busy) return;
     setText('');
+    const at = epoch.current, previous = turns.slice(-3).map(t => t.q);
     setTurns(t => [...t, { q }]);
-    const a = await ask(q).catch((): Answer => ({ text: 'No pude responder.', source: 'error' }));
-    setTurns(t => t.map((x, i) => (i === t.length - 1 ? { ...x, a } : x)));
+    const a = await ask(q, previous).catch((): Answer => ({ text: 'No pude responder.', source: 'error' }));
+    if (at === epoch.current) setTurns(t => t.map((x, i) => (i === t.length - 1 ? { ...x, a } : x)));
   };
 
   return <>
     <button className="fab" aria-label="Abrir asistente" {...fab}><Robot /></button>
-    {open && <Sheet title="Asistente" onClose={() => setOpen(false)}>
+    {open && <Sheet title="Asistente" onClose={() => setOpen(false)} actions={turns.length > 0 &&
+      <button aria-label="Borrar conversación" onClick={() => { epoch.current++; setTurns([]); }}>
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
+      </button>}>
       <div className="turns">
         {!turns.length && <div className="options">{IDEAS.map(i => <button key={i} className="chip" onClick={() => send(i)}>{i}</button>)}</div>}
         {turns.map((t, i) => <div key={i} className="exchange">

@@ -33,10 +33,10 @@ export function Trash({ onYes }: { onYes: () => void }) {
   </button>;
 }
 
-export function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function Sheet({ title, onClose, actions, children }: { title: string; onClose: () => void; actions?: ReactNode; children: ReactNode }) {
   return <div className="overlay" onClick={onClose}>
     <div className="sheet" role="dialog" aria-label={title} onClick={e => e.stopPropagation()}>
-      <header><h2>{title}</h2><button onClick={onClose} aria-label="Cerrar">✕</button></header>
+      <header><h2>{title}</h2><span className="actions">{actions}<button onClick={onClose} aria-label="Cerrar">✕</button></span></header>
       {children}
     </div>
   </div>;

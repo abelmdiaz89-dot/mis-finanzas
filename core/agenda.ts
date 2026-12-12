@@ -1,16 +1,23 @@
 // Tarjetas, préstamos, gastos fijos y vencimientos. Funciones puras.
 // Cada cuota cuenta como gasto cuando se paga (así no se suma dos veces la misma compra).
 import { addMonths, monthEnd } from './finance';
-import type { Tx } from './types';
+import type { Owned, Tx } from './types';
 
-export interface Card { id: string; name: string; limitMinor: number; closeDay: number; dueDay: number }
-export interface Plan {
+/** Pagado si mi gasto sigue vivo; si lo pagó la otra persona (no veo su gasto), vale la marca, salvo anulada ("!"). */
+const paidBy = (mark: string | undefined, txs: Map<string, Tx>) => {
+  if (!mark) return false;
+  const t = txs.get(mark.replace(/^!/, ''));
+  return t ? !t.deletedAt : !mark.startsWith('!');
+};
+
+export interface Card extends Owned { id: string; name: string; limitMinor: number; closeDay: number; dueDay: number }
+export interface Plan extends Owned {
   id: string; type: 'card' | 'loan'; cardId: string | null; name: string; categoryId: string;
   installmentMinor: number; count: number; firstDue: string; principalMinor: number;
   paid: Record<number, string>;     // cuota -> id del movimiento que la pagó
   skipped: number;                  // cuotas ya pagadas antes de cargar el plan
 }
-export interface Recurring {
+export interface Recurring extends Owned {
   id: string; name: string; amountMinor: number; categoryId: string; day: number; since: string; // AAAA-MM
   paid: Record<string, string>;     // AAAA-MM -> id del movimiento
 }
@@ -34,24 +41,24 @@ export function firstDueDate(purchase: string, closeDay: number, dueDay: number)
 }
 
 export function planDues(p: Plan, txs: Tx[]): Due[] {
-  const alive = new Set(txs.filter(t => !t.deletedAt).map(t => t.id));
+  const byId = new Map(txs.map(t => [t.id, t]));
   const day = +p.firstDue.slice(8, 10);
   return Array.from({ length: p.count }, (_, i) => ({
     key: `${p.id}:${i}`, source: p.type, id: p.id, index: i,
     date: onDay(addMonths(p.firstDue, i), day), name: `${p.name} (cuota ${i + 1}/${p.count})`,
     amountMinor: p.installmentMinor, categoryId: p.categoryId,
-    paid: i < p.skipped || (!!p.paid[i] && alive.has(p.paid[i])),
+    paid: i < p.skipped || paidBy(p.paid[i], byId),
   }));
 }
 
 export function fixedDues(r: Recurring, txs: Tx[], from: string, to: string): Due[] {
-  const alive = new Set(txs.filter(t => !t.deletedAt).map(t => t.id));
+  const byId = new Map(txs.map(t => [t.id, t]));
   const out: Due[] = [];
   for (let m = (from.slice(0, 7) > r.since ? from.slice(0, 7) : r.since) + '-01'; m <= to; m = addMonths(m, 1)) {
     const date = onDay(m, r.day), key = m.slice(0, 7);
     if (date >= from && date <= to) out.push({
       key: `${r.id}:${key}`, source: 'fixed', id: r.id, index: key, date, name: r.name,
-      amountMinor: r.amountMinor, categoryId: r.categoryId, paid: !!r.paid[key] && alive.has(r.paid[key]),
+      amountMinor: r.amountMinor, categoryId: r.categoryId, paid: paidBy(r.paid[key], byId),
     });
   }
   return out;

@@ -23,7 +23,7 @@ export function AiSettings() {
     <div className="segmented">{([['auto', 'Automático'], ['manual', 'Manual']] as const).map(([k, l]) =>
       <button key={k} className={ai.mode === k ? 'on' : ''} onClick={() => set({ mode: k })}>{l}</button>)}</div>
     {ai.mode === 'auto'
-      ? <><p className="muted">Con wifi usa el servicio en línea; con datos móviles o sin conexión, el modelo del teléfono.</p>
+      ? <><p className="muted">Con wifi usa el servicio en línea; con datos móviles o sin conexión, el modelo del teléfono. Si el teléfono no informa la red (iPhone) y no hay modelo descargado, usa el de en línea.</p>
         <Field label="Servicio en línea (wifi)"><select value={ai.online} onChange={e => set({ online: e.target.value as S['online'] })}>
           <option value="gemini">Gemini</option><option value="zai">Z.ai (GLM)</option></select></Field></>
       : <Field label="Usar siempre"><select value={ai.manual} onChange={e => set({ manual: e.target.value as Provider })}>
@@ -37,6 +37,7 @@ export function AiSettings() {
     }}>{localDownloaded(ai.localModel) ? 'Modelo descargado · cargar' : 'Descargar modelo (usá wifi)'}</button>}
     <p role="status">{progress}</p>
     {!PREVIEW && <>{key('gemini')}{key('zai')}</>}
+    {!PREVIEW && !keys.gemini && <p className="muted">La clave de Gemini se saca gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> y se pega en cada teléfono.</p>}
     <p className="muted">{status}</p>
     {PREVIEW && <p className="muted">En esta vista de prueba solo funcionan las reglas: no permite conectarse a Gemini ni descargar modelos.</p>}
     <p className="muted">Los servicios en línea reciben tu pregunta y un resumen de totales, sin descripciones. En el plan gratuito de Gemini, Google puede usar y revisar lo enviado.</p>
