@@ -10,7 +10,7 @@ export type Reply =
   | { type: 'tx'; txId: string; notes: string[] }
   | { type: 'ask'; id: string; question: string; options: { label: string; draft: Draft }[] };
 export interface Message { id: string; at: string; text: string; replies: Reply[] }
-export interface Rate { value: number; at: string; source: 'auto' | 'manual'; from?: string }
+export interface Rate { value: number; at: string; source: 'auto' | 'manual'; from?: string; buy?: number }
 export interface State {
   txs: Tx[]; categories: Category[]; learned: Record<string, string>; budgets: Budget[]; goals: Goal[];
   messages: Message[]; rates: Partial<Record<Currency, Rate>>; theme: 'auto' | 'light' | 'dark';
@@ -144,20 +144,21 @@ export function payDue(d: Due) {
 }
 
 // Dólar: Banco Nación (vía CriptoYa); si falla, el oficial de DolarAPI, y queda dicho cuál fue.
-const SOURCES: Record<'USD' | 'EUR', [string, string, (j: any) => unknown][]> = {
-  USD: [['https://criptoya.com/api/bancostodos', 'Banco Nación', j => j.bna?.ask],
-    ['https://dolarapi.com/v1/dolares/oficial', 'oficial DolarAPI', j => j.venta]],
-  EUR: [['https://dolarapi.com/v1/cotizaciones/eur', 'DolarAPI', j => j.venta]],
+const SOURCES: Record<'USD' | 'EUR', [string, string, (j: any) => unknown, (j: any) => unknown][]> = {
+  USD: [['https://criptoya.com/api/bancostodos', 'Banco Nación', j => j.bna?.ask, j => j.bna?.bid],
+    ['https://dolarapi.com/v1/dolares/oficial', 'oficial DolarAPI', j => j.venta, j => j.compra]],
+  EUR: [['https://dolarapi.com/v1/cotizaciones/eur', 'DolarAPI', j => j.venta, j => j.compra]],
 };
 export async function refreshRates() {
   let got = 0;
   for (const cur of ['USD', 'EUR'] as const) {
-    for (const [url, from, pick] of SOURCES[cur]) {
+    for (const [url, from, pick, pickBuy] of SOURCES[cur]) {
       try {
-        const value = pick(await (await fetch(url, { signal: AbortSignal.timeout(6000) })).json());
+        const json = await (await fetch(url, { signal: AbortSignal.timeout(6000) })).json();
+        const value = pick(json), bid = pickBuy(json);
         if (typeof value !== 'number' || !(value > 0)) continue;
         got++;
-        update(s => ({ rates: { ...s.rates, [cur]: { value, from, at: new Date().toISOString(), source: 'auto' } } }));
+        update(s => ({ rates: { ...s.rates, [cur]: { value, buy: typeof bid === 'number' ? bid : undefined, from, at: new Date().toISOString(), source: 'auto' } } }));
         break;
       } catch { /* sin conexión o bloqueado: se prueba la siguiente; si no, queda la última */ }
     }

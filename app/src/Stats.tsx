@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { active, addMonths, monthEnd, monthStart, pctChange, periods, recommendations, summarize } from '../../core/finance';
 import { excelReport, pdfReport } from './reports';
+import { peekView } from './nav';
 import { Group } from './Group';
 import { today, useStore } from './store';
 import { catName, money } from './ui';
@@ -23,7 +24,7 @@ function Donut({ data, total }: { data: { value: number; color: string }[]; tota
 export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
   const { state } = useStore();
   const now = today();
-  const [who, setWho] = useState<'me' | 'group'>('me');
+  const [who, setWho] = useState<'me' | 'group'>(() => (peekView() === 'group' ? 'group' : 'me'));
   const [mode, setMode] = useState<'week' | 'month' | 'custom'>('month');
   const [custom, setCustom] = useState({ from: monthStart(now), to: now });
   const [saved, setSaved] = useState('');

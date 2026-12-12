@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos
-de ejemplo. Versión 0.3, diciembre de 2026.
+de ejemplo. Versión 0.4, diciembre de 2026.
 
 1. CÓMO MOVERSE POR LA APP
 
@@ -94,17 +94,19 @@ distinto.
 
 9. EL ASISTENTE (ROBOT)
 
-1) Tocá el robot y escribí la pregunta: "¿cuánto me queda?", "¿en qué gasté
-   más?", "¿qué cuotas vencen?".
-2) Arrastralo con el dedo para ponerlo donde no te moleste. La app recuerda el
-   lugar.
-3) En Configuración > Asistente de IA elegí Automático o Manual.
+1) Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en
+   huevos?", "¿qué vence?", "¿cuánto debo de la tarjeta?".
+2) Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".
+3) Para ubicarte: "¿dónde están los candados?" o "¿cómo exporto a PDF?". El
+   botón debajo de la respuesta te lleva.
+4) Para anotar: "anotá 5000 de pan".
+5) Arrastralo con el dedo para ponerlo donde no te moleste.
 
-Automático: con wifi usa Gemini o Z.ai; con datos, el modelo descargado en el
-teléfono. Para los servicios en línea hay que pegar una clave; para el modelo
-local, descargarlo una vez. Sin ninguno de los dos, responde las preguntas
-frecuentes con reglas. Lo que escribe un modelo puede tener errores. En iPhone
-desde el navegador no se detecta el wifi: conviene el modo manual.
+Las cifras, el dólar y la ayuda los responde la app, sin modelo. Para preguntas
+libres configurá Gemini (con wifi) o descargá el modelo del teléfono en
+Configuración > Asistente de IA. Lo que escribe un modelo puede tener errores.
+Las respuestas sobre gastos usan lo que ves en tu teléfono, no el detalle
+bloqueado de la otra persona.
 
 10. CUENTA, SINCRONIZACIÓN Y CANDADOS
 

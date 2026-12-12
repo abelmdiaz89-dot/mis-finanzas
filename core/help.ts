@@ -1,0 +1,54 @@
+// Guía de la app que usa el asistente: qué hace cada cosa, dónde está y cómo llegar.
+export interface Go { tab: 'stats' | 'movs' | 'inicio' | 'goals' | 'config'; view?: string; section?: string; label: string }
+export interface Topic { keys: RegExp; title: string; text: string; go?: Go }
+
+// Orden: de lo más específico a lo más general (gana el primero que coincide).
+export const TOPICS: Topic[] = [
+  { keys: /candado|desbloque|bloque|nosotros|detalle del otro|compartid/, title: 'Candados',
+    text: 'En Estadísticas > Nosotros. Cada rubro arranca cerrado: tocá "Pedir"; cuando la otra persona toca "Aceptar", se abre. "Cerrar" lo vuelve a bloquear.', go: { tab: 'stats', view: 'group', label: 'Ir a los candados' } },
+  { keys: /informe|reporte|pdf|excel|exportar/, title: 'Informes',
+    text: 'En Estadísticas, abajo de todo: "Informe del período elegido", botones PDF y Excel. Antes elegí Semana, Mes o Período.', go: { tab: 'stats', label: 'Ir a Estadísticas' } },
+  { keys: /manual|instructivo/, title: 'Manual',
+    text: 'En Configuración, el icono de hoja con flecha arriba a la derecha descarga el manual en PDF.', go: { tab: 'config', label: 'Ir a Configuración' } },
+  { keys: /gasto fijo|fijos|alquiler|expensas|vencimiento|calendario|suscripcion/, title: 'Calendario y gastos fijos',
+    text: 'En Objetivos > Calendario. "Agregar gasto fijo" carga alquiler o servicios; al pagarlo tocá "Pagar".', go: { tab: 'goals', view: 'calendar', label: 'Ir al Calendario' } },
+  { keys: /tarjeta|cuota|prestamo|deuda/, title: 'Tarjetas y préstamos',
+    text: 'En Objetivos > Tarjetas. "Agregar tarjeta" y después "Agregar compra"; para una deuda, "Agregar préstamo". Cada cuota cuenta como gasto cuando tocás "Pagar".', go: { tab: 'goals', view: 'cards', label: 'Ir a Tarjetas' } },
+  { keys: /plata del mes|cuanta plata|con cuanto|aviso|notificacion/, title: 'Plata del mes y avisos',
+    text: 'En Objetivos > "Plata de este mes": escribí con cuánto contás y tocá Guardar. Ahí mismo está "Activar notificaciones".', go: { tab: 'goals', view: 'goals', label: 'Ir a Objetivos' } },
+  { keys: /presupuesto|limite/, title: 'Presupuestos',
+    text: 'En Objetivos, sección "Presupuestos del mes": elegí la categoría, poné el límite y tocá "Fijar límite".', go: { tab: 'goals', view: 'goals', label: 'Ir a Objetivos' } },
+  { keys: /objetivo|meta|ahorro/, title: 'Objetivos',
+    text: 'En Objetivos tocá "Nuevo objetivo". Para sumar plata escribí el importe y tocá "Aportar".', go: { tab: 'goals', view: 'goals', label: 'Ir a Objetivos' } },
+  { keys: /copia|respaldo|backup|restaurar/, title: 'Copia de seguridad',
+    text: 'En Configuración > Tus datos: "Guardar copia de seguridad" y "Restaurar copia".', go: { tab: 'config', label: 'Ir a Configuración' } },
+  { keys: /invit|codigo|grupo|cuenta|contrasena|sesion|sincroniz/, title: 'Cuenta y sincronización',
+    text: 'En Configuración > Cuenta y sincronización: entrar, "Sincronizar ahora", invitar y cerrar sesión. Se sincronizan movimientos y categorías.', go: { tab: 'config', section: 'Cuenta y sincronización', label: 'Ir a la cuenta' } },
+  { keys: /gemini|clave|z\.?ai|modelo|inteligencia|robot|asistente/, title: 'Asistente',
+    text: 'En Configuración > Asistente de IA elegís Automático o Manual, pegás la clave de Gemini o descargás el modelo. El robot se arrastra con el dedo.', go: { tab: 'config', section: 'Asistente de IA', label: 'Ir al asistente' } },
+  { keys: /categoria|rubro/, title: 'Categorías',
+    text: 'En Configuración > Categorías podés agregar, renombrar, ordenar y borrar.', go: { tab: 'config', section: 'Categorías', label: 'Ir a Categorías' } },
+  { keys: /panel|administra|quitar (a )?(un )?usuario/, title: 'Panel de administración',
+    text: 'En Configuración, botón "Panel de administración": nombre del grupo, integrantes e invitaciones.', go: { tab: 'config', label: 'Ir a Configuración' } },
+  { keys: /tema|oscuro|claro|apariencia|color/, title: 'Apariencia',
+    text: 'En Configuración > Apariencia: Automático, Claro u Oscuro.', go: { tab: 'config', label: 'Ir a Configuración' } },
+  { keys: /dolar|cotizacion|euro/, title: 'Cotizaciones',
+    text: 'En Configuración > Cotizaciones: "Actualizar ahora" o escribí el valor a mano.', go: { tab: 'config', label: 'Ir a Configuración' } },
+  { keys: /actualiz|version|nueva app|apk/, title: 'Actualizar la app',
+    text: 'En Android instalá el APK nuevo encima del anterior, sin desinstalar. En iPhone cerrá la app web y volvé a abrirla con internet. La versión está al final de Configuración.', go: { tab: 'config', label: 'Ir a Configuración' } },
+  { keys: /chat|limpiar|tacho/, title: 'Limpiar el chat',
+    text: 'En Inicio, el tacho chico arriba (dos toques) limpia la pantalla. Los movimientos quedan.', go: { tab: 'inicio', label: 'Ir a Inicio' } },
+  { keys: /borr|elimin|corrig|edit|equivoq|recuperar/, title: 'Corregir o eliminar',
+    text: 'Tocá el movimiento en Inicio o en Movimientos para editarlo o eliminarlo. Para recuperarlo: Movimientos > "Ver eliminados".', go: { tab: 'movs', label: 'Ir a Movimientos' } },
+  { keys: /grafico|estadistica|comparar/, title: 'Estadísticas',
+    text: 'En Estadísticas ves totales, categorías y meses anteriores, por semana, mes o período.', go: { tab: 'stats', label: 'Ir a Estadísticas' } },
+  { keys: /anot|cargo|cargar|registr|agrego|ingreso|sueldo|gasto/, title: 'Anotar',
+    text: 'En Inicio escribí como en un chat: "gasté 8000 en almuerzo" o "cobré 900.000 de sueldo". También podés pedírmelo a mí.', go: { tab: 'inicio', label: 'Ir a Inicio' } },
+  { keys: /movimiento|historial|buscar/, title: 'Movimientos',
+    text: 'En Movimientos está todo lo anotado, con buscador.', go: { tab: 'movs', label: 'Ir a Movimientos' } },
+];
+
+export const HOWTO = /\b(donde (esta|estan|veo|cargo|encuentro|se|pongo|cambio|activo|configuro|hago|descargo|anoto)|como (hago|puedo|veo|cargo|agrego|se|cambio|activo|borro|elimino|exporto|invito|uso|funciona|anoto|registro|descargo|pago|abro|cierro|desbloqueo|bloqueo|creo|pongo|actualizo|saco|corrijo|edito)|para que sirve|no encuentro|ayuda|explicame)\b/;
+
+export const findTopic = (question: string) => TOPICS.find(t => t.keys.test(question));
+export const guide = () => TOPICS.map(t => `- ${t.title}: ${t.text}`).join('\n');

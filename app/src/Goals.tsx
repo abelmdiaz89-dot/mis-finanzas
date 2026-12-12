@@ -3,6 +3,7 @@ import { budgetStatus, emergencyFundProposal, goalPlan, suggestBudget } from '..
 import type { Goal } from '../../core/types';
 import { Calendar } from './Calendar';
 import { Cards } from './Cards';
+import { peekView } from './nav';
 import { Cash } from './Cash';
 import { saveTx, today, txFromDraft, uid, update, useStore } from './store';
 import { Confirm, Field, Sheet, catName, fromMinor, money, toMinor } from './ui';
@@ -113,7 +114,7 @@ function GoalsList({ tabs }: { tabs: React.ReactNode }) {
 }
 
 export function Goals() {
-  const [view, setView] = useState<'goals' | 'calendar' | 'cards'>('goals');
+  const [view, setView] = useState<'goals' | 'calendar' | 'cards'>(() => (peekView() === 'calendar' ? 'calendar' : peekView() === 'cards' ? 'cards' : 'goals'));
   const tabs = <div className="segmented">{([['goals', 'Objetivos'], ['calendar', 'Calendario'], ['cards', 'Tarjetas']] as const).map(([k, l]) =>
     <button key={k} className={view === k ? 'on' : ''} onClick={() => setView(k)}>{l}</button>)}</div>;
   return view === 'goals' ? <GoalsList tabs={tabs} /> : <div className="page">{tabs}{view === 'calendar' ? <Calendar /> : <Cards />}</div>;

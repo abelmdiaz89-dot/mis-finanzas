@@ -114,3 +114,5 @@ main, .app { position: relative; }
 .cal em.due { background: var(--bad); } .cal em.ok { background: var(--accent); }
 .icon-btn { border: 0; background: none; color: var(--muted); min-height: 32px; padding: 4px 6px; }
 .icon-btn svg { width: 20px; height: 20px; display: block; }
+
+.source { display: block; margin-top: 4px; }

@@ -56,6 +56,16 @@ with sync_playwright() as p:
     pg.reload(); z = pg.get_by_label('Abrir asistente').bounding_box(); assert z['x'] < 80 and z['y'] < 220, z
     pg.get_by_label('Abrir asistente').click(); pg.get_by_label('Pregunta al asistente').fill('qué cuotas vencen'); btn('Preguntar').click()
     expect(pg.get_by_role('dialog')).to_contain_text('Préstamo moto')
+    # robot: dólar, ayuda con botón para ir, y anotar
+    def q(t): pg.get_by_label('Pregunta al asistente').fill(t); btn('Preguntar').click()
+    q('¿a cuánto está el dólar?'); expect(pg.get_by_role('dialog')).to_contain_text('venta $ 1.655')
+    q('anotá 5000 de pan'); expect(pg.get_by_role('dialog')).to_contain_text('Anotado')
+    q('¿dónde están los candados?'); btn('Ir a los candados →').click()
+    expect(pg.get_by_role('button', name='Nosotros')).to_have_class('on')
+    pg.get_by_label('Abrir asistente').click(); q('donde pongo la clave de gemini'); btn('Ir al asistente →').click()
+    expect(pg.get_by_label('Clave de API de Gemini')).to_be_visible()
+    nav('Movimientos'); expect(pg.locator('.page')).to_contain_text('Pan')
+    pg.screenshot(path=f'{SHOTS}/robot-anota.png')
     assert not errors, errors
     b.close()
 print('PRUEBA DE MÓDULOS NUEVOS: OK')

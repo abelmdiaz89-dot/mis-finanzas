@@ -5,3 +5,8 @@ Probado en navegador: chat, edición, presupuestos, objetivos, plata del mes, ca
 Sin probar contra lo real: compilación del APK, Supabase, Gemini, Z.ai, modelo local, CriptoYa/DolarAPI desde la app, notificaciones, detección de wifi.
 
 Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos; app de iOS compilada; importar Excel; avisos de "plata del mes" con la app cerrada; voz; tickets por foto; SQLite nativo; más de un grupo por cuenta.
+
+## 0.4
+
+- El asistente responde cotizaciones (Banco Nación y blue), ayuda de la app con acceso directo, preguntas sobre registros, y anota movimientos.
+- Probado con pruebas unitarias y de navegador (cotización simulada). Sin probar contra CriptoYa/DolarAPI reales, Gemini ni el modelo local.

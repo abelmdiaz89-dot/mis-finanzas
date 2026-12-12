@@ -12,6 +12,8 @@ import { Settings } from './Settings';
 import { Stats } from './Stats';
 import { load, refreshRates, useStore } from './store';
 import { TxEditor } from './ui';
+import { setView } from './nav';
+import type { Go } from '../../core/help';
 import './styles.css';
 
 const TABS = [['stats', '📊', 'Estadísticas'], ['movs', '🧾', 'Movimientos'], ['inicio', '💬', 'Inicio'], ['goals', '🎯', 'Objetivos'], ['config', '⚙️', 'Configuración']] as const;
@@ -22,6 +24,17 @@ function App() {
   const [editing, setEditing] = useState<Tx | null>(null);
   const [filter, setFilter] = useState<Filter>({});
 
+  const [visit, setVisit] = useState(0);
+  const go = (g: Go) => {
+    setView(g.view ?? '');
+    if (g.tab === 'movs') setFilter({});
+    setTab(g.tab); setVisit(v => v + 1);
+    setTimeout(() => {
+      if (!g.section) return;
+      const s = [...document.querySelectorAll('summary')].find(x => x.textContent === g.section);
+      if (s) { (s.parentElement as HTMLDetailsElement).open = true; s.scrollIntoView({ block: 'start' }); }
+    }, 100);
+  };
   const [alert, setAlert] = useState('');
   const [due, setDue] = useState('');
   useEffect(() => { void load().then(() => { if (!PREVIEW) { autoSync(); return refreshRates(); } }); }, []);
@@ -44,8 +57,8 @@ function App() {
   if (status === 'loading') return <p className="empty">Cargando…</p>;
   return <div className="app">
     <nav>{TABS.map(([id, icon, label]) => <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id}
-      onClick={() => { if (id === 'movs') setFilter({}); setTab(id); }}><span aria-hidden>{icon}</span>{label}</button>)}</nav>
-    <main>
+      onClick={() => { if (id === 'movs') setFilter({}); setView(''); setTab(id); }}><span aria-hidden>{icon}</span>{label}</button>)}</nav>
+    <main key={visit}>
       {alert && <button className="alert" role="alert" onClick={() => setAlert('')}>⚠ {alert} <span>✕</span></button>}
       {due && <button className="alert" onClick={() => setDue('')}>📅 {due} <span>✕</span></button>}
       {status === 'memory' && <p className="error banner">Este navegador no deja guardar: los datos se pierden al cerrar. Exportá una copia.</p>}
@@ -55,7 +68,7 @@ function App() {
       {tab === 'goals' && <Goals />}
       {tab === 'config' && <Settings />}
     </main>
-    <Assistant />
+    <Assistant onGo={go} />
     {editing && <TxEditor key={editing.id} tx={editing} cats={state.categories} onClose={() => setEditing(null)} />}
   </div>;
 }

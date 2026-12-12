@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ask, type Answer } from './ai';
 import { Sheet } from './ui';
 import { useDraggable } from './drag';
+import type { Go } from '../../core/help';
 
 export function Robot() {
   return <svg viewBox="0 0 48 48" aria-hidden="true">
@@ -13,9 +14,9 @@ export function Robot() {
 }
 
 type Turn = { q: string; a?: Answer };
-const IDEAS = ['¿Cuánto me queda?', '¿En qué gasté más?', 'Dame consejos para ahorrar'];
+const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cuánto me queda?', '¿Qué vence este mes?', '¿Dónde están los candados?', 'Dame consejos para ahorrar'];
 
-export function Assistant() {
+export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   const [open, setOpen] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState('');
@@ -40,14 +41,16 @@ export function Assistant() {
         {turns.map((t, i) => <div key={i} className="exchange">
           <div className="bubble mine">{t.q}</div>
           <div className="bubble theirs">{t.a ? <>
-            <p className="pre">{t.a.text}</p><small className="muted">{t.a.source}</small>
+            <p className="pre">{t.a.text}</p>
+            {t.a.go && <button className="chip" onClick={() => { setOpen(false); onGo(t.a!.go!); }}>{t.a.go.label} →</button>}
+            <small className="muted source">{t.a.source}</small>
             {t.a.data && <details className="used"><summary>Datos enviados al modelo</summary><p className="pre muted">{t.a.data}</p></details>}
           </> : 'Pensando…'}</div>
         </div>)}
         <div ref={end} />
       </div>
       <form className="row" onSubmit={e => { e.preventDefault(); void send(text); }}>
-        <input value={text} onChange={e => setText(e.target.value)} placeholder="Preguntá sobre tu plata" aria-label="Pregunta al asistente" />
+        <input value={text} onChange={e => setText(e.target.value)} placeholder="Preguntá o anotá un gasto" aria-label="Pregunta al asistente" />
         <button className="send" aria-label="Preguntar" disabled={busy}>➤</button>
       </form>
     </Sheet>}

@@ -1,6 +1,6 @@
 # Texto del manual: única fuente para Word, PDF y TXT. ('p', texto) párrafo, ('l', [..]) pasos, ('img', nombre) captura.
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.3, diciembre de 2026.'
+INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.4, diciembre de 2026.'
 SECCIONES = [
  ('Cómo moverse por la app', [
    ('p', 'El menú de abajo tiene cinco botones: Estadísticas, Movimientos, Inicio (al medio), Objetivos y Configuración. El botón redondo con la cabeza de robot es el asistente y aparece en todas las pantallas.')]),
@@ -31,8 +31,8 @@ SECCIONES = [
    ('p', 'Importante: cada cuota cuenta como gasto cuando la marcás pagada. No anotes además la compra ni el pago del resumen en el chat, para no contar dos veces. Si ya anotaste una compra en cuotas, usá el botón "A (tarjeta)" para pasarla. El capital pendiente del préstamo es una aproximación; el banco puede amortizar distinto.'),
    ('img', 'tarjetas')]),
  ('El asistente (robot)', [
-   ('l', ['Tocá el robot y escribí la pregunta: "¿cuánto me queda?", "¿en qué gasté más?", "¿qué cuotas vencen?".', 'Arrastralo con el dedo para ponerlo donde no te moleste. La app recuerda el lugar.', 'En Configuración > Asistente de IA elegí Automático o Manual.']),
-   ('p', 'Automático: con wifi usa Gemini o Z.ai; con datos, el modelo descargado en el teléfono. Para los servicios en línea hay que pegar una clave; para el modelo local, descargarlo una vez. Sin ninguno de los dos, responde las preguntas frecuentes con reglas. Lo que escribe un modelo puede tener errores. En iPhone desde el navegador no se detecta el wifi: conviene el modo manual.')]),
+   ('l', ['Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en huevos?", "¿qué vence?", "¿cuánto debo de la tarjeta?".', 'Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".', 'Para ubicarte: "¿dónde están los candados?" o "¿cómo exporto a PDF?". El botón debajo de la respuesta te lleva.', 'Para anotar: "anotá 5000 de pan".', 'Arrastralo con el dedo para ponerlo donde no te moleste.']),
+   ('p', 'Las cifras, el dólar y la ayuda los responde la app, sin modelo. Para preguntas libres configurá Gemini (con wifi) o descargá el modelo del teléfono en Configuración > Asistente de IA. Lo que escribe un modelo puede tener errores. Las respuestas sobre gastos usan lo que ves en tu teléfono, no el detalle bloqueado de la otra persona.')]),
  ('Cuenta, sincronización y candados', [
    ('l', ['En Configuración > Cuenta y sincronización cargá la dirección y la clave pública del servidor (ver la guía de puesta en marcha).', 'Cada persona crea su cuenta.', 'Una toca "Crear grupo" e "Invitar", y le pasa el código a la otra, que toca "Unirme".', 'Para ver lo compartido tocá Estadísticas > Nosotros.', 'En un rubro tocá "Pedir". La otra persona toca "Aceptar" y recién ahí se abre el detalle.', 'Cualquiera puede tocar "Cerrar" para volver a bloquearlo.']),
    ('p', 'Se sincronizan movimientos y categorías. Objetivos, presupuestos, plata del mes, tarjetas, préstamos y gastos fijos quedan en cada teléfono.')]),

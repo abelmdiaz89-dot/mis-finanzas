@@ -1,8 +1,11 @@
 import { Capacitor } from '@capacitor/core';
 import { Network } from '@capacitor/network';
-import { RULES_HELP, answerWithRules, chooseProvider, context, type Network as Net, type Provider } from '../../core/assistant';
+import { RULES_HELP, asksRate, chooseProvider, context, reply, type Data, type Network as Net, type Provider, type Quote } from '../../core/assistant';
+import { guide, type Go } from '../../core/help';
+import { parseMessage, strip } from '../../core/parser';
 import { PREVIEW } from './env';
-import { getKeys, getState, today } from './store';
+import { getKeys, getState, refreshRates, send, today } from './store';
+import { catName, money } from './ui';
 
 export const LOCAL_MODELS = {
   qwen: { label: 'Qwen 2.5 0.5B (unos 490 MB, recomendado)', repo: 'Qwen/Qwen2.5-0.5B-Instruct-GGUF', file: 'qwen2.5-0.5b-instruct-q4_k_m.gguf' },
@@ -37,8 +40,9 @@ export async function loadLocal(id: string, progress: (pct: number) => void) {
   return engine;
 }
 
-const SYSTEM = 'Sos un asistente de finanzas personales. Respondé en español rioplatense, breve. Usá SOLO los números de los DATOS; ' +
-  'no inventes ni calcules cifras nuevas. Si el dato no está, decilo. Distinguí ahorro posible de ahorro realizado. Indicá qué datos usaste.';
+const SYSTEM = 'Sos el asistente de la app de finanzas "Mis finanzas". Respondé en español rioplatense, breve. Para cifras usá SOLO los números de los DATOS; ' +
+  'no inventes ni calcules cifras nuevas. Si el dato no está, decilo. Distinguí ahorro posible de ahorro realizado. ' +
+  'Para explicar la app usá solo la GUÍA; si algo no está en la guía, decí que la app no lo tiene.\nGUÍA:\n' + guide();
 
 async function online(p: 'gemini' | 'zai', user: string): Promise<string> {
   const key = getKeys()[p];
@@ -57,23 +61,55 @@ async function online(p: 'gemini' | 'zai', user: string): Promise<string> {
   return text.trim();
 }
 
-export interface Answer { text: string; source: string; data?: string }
+export interface Answer { text: string; source: string; data?: string; go?: Go }
+
+/** "anotá 5000 de pan" o "gasté 3000 en nafta" dichos al robot se registran igual que en Inicio. */
+function record(question: string): Answer | null {
+  const q = strip(question);
+  if (/\?|\bcuanto\b/.test(q) || !/^\s*(anota|anotame|anotar|registra|carga|cargame|gaste|pague|compre|cobre)\b/.test(q)) return null;
+  const text = question.replace(/^\s*(anot[aá](me|r)?|registr[aá]|carg[aá](me)?)\s+(que\s+)?/i, '');
+  const s = getState();
+  const results = parseMessage(text, { today: today(), categories: s.categories, learned: s.learned });
+  const drafts = results.flatMap(r => (r.type === 'draft' ? [r.draft] : []));
+  if (!drafts.length || drafts.length !== results.length) return { text: 'Para anotarlo necesito el importe claro. Escribilo en Inicio y te pregunto lo que falte.', source: 'App', go: { tab: 'inicio', label: 'Ir a Inicio' } };
+  send(text, results);
+  return { text: `Anotado:\n${drafts.map(d => `• ${money(d.amountMinor, d.currency)} ${catName(s.categories, d.subcategoryId) || d.description}`).join('\n')}`, source: 'App', go: { tab: 'inicio', label: 'Ver o corregir' } };
+}
+
+async function quotes(question: string): Promise<Data['rates']> {
+  if (asksRate(question) && !PREVIEW) await refreshRates().catch(() => 0);
+  const r = getState().rates;
+  const q = (x: typeof r.USD): Quote | undefined => x && { sell: x.value, buy: x.buy, at: x.at.slice(0, 10), from: x.source === 'manual' ? 'cargado a mano' : x.from ?? 'oficial' };
+  let blue: Quote | undefined;
+  if (asksRate(question) && !PREVIEW) {
+    try {
+      const j = await (await fetch('https://dolarapi.com/v1/dolares/blue', { signal: AbortSignal.timeout(5000) })).json();
+      if (j.venta > 0) blue = { sell: j.venta, buy: j.compra, at: today(), from: 'blue' };
+    } catch { /* sin conexión: se omite el blue */ }
+  }
+  return { USD: q(r.USD), EUR: q(r.EUR), blue };
+}
 
 export async function ask(question: string): Promise<Answer> {
+  const done = record(question);
+  if (done) return done;
+  const rates = await quotes(question);
   const s = getState(), day = today();
-  const data = { txs: s.txs, categories: s.categories, budgets: s.budgets, goals: s.goals, money: s.money, plans: s.plans, recurring: s.recurring };
-  const exact = answerWithRules(question, data, day);
+  const data: Data = { txs: s.txs, categories: s.categories, budgets: s.budgets, goals: s.goals, money: s.money, plans: s.plans, recurring: s.recurring, cards: s.cards, rates };
+  const exact = reply(question, data, day);
+  // La cotización y la ayuda de la app no necesitan modelo.
+  if (exact && exact.kind !== 'money') return { text: exact.text, source: 'App', go: exact.go };
   const choice = chooseProvider(s.ai, await network(), await ready());
-  const rules = (why: string): Answer => ({ text: exact ?? `${RULES_HELP} Para preguntas libres configurá un modelo en Configuración.`, source: `${NAMES.rules} · ${why}` });
+  const rules = (why: string): Answer => ({ text: exact?.text ?? `${RULES_HELP}\nPara preguntas libres configurá Gemini en Configuración.`, source: `${NAMES.rules} · ${why}` });
   if (choice.provider === 'rules') return rules(choice.why);
   const summary = context(data, day);
-  const prompt = `DATOS:\n${summary}${exact ? `\nRESPUESTA EXACTA CALCULADA:\n${exact}` : ''}\n\nPREGUNTA: ${question}`;
+  const prompt = `DATOS:\n${summary}${exact ? `\nRESPUESTA EXACTA CALCULADA:\n${exact.text}` : ''}\n\nPREGUNTA: ${question}`;
   try {
     const text = choice.provider === 'local'
       ? await (await loadLocal(s.ai.localModel, () => {})).run(SYSTEM, prompt)
       : await online(choice.provider, prompt);
     // La cifra exacta de la app va primero: un modelo puede equivocarse al redactar.
-    return { text: exact ? `${exact}\n\n— Comentario del modelo —\n${text}` : text, source: `${NAMES[choice.provider]} · ${choice.why}`, data: summary };
+    return { text: exact ? `${exact.text}\n\n— Comentario del modelo —\n${text}` : text, source: `${NAMES[choice.provider]} · ${choice.why}`, data: summary };
   } catch (e) {
     return rules(`${NAMES[choice.provider]} falló: ${e instanceof Error ? e.message : 'error'}`);
   }

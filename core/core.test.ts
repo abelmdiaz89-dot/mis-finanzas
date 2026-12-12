@@ -1,5 +1,5 @@
 import { cardUsage, committed, dues, firstDueDate, onDay, planDues } from './agenda';
-import { answerWithRules } from './assistant';
+import { answerWithRules, reply } from './assistant';
 import { describe, expect, it } from 'vitest';
 import { defaultCategories } from './categories';
 import { budgetStatus, cashStatus, goalPlan, periods, summarize } from './finance';
@@ -148,5 +148,30 @@ describe('tarjetas, préstamos y calendario', () => {
   it('gasto fijo mensual desde que se cargó', () => {
     const r = { id: 'r', name: 'Alquiler', amountMinor: 500, categoryId: 'alq', day: 5, since: '2026-12', paid: {} };
     expect(dues({ plans: [], recurring: [r] }, [], '2026-10-01', '2027-01-31').map(d => d.date)).toEqual(['2026-12-05', '2027-01-05']);
+  });
+});
+
+describe('asistente: dólar, ayuda y registros', () => {
+  const tx = { id: 'a', kind: 'expense', amountMinor: 700000, currency: 'ARS', fxRate: null, categoryId: 'alim', subcategoryId: 'lacteos', description: 'Huevos', date: '2026-12-12', status: 'done', deletedAt: null, createdAt: '2026-12-12T10:00:00Z', goalId: null };
+  const d = { txs: [tx] as never, categories: defaultCategories(), budgets: [], goals: [], money: {}, rates: { USD: { sell: 1655, buy: 1605, from: 'Banco Nación', at: '2026-12-12' } } };
+  const ask = (q: string) => reply(q, d, '2026-12-12')!;
+  it('cotización y conversión', () => {
+    expect(ask('¿a cuánto está el dólar?').text).toContain('1.655');
+    expect(ask('cuando está el dolar').kind).toBe('rate');
+    expect(ask('cuánto son 100 dólares').text).toContain('165.500');
+    expect(ask('200.000 pesos en dólares').text).toContain('120,85');
+  });
+  it('dónde está y cómo se usa', () => {
+    expect(ask('¿dónde están los candados?').go?.view).toBe('group');
+    expect(ask('cómo exporto a pdf').text).toContain('Informe');
+    expect(ask('como cargo una tarjeta').go?.view).toBe('cards');
+    expect(ask('¿Dónde gasté más?').kind).toBe('money');
+  });
+  it('preguntas sobre los registros', () => {
+    expect(ask('cuánto gasté en huevos').text).toContain('7.000');
+    expect(ask('cuánto gasté hoy').text).toContain('7.000');
+    expect(ask('mis últimos movimientos').text).toContain('Huevos');
+    expect(ask('¿cómo vamos este mes?').text).toContain('gastos');
+    expect(ask('cuánto debo de la tarjeta').text).toContain('No hay tarjetas');
   });
 });
