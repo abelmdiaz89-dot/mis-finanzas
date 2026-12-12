@@ -1,51 +1,170 @@
-# Texto del manual: única fuente para Word, PDF y TXT. ('p', texto) párrafo, ('l', [..]) pasos, ('img', nombre) captura.
+# Texto del manual: única fuente para Word, PDF y TXT.
+# ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.6, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.6, diciembre de 2026.'
 SECCIONES = [
- ('Cómo moverse por la app', [
-   ('p', 'El menú de abajo tiene cinco botones: Estadísticas, Movimientos, Inicio (al medio), Objetivos y Configuración. El botón redondo con la cabeza de robot es el asistente y aparece en todas las pantallas.')]),
+ ('Empezar en 5 minutos', [
+   ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
+   ('l', ['Instalá la app (sección 2).', 'Entrá con tu cuenta en Configuración > Cuenta y sincronización (sección 15).', 'Tocá Inicio y anotá un gasto: "gasté 8000 en el super".', 'En Objetivos escribí con cuánta plata contás este mes y activá las notificaciones.', 'Cargá tus gastos fijos en Objetivos > Calendario.', 'Si querés que el robot entienda cualquier pregunta, sacá la clave gratis de Gemini (sección 14).']),
+   ('h', 'Rutina recomendada'),
+   ('b', ['Cada día: anotá los gastos apenas los hacés (10 segundos cada uno).', 'Cada semana: mirá Estadísticas > Semana y corregí lo que haya quedado en otra categoría.', 'Cada mes: cargá la plata del mes, pagá los vencimientos desde el Calendario y guardá una copia de seguridad.'])]),
+
+ ('Instalar y actualizar', [
+   ('h', 'Android'),
+   ('l', ['En el celular abrí github.com/abelmdiaz89-dot/mis-finanzas e iniciá sesión en GitHub.', 'Tocá Actions (puede estar en el menú de tres puntos) y elegí "APK de Android".', 'Abrí la primera ejecución con tilde verde.', 'Abajo, en Artifacts, tocá "mis-finanzas-apk" y esperá la descarga.', 'Abrí el archivo ZIP, extraelo y tocá el archivo .apk.', 'Si Android lo pide, permití instalar apps desde esa aplicación y tocá Instalar.']),
+   ('p', 'Para actualizar repetí los mismos pasos e instalá encima. No desinstales la app: perderías lo que no esté sincronizado o copiado.'),
+   ('h', 'iPhone'),
+   ('l', ['Abrí en Safari: abelmdiaz89-dot.github.io/mis-finanzas', 'Tocá el botón Compartir (cuadrado con flecha).', 'Elegí "Agregar a inicio" y confirmá.', 'Abrí siempre la app desde el ícono nuevo e iniciá sesión ahí.']),
+   ('p', 'Para actualizar, cerrá la app y volvé a abrirla con internet. El número de versión está al final de Configuración.')]),
+
+ ('Conocer la pantalla', [
+   ('b', ['Estadísticas: totales, gráficos, informes y lo compartido ("Nosotros").', 'Movimientos: la lista de todo lo anotado, con buscador.', 'Inicio (al medio): el chat para anotar.', 'Objetivos: plata del mes, objetivos, presupuestos, calendario y tarjetas.', 'Configuración: apariencia, cotizaciones, asistente, cuenta, categorías y copias.', 'Robot (botón redondo flotante): el asistente, disponible en todas las pantallas.']),
+   ('p', 'Los botones que borran piden dos toques: el primero cambia a "¿Seguro?" y el segundo confirma.'),
+   ('img', 'inicio')]),
+
  ('Anotar gastos e ingresos', [
-   ('l', ['Tocá Inicio.', 'Escribí como en un chat y tocá la flecha. Por ejemplo: "gasté 7000 en huevos y 5000 en verduras".', 'Revisá la tarjeta de confirmación: importe, categoría y fecha.', 'Si la app pregunta algo, elegí una opción o volvé a escribir con el importe.']),
-   ('p', 'Otros ejemplos: "cobré 1.200.000 de sueldo", "ayer pagué 25 mil de luz con débito", "tengo que pagar 30000 de luz" (queda pendiente), "pagué usd 20 de Netflix". Los importes van en números: 70.000, 70 mil o 70 lucas. No se reconocen escritos solo con letras.'),
-   ('img', 'chat')]),
- ('Corregir, eliminar y limpiar el chat', [
-   ('l', ['Tocá el registro en el chat o en Movimientos.', 'Cambiá lo que haga falta y tocá Guardar. Si cambiás la categoría, la app la recuerda.', 'Para eliminar, tocá Eliminar dos veces.', 'Para recuperarlo, andá a Movimientos > Ver eliminados y tocalo.']),
-   ('p', 'El tacho chico arriba del chat (dos toques) limpia solo la pantalla. Los movimientos quedan guardados.'),
+   ('l', ['Tocá Inicio.', 'Escribí abajo como en un mensaje.', 'Tocá la flecha (o Enter).', 'Revisá la tarjeta que aparece: importe, categoría y fecha. Si está mal, tocala para corregir.']),
+   ('img', 'chat'),
+   ('h', 'Qué podés escribir'),
+   ('b', ['Un gasto: "gasté 8000 en el super".', 'Varios juntos: "gasté 7000 en huevos y 5000 en verduras" (se guardan dos).', 'Un ingreso: "cobré 1.200.000 de sueldo".', 'En otra fecha: "ayer gasté 3000 en pan", "el lunes puse 20000 de nafta", "el 5/12 pagué 15000 de internet".', 'Con medio de pago: "pagué 25 mil de luz con débito", "con efectivo", "por transferencia".', 'En cuotas: "compré una campera 60000 en 3 cuotas".', 'Pendiente de pago: "tengo que pagar 30000 de luz".', 'En otra moneda: "pagué usd 20 de Netflix".', 'Ahorro: "guardé 50000". No cuenta como gasto.', 'Devolución: "me devolvieron 5000". Resta de los gastos.']),
+   ('p', 'El importe va en números: 70000, 70.000, 70 mil, 70 lucas o 1,5 millones. No se reconoce si está escrito solo con letras ("setenta mil").'),
+   ('h', 'Cuando la app te pregunta'),
+   ('p', 'La app nunca inventa un importe. Si algo no está claro, pregunta: tocá una de las opciones o "Cancelar".'),
+   ('b', ['"nafta 70": pregunta si son $ 70 o $ 70.000.', 'Varios números en una frase: pregunta cuál es el importe.', 'Transferencias a otra persona: pregunta si es gasto, ingreso o entre tus cuentas.', 'Sin número: volvé a escribir el mensaje con el importe.']),
+   ('img', 'pregunta'),
+   ('p', 'Si escribís un plan ("voy a gastar 5000") no se registra nada.')]),
+
+ ('Corregir, eliminar y recuperar', [
+   ('h', 'Corregir un movimiento'),
+   ('l', ['Tocá la tarjeta en Inicio o el renglón en Movimientos.', 'Cambiá importe, moneda, tipo, categoría, descripción, fecha, medio de pago o estado.', 'Tocá Guardar.']),
+   ('p', 'Cuando cambiás la categoría, la app aprende: la próxima vez que escribas la misma palabra usa la que elegiste.'),
+   ('img', 'editar'),
+   ('h', 'Eliminar y recuperar'),
+   ('l', ['Abrí el movimiento, tocá Eliminar y después "¿Seguro?".', 'Para recuperarlo, andá a Movimientos > "Ver eliminados".', 'Tocalo y vuelve a la lista.']),
+   ('h', 'Marcar pagado un pendiente'),
+   ('p', 'En Movimientos, debajo del renglón pendiente tocá "Marcar pagado hoy".'),
+   ('h', 'Limpiar el chat'),
+   ('p', 'El tacho chico arriba del chat (dos toques) limpia solo la pantalla. Los movimientos quedan guardados.')]),
+
+ ('Movimientos: buscar y filtrar', [
+   ('l', ['Tocá Movimientos.', 'Escribí en "Buscar" una palabra de la descripción o de la categoría.', 'Para ver un solo rubro, andá a Estadísticas y tocá la categoría en la lista del gráfico.', 'Para quitar el filtro, tocá la etiqueta con ✕.']),
    ('img', 'movimientos')]),
+
  ('Estadísticas e informes', [
-   ('l', ['Tocá Estadísticas.', 'Elegí Semana, Mes o Período.', 'Bajá hasta "Informe del período elegido".', 'Tocá PDF o Excel. En el teléfono se abre Compartir; en la computadora se descarga.']),
-   ('p', 'El informe trae resumen y comparación con el período anterior, gastos por categoría, presupuestos (en informes mensuales), objetivos y movimientos. El PDF agrega recomendaciones.'),
-   ('img', 'estadisticas')]),
+   ('h', 'Ver tus números'),
+   ('l', ['Tocá Estadísticas y dejá elegido "Míos".', 'Elegí Semana, Mes o Período (con fechas Desde y Hasta).', 'Arriba ves Ingresos, Gastos, Resultado y lo Apartado como ahorro, comparado con el período anterior.', 'Bajá para ver gastos por categoría, los últimos 6 meses (tocá una barra para ver sus números), el resultado acumulado y las recomendaciones.']),
+   ('p', 'El "resultado acumulado" es la suma de ingresos menos gastos anotados. No es el saldo de tus cuentas.'),
+   ('img', 'estadisticas'),
+   ('h', 'Sacar un informe en PDF o Excel'),
+   ('l', ['Elegí el período.', 'Bajá hasta "Informe del período elegido".', 'Tocá PDF o Excel.', 'En el teléfono instalado se abre Compartir (guardar, WhatsApp, correo); en la web se descarga.']),
+   ('p', 'El informe trae resumen y comparación, categorías, presupuestos (si es un mes completo), objetivos y movimientos. El PDF agrega recomendaciones.')]),
+
  ('Plata del mes y avisos', [
    ('l', ['Tocá Objetivos.', 'En "Plata de este mes" escribí con cuánto contás y tocá Guardar.', 'Tocá "Activar notificaciones" y aceptá el permiso.']),
-   ('p', 'La app resta gastos y ahorro apartado, descuenta lo que vence este mes para calcular cuánto queda por día, y avisa al quedar 50%, 25%, 10% y 0. Este aviso se calcula con la app abierta.'),
+   ('p', 'La barra muestra cuánto queda y cuánto podés gastar por día hasta fin de mes, ya descontando lo pendiente de pago. Si al ritmo actual no llega, te dice cerca de qué día se termina.'),
+   ('p', 'Te avisa al quedar 50%, 25%, 10% y 0. Este aviso se calcula con la app abierta. En iPhone las notificaciones requieren tener la app agregada a inicio.'),
+   ('p', 'Si un mes no cargás nada, usa el último monto. La plata del mes es de cada persona: no se comparte.'),
    ('img', 'plata')]),
- ('Objetivos y presupuestos', [
-   ('l', ['En Objetivos tocá "Nuevo objetivo", poné el importe y, si querés, una fecha.', 'Para sumar dinero a un objetivo, escribí el importe y tocá Aportar.', 'En "Presupuestos del mes" elegí una categoría, poné el límite y tocá "Fijar límite". Avisa al 70%, 90% y 100%.'])]),
+
+ ('Objetivos de ahorro y presupuestos', [
+   ('h', 'Crear un objetivo'),
+   ('l', ['En Objetivos tocá "Nuevo objetivo".', 'Poné el importe que querés juntar.', 'Opcional: nombre, fecha objetivo, ahorro inicial, aporte mensual y prioridad.', 'Tocá Guardar.']),
+   ('p', 'Con fecha, la app calcula cuánto apartar por mes, semana y día.'),
+   ('h', 'Sumar plata'),
+   ('p', 'En la tarjeta del objetivo escribí el importe y tocá Aportar. Si el objetivo es compartido, se ve lo que puso la otra persona, sin el detalle.'),
+   ('h', 'Poner un límite por categoría'),
+   ('l', ['Bajá a "Presupuestos del mes".', 'Elegí la categoría y escribí el límite (o tocá el valor sugerido).', 'Tocá "Fijar límite".']),
+   ('p', 'Avisa en pantalla al llegar al 70%, 90% y 100%. Con la cuenta creada, los presupuestos son compartidos y cuentan el gasto de los dos.'),
+   ('img', 'objetivos')]),
+
  ('Calendario y gastos fijos', [
-   ('l', ['Tocá Objetivos > Calendario.', 'Tocá "Agregar gasto fijo": alquiler, expensas, internet, seguro o suscripción, con importe y día.', 'El punto rojo marca un vencimiento pendiente y el verde uno pagado. Tocá un día para ver su detalle.', 'Cuando lo pagues tocá Pagar: se anota el gasto con fecha de hoy.']),
-   ('p', 'Si borrás ese gasto, el vencimiento vuelve a quedar pendiente. Al abrir la app se avisa lo vencido y lo que vence en los próximos tres días. La app de Android además deja programado el aviso del día anterior (con las notificaciones activadas).'),
+   ('h', 'Cargar un gasto fijo'),
+   ('l', ['Tocá Objetivos > Calendario.', 'Tocá "Agregar gasto fijo".', 'Poné qué es (alquiler, expensas, internet, seguro, suscripción), el importe, el día de vencimiento y la categoría.', 'Tocá Guardar.']),
+   ('h', 'Pagarlo cuando vence'),
+   ('l', ['En el calendario, el punto rojo es un vencimiento pendiente y el verde uno pagado.', 'Tocá el día (o buscalo en "Vencimientos del mes").', 'Tocá Pagar: se anota el gasto con fecha de hoy.']),
+   ('p', 'No lo anotes además en el chat, porque se contaría dos veces. Si borrás ese gasto, el vencimiento vuelve a quedar pendiente.'),
+   ('p', 'Al abrir la app se avisa lo vencido y lo que vence en los próximos tres días. La app de Android deja además programado el aviso del día anterior (con las notificaciones activadas).'),
    ('img', 'calendario')]),
- ('Tarjetas y préstamos', [
-   ('l', ['Tocá Objetivos > Tarjetas > "Agregar tarjeta": nombre, límite, día de cierre y de vencimiento.', 'Tocá "Agregar compra": importe total, cuotas y fecha. La app calcula el primer vencimiento.', 'Para un préstamo tocá "Agregar préstamo": capital, cuotas, valor de cada cuota y primer vencimiento.', 'Al pagar una cuota tocá Pagar.']),
-   ('p', 'Importante: cada cuota cuenta como gasto cuando la marcás pagada. No anotes además la compra ni el pago del resumen en el chat, para no contar dos veces. Si ya anotaste una compra en cuotas, usá el botón "A (tarjeta)" para pasarla. El capital pendiente del préstamo es una aproximación; el banco puede amortizar distinto.'),
+
+ ('Tarjetas de crédito', [
+   ('l', ['Tocá Objetivos > Tarjetas > "Agregar tarjeta".', 'Poné nombre, límite, día de cierre y día de vencimiento. Guardar.', 'En la tarjeta tocá "Agregar compra": qué es, importe total, cuotas y fecha. Si las cuotas tienen interés, poné el valor de cada una.', 'La app calcula el primer vencimiento, el saldo pendiente y lo disponible.', 'Cuando pagues una cuota, tocá Pagar.']),
+   ('p', 'Cada cuota cuenta como gasto cuando la marcás pagada. No anotes además la compra ni el pago del resumen en el chat.'),
+   ('p', 'Si ya habías anotado en el chat una compra en cuotas, aparece abajo: tocá "A (nombre de tarjeta)" para pasarla sin duplicar.'),
    ('img', 'tarjetas')]),
+
+ ('Préstamos y deudas', [
+   ('l', ['Tocá Objetivos > Tarjetas y bajá a "Préstamos y deudas".', 'Tocá "Agregar préstamo".', 'Poné qué es, capital recibido, cantidad de cuotas, valor de cada cuota y primer vencimiento.', 'Si ya pagaste algunas, indicá cuántas.', 'En cada pago tocá Pagar.']),
+   ('p', 'Ves cuotas pagas, lo que falta, el interés total y el capital pendiente. El capital es una aproximación: el banco puede calcularlo distinto.')]),
+
  ('El asistente (robot)', [
-   ('l', ['Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en huevos?", "¿qué vence?".', 'Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".', 'Para ubicarte: "¿dónde están los candados?". El botón debajo de la respuesta te lleva.', 'Para anotar: "anotá 5000 de pan".', 'El tacho de arriba borra la conversación.', 'Arrastralo con el dedo para ponerlo donde no te moleste.']),
-   ('p', 'El icono de llave (arriba en el robot y en Configuración > Asistente de IA) abre los pasos para sacar la clave, con el enlace, el lugar para pegarla y el botón "Probar".'),
-   ('l', ['Gemini: entrá a aistudio.google.com/apikey con tu cuenta de Google, tocá "Create API key", copiala, pegala y tocá "Probar".', 'Z.ai (opcional): entrá a z.ai/manage-apikey/apikey-list, creá la cuenta y una clave nueva.', 'La clave se pega en cada teléfono y no se comparte.']),
-   ('p', 'Para que entienda las preguntas de cualquier forma, pegá en Configuración > Asistente de IA una clave de Gemini (gratis en aistudio.google.com/apikey), en cada teléfono. Gemini interpreta la pregunta y las cifras las calcula la app. Recibe tu pregunta y un resumen de totales, sin descripciones; en el plan gratuito, Google puede usar y revisar lo enviado. Sin clave, el robot entiende las preguntas más comunes. En modo Automático usa Gemini con wifi; si el teléfono no informa la red (iPhone) y no hay modelo descargado, también.')]),
- ('Lo que se comparte entre los dos', [
-   ('p', 'Con la cuenta creada se sincronizan objetivos, presupuestos, tarjetas, préstamos y gastos fijos. En cada objetivo, tarjeta, préstamo o gasto fijo podés tocar "Compartido" para dejarlo en "Solo mío". Los presupuestos son siempre compartidos y cuentan el gasto de los dos. La "Plata de este mes" es de cada uno. Los movimientos siguen protegidos por los candados.')]),
- ('Cuenta, sincronización y candados', [
-   ('l', ['En Configuración > Cuenta y sincronización cargá la dirección y la clave pública del servidor (ver la guía de puesta en marcha).', 'Cada persona crea su cuenta.', 'Una toca "Crear grupo" e "Invitar", y le pasa el código a la otra, que toca "Unirme".', 'Para ver lo compartido tocá Estadísticas > Nosotros.', 'En un rubro tocá "Pedir". La otra persona toca "Aceptar" y recién ahí se abre el detalle.', 'Cualquiera puede tocar "Cerrar" para volver a bloquearlo.']),
-   ('p', 'Se sincronizan movimientos y categorías. Objetivos, presupuestos, plata del mes, tarjetas, préstamos y gastos fijos quedan en cada teléfono.')]),
+   ('l', ['Tocá el botón del robot.', 'Tocá una sugerencia o escribí tu pregunta.', 'Tocá la flecha.', 'Si la respuesta tiene un botón ("Ir a…"), tocalo y te lleva a esa pantalla.']),
+   ('img', 'robot'),
+   ('h', 'Preguntas sobre tu plata'),
+   ('b', ['"¿Cómo vamos este mes?"', '"¿Cuánto gasté esta semana?" · "¿y el mes pasado?" (con Gemini entiende la continuación)', '"¿Cuánto gasté en huevos?" · "¿cuánto gasté en nafta?"', '"¿En qué gasté más?"', '"¿Cuánto me queda?"', '"¿Cuánto cobré este mes?"', '"Mis últimos movimientos"', '"¿Qué vence este mes?"', '"¿Cuánto debo de la tarjeta?"', '"¿Cómo van mis presupuestos?" · "¿cómo van mis objetivos?"', '"Dame consejos para ahorrar"']),
+   ('h', 'Dólar y euro'),
+   ('b', ['"¿A cuánto está el dólar?": compra y venta del Banco Nación, y el blue.', '"¿Cuánto son 100 dólares?"', '"200.000 pesos en dólares"', '"¿A cuánto está el euro?"']),
+   ('h', 'Dónde está cada cosa y cómo se usa'),
+   ('b', ['"¿Dónde están los candados?"', '"¿Cómo exporto a PDF?"', '"¿Cómo cargo una tarjeta?"', '"¿Cómo hago una copia de seguridad?"']),
+   ('h', 'Anotar desde el robot'),
+   ('p', 'Empezá con "anotá": "anotá 5000 de pan". También sirve "gasté 3000 en nafta". Contesta qué anotó y lo podés corregir en Inicio.'),
+   ('h', 'Moverlo y limpiar'),
+   ('b', ['Mantené apretado el robot y arrastralo donde no moleste; recuerda el lugar.', 'El icono de tacho, arriba, borra la conversación.', 'La ✕ cierra la ventana.', 'El icono de llave abre la ayuda para las claves.']),
+   ('p', 'La respuesta indica abajo quién la dio: "App" o las reglas del teléfono, o el modelo usado. Lo que redacta un modelo puede tener errores. El robot usa lo que ve tu teléfono, nunca el detalle bloqueado de la otra persona.')]),
+
+ ('Inteligencia artificial: claves y modos', [
+   ('p', 'Sin configurar nada, el robot responde las preguntas más comunes. Con Gemini entiende cualquier forma de preguntar: el modelo interpreta y la app calcula las cifras.'),
+   ('h', 'Sacar la clave de Gemini (gratis)'),
+   ('l', ['Tocá el icono de llave (en el robot o en Configuración > Asistente de IA).', 'Tocá "Ir a sacar la clave de Gemini" (aistudio.google.com/apikey).', 'Entrá con tu cuenta de Google y aceptá los términos.', 'Tocá "Create API key" o usá la que ya aparezca, y copiala.', 'Volvé a la app, pegala en "Pegar clave de Gemini" y tocá "Probar".', 'Tiene que aparecer "La clave funciona". Repetí en el otro teléfono.']),
+   ('img', 'clave'),
+   ('p', 'No compartas la clave con nadie. Queda guardada solo en ese teléfono. Gemini recibe tu pregunta, las anteriores y un resumen de totales con nombres de categorías y objetivos, sin descripciones. En el plan gratuito, Google puede usar y revisar lo enviado.'),
+   ('h', 'Z.ai (opcional)'),
+   ('p', 'Es otra opción en línea. Sacá la clave en z.ai/manage-apikey/apikey-list, pegala igual y elegí Z.ai en Configuración > Asistente de IA.'),
+   ('h', 'Elegir cuándo usar cada uno'),
+   ('b', ['Automático: con wifi usa el servicio en línea; con datos móviles o sin conexión, el modelo del teléfono. Si el teléfono no informa la red (iPhone) y no hay modelo descargado, usa el de en línea.', 'Manual > Gemini: lo usa siempre que haya internet, también con datos. Es lo recomendable si querés respuestas libres en todo momento.', 'Modelo del teléfono: se descarga una vez con wifi (490 a 806 MB), no necesita clave y no envía nada afuera. Es más limitado y necesita buena memoria.'])]),
+
+ ('Cuenta, grupo y sincronización', [
+   ('p', 'El servidor ya está configurado. Las dos cuentas de esta instalación ya están creadas en un mismo grupo y no se aceptan registros nuevos.'),
+   ('h', 'Entrar'),
+   ('l', ['Tocá Configuración > Cuenta y sincronización.', 'Escribí correo y contraseña.', 'Tocá Entrar.']),
+   ('p', 'Sincroniza solo al abrir la app, después de cada cambio y cada minuto mientras está abierta. Sin internet podés seguir anotando: se envía al volver la conexión. "Sincronizar ahora" lo fuerza.'),
+   ('h', 'Invitar (solo en una instalación nueva)'),
+   ('l', ['Una persona toca "Crear grupo" y después "Invitar".', 'Le pasa el código a la otra (vale 48 horas, un solo uso).', 'La otra crea su cuenta, escribe el código y toca "Unirme".']),
+   ('p', '"Compartir el total de mis ingresos" decide si la otra persona ve cuánto ingresaste en total.')]),
+
+ ('Nosotros y los candados', [
+   ('p', 'Los dos ven los totales, pero el detalle de cada categoría del otro está cerrado hasta que ambos acepten.'),
+   ('l', ['Tocá Estadísticas > Nosotros.', 'Elegí Semana o Mes.', 'En la categoría que quieras tocá "Pedir".', 'La otra persona entra al mismo lugar y toca "Aceptar".', 'Recién ahí aparece abajo "Detalle abierto del otro".', 'Cualquiera puede tocar "Cerrar" para volver a bloquearlo.']),
+   ('b', ['Cerrado: nadie ve el detalle del otro.', 'Esperando al otro: vos pediste y falta que acepte.', 'Te piden abrirlo: te toca decidir.', 'Abierto: los dos ven el detalle de esa categoría.'])]),
+
+ ('Qué se comparte: Compartido y Solo mío', [
+   ('b', ['Movimientos: cada uno ve los suyos; los del otro solo con candado abierto.', 'Objetivos, tarjetas, préstamos y gastos fijos: compartidos, salvo que los pongas en "Solo mío".', 'Presupuestos: siempre compartidos.', 'Plata del mes, claves y chat: de cada teléfono.']),
+   ('l', ['Buscá el botón "👥 Compartido" en el objetivo, tarjeta, préstamo o gasto fijo.', 'Tocalo para pasar a "🔒 Solo mío".', 'Tocalo otra vez para volver a compartir.']),
+   ('p', 'Solo quien lo creó puede cambiarlo. Los nombres de lo compartido (por ejemplo, una compra en cuotas) los ve la otra persona. Si los dos cargaron lo mismo, aparece dos veces: borren uno.')]),
+
+ ('Categorías', [
+   ('l', ['Tocá Configuración > Categorías.', 'Abrí un rubro para ver sus subcategorías.', 'Para renombrar, escribí sobre el nombre y tocá afuera.', 'Con las flechas cambiás el orden; con ✕ (dos toques) se borra.', 'Para crear una, escribí el nombre, elegí "Como rubro principal" o "Dentro de…" y tocá Agregar.']),
+   ('p', 'Al borrar una categoría, sus movimientos pasan a "Varios". No se pierden.')]),
+
  ('Configuración y panel de administración', [
-   ('p', 'El icono de hoja con flecha, arriba a la derecha, descarga este manual. Desde Configuración también se elige el tema, la cotización y las categorías.'),
-   ('p', 'El dólar se toma del Banco Nación a través de CriptoYa; si no responde, del oficial de DolarAPI, y se indica cuál se usó. También se puede escribir a mano.'),
-   ('p', '"Panel de administración" permite a quien creó el grupo cambiar su nombre, invitar o quitar integrantes, ver los totales y configurar categorías. No muestra detalles bloqueados. En la versión web se abre agregando #admin al final de la dirección.'),
+   ('b', ['Icono de hoja con flecha (arriba a la derecha): descarga este manual en PDF.', 'Apariencia: Automático, Claro u Oscuro.', 'Cotizaciones: "Actualizar ahora" o escribí el valor a mano. Indica de dónde salió y la fecha.', 'Panel de administración: quien creó el grupo puede cambiar el nombre, invitar o quitar integrantes, ver totales y ordenar categorías. No muestra detalles bloqueados. En la web se abre agregando #admin al final de la dirección.']),
+   ('p', 'El dólar es el de venta del Banco Nación (publicado por CriptoYa); si no responde, el oficial de DolarAPI. Cada movimiento en moneda extranjera guarda la cotización del momento. Si falta, no entra en los totales en pesos hasta que la cargues al editarlo.'),
    ('img', 'config')]),
+
  ('Copias de seguridad', [
-   ('l', ['En Configuración > Tus datos tocá "Guardar copia de seguridad" y guardá el archivo fuera del teléfono.', 'Para recuperar, tocá "Restaurar copia" y elegí el archivo. Reemplaza lo que haya.']),
-   ('p', 'Hacé una copia antes de actualizar o desinstalar la app. La copia no incluye claves de IA ni datos de la otra persona.')]),
+   ('l', ['Tocá Configuración y bajá a "Tus datos".', 'Tocá "Guardar copia de seguridad".', 'Guardá el archivo fuera del teléfono (Drive, correo).', 'Para recuperar tocá "Restaurar copia" y elegí el archivo.']),
+   ('p', 'Restaurar reemplaza los datos actuales. La copia no incluye claves de IA, datos de la cuenta ni datos de la otra persona. "Exportar a Excel (CSV)" baja todos tus movimientos en una planilla.')]),
+
+ ('Si algo no funciona', [
+   ('h', 'No veo los cambios nuevos'),
+   ('p', 'Mirá la versión al final de Configuración. Android: instalá el APK nuevo. iPhone: cerrá la app del todo y abrila con internet.'),
+   ('h', 'No aparece lo que cargó la otra persona'),
+   ('b', ['Los dos teléfonos tienen que tener la versión nueva y haber entrado a su cuenta.', 'Tocá "Sincronizar ahora" en ambos.', 'Verificá que no esté en "Solo mío". Los movimientos necesitan el candado abierto.']),
+   ('h', 'La clave de Gemini falla'),
+   ('b', ['"Clave rechazada": copiala de nuevo, completa y sin espacios.', '"Límite gratuito": esperá y probá más tarde.', '"No se pudo probar": revisá la conexión.']),
+   ('h', 'El robot responde con "Reglas (sin modelo)"'),
+   ('p', 'No hay un modelo disponible para esa conexión. Elegí Manual > Gemini en Configuración > Asistente de IA.'),
+   ('h', 'No llegan los avisos'),
+   ('p', 'Tocá "Activar notificaciones" en Objetivos y revisá que el teléfono las permita para esta app. El aviso de plata del mes aparece con la app abierta.'),
+   ('h', 'No aparece la cotización'),
+   ('p', 'Sin conexión queda la última. Podés escribirla a mano en Configuración > Cotizaciones.')]),
 ]
