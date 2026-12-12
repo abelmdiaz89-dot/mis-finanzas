@@ -1,6 +1,6 @@
 # Texto del manual: única fuente para Word, PDF y TXT. ('p', texto) párrafo, ('l', [..]) pasos, ('img', nombre) captura.
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.5, diciembre de 2026.'
+INTRO = 'Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos de ejemplo. Versión 0.6, diciembre de 2026.'
 SECCIONES = [
  ('Cómo moverse por la app', [
    ('p', 'El menú de abajo tiene cinco botones: Estadísticas, Movimientos, Inicio (al medio), Objetivos y Configuración. El botón redondo con la cabeza de robot es el asistente y aparece en todas las pantallas.')]),
@@ -32,6 +32,8 @@ SECCIONES = [
    ('img', 'tarjetas')]),
  ('El asistente (robot)', [
    ('l', ['Tocá el robot y preguntá: "¿cómo vamos este mes?", "¿cuánto gasté en huevos?", "¿qué vence?".', 'Para el dólar: "¿a cuánto está el dólar?" o "cuánto son 100 dólares".', 'Para ubicarte: "¿dónde están los candados?". El botón debajo de la respuesta te lleva.', 'Para anotar: "anotá 5000 de pan".', 'El tacho de arriba borra la conversación.', 'Arrastralo con el dedo para ponerlo donde no te moleste.']),
+   ('p', 'El icono de llave (arriba en el robot y en Configuración > Asistente de IA) abre los pasos para sacar la clave, con el enlace, el lugar para pegarla y el botón "Probar".'),
+   ('l', ['Gemini: entrá a aistudio.google.com/apikey con tu cuenta de Google, tocá "Create API key", copiala, pegala y tocá "Probar".', 'Z.ai (opcional): entrá a z.ai/manage-apikey/apikey-list, creá la cuenta y una clave nueva.', 'La clave se pega en cada teléfono y no se comparte.']),
    ('p', 'Para que entienda las preguntas de cualquier forma, pegá en Configuración > Asistente de IA una clave de Gemini (gratis en aistudio.google.com/apikey), en cada teléfono. Gemini interpreta la pregunta y las cifras las calcula la app. Recibe tu pregunta y un resumen de totales, sin descripciones; en el plan gratuito, Google puede usar y revisar lo enviado. Sin clave, el robot entiende las preguntas más comunes. En modo Automático usa Gemini con wifi; si el teléfono no informa la red (iPhone) y no hay modelo descargado, también.')]),
  ('Lo que se comparte entre los dos', [
    ('p', 'Con la cuenta creada se sincronizan objetivos, presupuestos, tarjetas, préstamos y gastos fijos. En cada objetivo, tarjeta, préstamo o gasto fijo podés tocar "Compartido" para dejarlo en "Solo mío". Los presupuestos son siempre compartidos y cuentan el gasto de los dos. La "Plata de este mes" es de cada uno. Los movimientos siguen protegidos por los candados.')]),

@@ -69,6 +69,14 @@ async function online(p: 'gemini' | 'zai', user: string): Promise<string> {
   return text.trim();
 }
 
+export async function testKey(p: 'gemini' | 'zai'): Promise<string> {
+  try { await online(p, 'Respondé solo: OK'); return '✅ La clave funciona.'; }
+  catch (e) {
+    const m = e instanceof Error ? e.message : 'error';
+    return /40[013]/.test(m) ? `❌ Clave rechazada (${m}). Copiala de nuevo, completa.` : /429/.test(m) ? '⏳ La clave llegó al límite gratuito. Probá más tarde.' : `❌ No se pudo probar: ${m}. Revisá la conexión.`;
+  }
+}
+
 export interface Answer { text: string; source: string; data?: string; go?: Go }
 
 /** "anotá 5000 de pan" o "gasté 3000 en nafta" dichos al robot se registran igual que en Inicio. */

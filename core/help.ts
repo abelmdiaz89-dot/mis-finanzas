@@ -26,8 +26,8 @@ export const TOPICS: Topic[] = [
     text: 'En Configuración > Tus datos: "Guardar copia de seguridad" y "Restaurar copia".', go: { tab: 'config', label: 'Ir a Configuración' } },
   { keys: /invit|codigo|grupo|cuenta|contrasena|sesion|sincroniz/, title: 'Cuenta y sincronización',
     text: 'En Configuración > Cuenta y sincronización: entrar, "Sincronizar ahora", invitar y cerrar sesión. Se sincronizan movimientos, categorías, objetivos, presupuestos, tarjetas, préstamos y gastos fijos. Lo marcado "Solo mío" no lo ve la otra persona.', go: { tab: 'config', section: 'Cuenta y sincronización', label: 'Ir a la cuenta' } },
-  { keys: /gemini|clave|z\.?ai|modelo|inteligencia|robot|asistente/, title: 'Asistente',
-    text: 'En Configuración > Asistente de IA elegís Automático o Manual, pegás la clave de Gemini (gratis en aistudio.google.com/apikey) o descargás el modelo. El robot se arrastra con el dedo y el tacho borra la conversación.', go: { tab: 'config', section: 'Asistente de IA', label: 'Ir al asistente' } },
+  { keys: /gemini|clave|\bapi\b|z\.?ai|modelo|inteligencia|robot|asistente/, title: 'Asistente',
+    text: 'En Configuración > Asistente de IA elegís Automático o Manual, pegás la clave de Gemini (el icono de llave explica cómo sacarla) o descargás el modelo. El robot se arrastra con el dedo y el tacho borra la conversación.', go: { tab: 'config', section: 'Asistente de IA', label: 'Ir al asistente' } },
   { keys: /categoria|rubro/, title: 'Categorías',
     text: 'En Configuración > Categorías podés agregar, renombrar, ordenar y borrar.', go: { tab: 'config', section: 'Categorías', label: 'Ir a Categorías' } },
   { keys: /panel|administra|quitar (a )?(un )?usuario/, title: 'Panel de administración',
@@ -50,7 +50,7 @@ export const TOPICS: Topic[] = [
     text: 'En Movimientos está todo lo anotado, con buscador.', go: { tab: 'movs', label: 'Ir a Movimientos' } },
 ];
 
-export const HOWTO = /\b(donde (esta|estan|veo|cargo|encuentro|se|pongo|cambio|activo|configuro|hago|descargo|anoto)|como (hago|puedo|veo|cargo|agrego|se|cambio|activo|borro|elimino|exporto|invito|uso|funciona|anoto|registro|descargo|pago|abro|cierro|desbloqueo|bloqueo|creo|pongo|actualizo|saco|corrijo|edito)|para que sirve|no encuentro|ayuda|explicame)\b/;
+export const HOWTO = /\b(donde (esta|estan|veo|cargo|encuentro|se|pongo|cambio|activo|configuro|hago|descargo|anoto|saco|consigo)|como (hago|puedo|veo|cargo|agrego|se|cambio|activo|borro|elimino|exporto|invito|uso|funciona|anoto|registro|descargo|pago|abro|cierro|desbloqueo|bloqueo|creo|pongo|actualizo|saco|corrijo|edito)|para que sirve|no encuentro|ayuda|explicame)\b/;
 
 export const findTopic = (question: string) => TOPICS.find(t => t.keys.test(question));
 export const guide = () => TOPICS.map(t => `- ${t.title}: ${t.text}`).join('\n');

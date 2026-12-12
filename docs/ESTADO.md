@@ -16,3 +16,7 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Sincronización de objetivos, presupuestos, tarjetas, préstamos y gastos fijos (tabla shared_items con RLS; "Solo mío"). Probada contra PostgreSQL real y servidor simulado; falta probar entre los dos teléfonos.
 - Con clave de Gemini, el modelo interpreta la pregunta y la app calcula las cifras. Sin probar contra Gemini real.
 - Botón para borrar la conversación del asistente.
+
+## 0.6
+
+- Icono de llave con los pasos y enlaces para sacar las claves de Gemini y Z.ai, y botón "Probar". Sin probar contra los servicios reales.

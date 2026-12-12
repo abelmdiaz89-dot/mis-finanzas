@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { chooseProvider, type AiSettings as S, type Provider } from '../../core/assistant';
 import { LOCAL_MODELS, NAMES, loadLocal, localDownloaded, network, ready } from './ai';
+import { KeyGuide, KeyIcon } from './KeyGuide';
 import { PREVIEW } from './env';
 import { getKeys, setKeys, update, useStore } from './store';
 import { Field } from './ui';
@@ -10,6 +11,7 @@ export function AiSettings() {
   const ai = state.ai;
   const [keys, setK] = useState(getKeys);
   const [status, setStatus] = useState('');
+  const [guide, setGuide] = useState(false);
   const [progress, setProgress] = useState('');
   const set = (p: Partial<S>) => update(s => ({ ai: { ...s.ai, ...p } }));
   useEffect(() => { void (async () => {
@@ -36,8 +38,10 @@ export function AiSettings() {
       catch (e) { setProgress(`No se pudo cargar: ${e instanceof Error ? e.message : 'error'}`); }
     }}>{localDownloaded(ai.localModel) ? 'Modelo descargado · cargar' : 'Descargar modelo (usá wifi)'}</button>}
     <p role="status">{progress}</p>
+    <div className="row between"><small className="muted">Claves de los servicios en línea</small>
+      <button type="button" className="iconbtn" aria-label="Cómo sacar la clave" onClick={() => setGuide(true)}><KeyIcon /></button></div>
     {!PREVIEW && <>{key('gemini')}{key('zai')}</>}
-    {!PREVIEW && !keys.gemini && <p className="muted">La clave de Gemini se saca gratis en <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">aistudio.google.com/apikey</a> y se pega en cada teléfono.</p>}
+    {guide && <KeyGuide onClose={() => { setGuide(false); setK(getKeys()); }} />}
     <p className="muted">{status}</p>
     {PREVIEW && <p className="muted">En esta vista de prueba solo funcionan las reglas: no permite conectarse a Gemini ni descargar modelos.</p>}
     <p className="muted">Los servicios en línea reciben tu pregunta y un resumen de totales, sin descripciones. En el plan gratuito de Gemini, Google puede usar y revisar lo enviado.</p>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ask, type Answer } from './ai';
 import { Sheet } from './ui';
 import { useDraggable } from './drag';
+import { KeyGuide, KeyIcon } from './KeyGuide';
 import type { Go } from '../../core/help';
 
 export function Robot() {
@@ -18,6 +19,7 @@ const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cu�
 
 export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   const [open, setOpen] = useState(false);
+  const [guide, setGuide] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const epoch = useRef(0);   // una respuesta que llega después de borrar se descarta
   const [text, setText] = useState('');
@@ -37,10 +39,13 @@ export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
 
   return <>
     <button className="fab" aria-label="Abrir asistente" {...fab}><Robot /></button>
-    {open && <Sheet title="Asistente" onClose={() => setOpen(false)} actions={turns.length > 0 &&
+    {open && <Sheet title="Asistente" onClose={() => setOpen(false)} actions={<>
+      <button aria-label="Cómo sacar la clave" onClick={() => setGuide(true)}><KeyIcon /></button>
+      {turns.length > 0 &&
       <button aria-label="Borrar conversación" onClick={() => { epoch.current++; setTurns([]); }}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
-      </button>}>
+      </button>}
+    </>}>
       <div className="turns">
         {!turns.length && <div className="options">{IDEAS.map(i => <button key={i} className="chip" onClick={() => send(i)}>{i}</button>)}</div>}
         {turns.map((t, i) => <div key={i} className="exchange">
@@ -59,5 +64,6 @@ export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
         <button className="send" aria-label="Preguntar" disabled={busy}>➤</button>
       </form>
     </Sheet>}
+    {guide && <KeyGuide onClose={() => setGuide(false)} />}
   </>;
 }

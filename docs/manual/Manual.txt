@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos
-de ejemplo. Versión 0.5, diciembre de 2026.
+de ejemplo. Versión 0.6, diciembre de 2026.
 
 1. CÓMO MOVERSE POR LA APP
 
@@ -102,6 +102,16 @@ distinto.
 4) Para anotar: "anotá 5000 de pan".
 5) El tacho de arriba borra la conversación.
 6) Arrastralo con el dedo para ponerlo donde no te moleste.
+
+El icono de llave (arriba en el robot y en Configuración > Asistente de IA) abre
+los pasos para sacar la clave, con el enlace, el lugar para pegarla y el botón
+"Probar".
+
+1) Gemini: entrá a aistudio.google.com/apikey con tu cuenta de Google, tocá
+   "Create API key", copiala, pegala y tocá "Probar".
+2) Z.ai (opcional): entrá a z.ai/manage-apikey/apikey-list, creá la cuenta y una
+   clave nueva.
+3) La clave se pega en cada teléfono y no se comparte.
 
 Para que entienda las preguntas de cualquier forma, pegá en Configuración >
 Asistente de IA una clave de Gemini (gratis en aistudio.google.com/apikey), en
