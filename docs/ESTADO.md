@@ -1,0 +1,7 @@
+# Estado (versión 0.3)
+
+Probado en navegador: chat, edición, presupuestos, objetivos, plata del mes, calendario, gastos fijos, tarjetas, préstamos, informes PDF y Excel, manual, robot arrastrable, asistente por reglas, elección automática de IA (Gemini simulado), cotización BNA (simulada). Contra PostgreSQL real: privacidad, invitaciones y sincronización. Cuenta y candados en pantalla: contra un servidor simulado.
+
+Sin probar contra lo real: compilación del APK, Supabase, Gemini, Z.ai, modelo local, CriptoYa/DolarAPI desde la app, notificaciones, detección de wifi.
+
+Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos; app de iOS compilada; importar Excel; avisos de "plata del mes" con la app cerrada; voz; tickets por foto; SQLite nativo; más de un grupo por cuenta.

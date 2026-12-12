@@ -1,0 +1,70 @@
+"""Pantallas de cuenta, grupo y candados contra un Supabase SIMULADO (no prueba el servidor real)."""
+import base64, json, sys
+from urllib.parse import urlparse
+from playwright.sync_api import sync_playwright, expect
+
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/tmp'
+ME, OTHER, GROUP = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999'
+b64 = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
+jwt = lambda role: f"{b64({'alg': 'HS256', 'typ': 'JWT'})}.{b64({'role': role, 'sub': ME, 'exp': 4102444800})}.firma"
+tables = {'categories': [], 'transactions': [], 'unlock_consents': []}
+group = []
+
+def fake(route):
+    req = route.request; u = urlparse(req.url); path = u.path
+    cors = {'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*'}
+    reply = lambda body, status=200: route.fulfill(status=status, json=body, headers=cors)
+    if req.method == 'OPTIONS': return route.fulfill(status=204, headers=cors)
+    user = {'id': ME, 'email': 'ana@ejemplo.com', 'aud': 'authenticated', 'user_metadata': {'name': 'Ana'}, 'app_metadata': {}, 'created_at': '2026-01-01T00:00:00Z'}
+    if path.startswith('/auth/v1/token'): return reply({'access_token': jwt('authenticated'), 'refresh_token': 'r', 'token_type': 'bearer', 'expires_in': 3600, 'expires_at': 4102444800, 'user': user})
+    if path.startswith('/auth/'): return reply(user)
+    name = path.split('/rest/v1/')[1]
+    if name == 'rpc/create_group': group.extend([ME, OTHER]); return reply(GROUP)
+    if name == 'rpc/group_totals': return reply([{'dimension': 'user', 'key': ME, 'kind': 'expense', 'total_base': 500000, 'missing_fx': 0},
+                                                 {'dimension': 'user', 'key': OTHER, 'kind': 'expense', 'total_base': 1500000, 'missing_fx': 0}])
+    if name == 'profiles': return reply([], 201)
+    if name == 'groups': return reply([{'name': 'Casa'}])
+    if name == 'group_members':
+        if 'select=group_id' in u.query: return reply([{'group_id': GROUP}] if group else [])
+        return reply([{'user_id': x, 'share_income': False, 'role': 'owner' if x == ME else 'member', 'profiles': {'display_name': 'Ana' if x == ME else 'Beto'}} for x in group])
+    rows = tables[name]
+    if req.method == 'GET': return reply(rows)
+    if req.method == 'POST':
+        body = req.post_data_json; new = body if isinstance(body, list) else [body]
+        ids = {r.get('id') for r in rows}
+        rows.extend(r for r in new if 'id' not in r or r['id'] not in ids); return reply([], 201)
+    if req.method == 'DELETE': rows.clear(); return reply([])
+    return reply([])
+
+with sync_playwright() as p:
+    b = p.chromium.launch(); ctx = b.new_context(viewport={'width': 390, 'height': 780}, service_workers='block'); pg = ctx.new_page(); errors = []
+    pg.on('pageerror', lambda e: errors.append(str(e)))
+    ctx.route('https://demo.supabase.co/**', fake); ctx.route('**/dolarapi.com/**', lambda r: r.abort())
+    pg.goto(URL)
+    nav = lambda n: pg.locator('nav').get_by_role('button', name=n).click()
+    pg.get_by_label('Escribir movimiento').fill('gasté 5000 en el super'); pg.keyboard.press('Enter')
+    nav('Configuración'); pg.get_by_text('Cuenta y sincronización').wait_for()
+    pg.get_by_text('Servidor (ya configurado)').click()
+    pg.get_by_label('URL del proyecto').fill('https://demo.supabase.co')
+    pg.get_by_label('Clave pública').fill(jwt('service_role')); pg.get_by_role('button', name='Guardar servidor').click()
+    expect(pg.locator('.page')).to_contain_text('clave SECRETA')
+    pg.get_by_label('Clave pública').fill(jwt('anon')); pg.get_by_role('button', name='Guardar servidor').click()
+    pg.get_by_label('Correo').fill('ana@ejemplo.com'); pg.get_by_label('Contraseña').fill('contraseña-larga')
+    pg.get_by_role('button', name='Entrar').click()
+    pg.get_by_role('button', name='Crear grupo').click()
+    expect(pg.locator('.page')).to_contain_text('Grupo: Ana, Beto')
+    assert len(tables['transactions']) == 1 and len(tables['categories']) > 50, 'no subió los datos'
+    nav('Estadísticas'); pg.get_by_role('button', name='Nosotros').click()
+    expect(pg.locator('.page')).to_contain_text('20.000')
+    line = pg.locator('.lockline', has_text='Alimentación')
+    expect(line).to_contain_text('Cerrado'); line.get_by_role('button', name='Pedir').click()
+    expect(line).to_contain_text('Esperando al otro')
+    pg.screenshot(path=f'{SHOTS}/8-candados.png')
+    nav('Configuración'); pg.get_by_role('button', name='Panel de administración').click()
+    expect(pg.locator('.page')).to_contain_text('Administrador')
+    expect(pg.get_by_role('button', name='Quitar')).to_have_count(1)
+    pg.screenshot(path=f'{SHOTS}/9-panel.png', full_page=True)
+    assert not errors, errors
+    b.close()
+print('PRUEBA DE CUENTA Y CANDADOS (servidor simulado): OK')

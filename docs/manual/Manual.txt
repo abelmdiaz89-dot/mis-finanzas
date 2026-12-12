@@ -1,0 +1,145 @@
+﻿MIS FINANZAS — MANUAL DE USO
+
+Paso a paso para anotar, revisar y compartir sus gastos. Las capturas usan datos
+de ejemplo. Versión 0.3, diciembre de 2026.
+
+1. CÓMO MOVERSE POR LA APP
+
+El menú de abajo tiene cinco botones: Estadísticas, Movimientos, Inicio (al
+medio), Objetivos y Configuración. El botón redondo con la cabeza de robot es el
+asistente y aparece en todas las pantallas.
+
+2. ANOTAR GASTOS E INGRESOS
+
+1) Tocá Inicio.
+2) Escribí como en un chat y tocá la flecha. Por ejemplo: "gasté 7000 en huevos
+   y 5000 en verduras".
+3) Revisá la tarjeta de confirmación: importe, categoría y fecha.
+4) Si la app pregunta algo, elegí una opción o volvé a escribir con el importe.
+
+Otros ejemplos: "cobré 1.200.000 de sueldo", "ayer pagué 25 mil de luz con
+débito", "tengo que pagar 30000 de luz" (queda pendiente), "pagué usd 20 de
+Netflix". Los importes van en números: 70.000, 70 mil o 70 lucas. No se
+reconocen escritos solo con letras.
+
+3. CORREGIR, ELIMINAR Y LIMPIAR EL CHAT
+
+1) Tocá el registro en el chat o en Movimientos.
+2) Cambiá lo que haga falta y tocá Guardar. Si cambiás la categoría, la app la
+   recuerda.
+3) Para eliminar, tocá Eliminar dos veces.
+4) Para recuperarlo, andá a Movimientos > Ver eliminados y tocalo.
+
+El tacho chico arriba del chat (dos toques) limpia solo la pantalla. Los
+movimientos quedan guardados.
+
+4. ESTADÍSTICAS E INFORMES
+
+1) Tocá Estadísticas.
+2) Elegí Semana, Mes o Período.
+3) Bajá hasta "Informe del período elegido".
+4) Tocá PDF o Excel. En el teléfono se abre Compartir; en la computadora se
+   descarga.
+
+El informe trae resumen y comparación con el período anterior, gastos por
+categoría, presupuestos (en informes mensuales), objetivos y movimientos. El PDF
+agrega recomendaciones.
+
+5. PLATA DEL MES Y AVISOS
+
+1) Tocá Objetivos.
+2) En "Plata de este mes" escribí con cuánto contás y tocá Guardar.
+3) Tocá "Activar notificaciones" y aceptá el permiso.
+
+La app resta gastos y ahorro apartado, descuenta lo que vence este mes para
+calcular cuánto queda por día, y avisa al quedar 50%, 25%, 10% y 0. Este aviso
+se calcula con la app abierta.
+
+6. OBJETIVOS Y PRESUPUESTOS
+
+1) En Objetivos tocá "Nuevo objetivo", poné el importe y, si querés, una fecha.
+2) Para sumar dinero a un objetivo, escribí el importe y tocá Aportar.
+3) En "Presupuestos del mes" elegí una categoría, poné el límite y tocá "Fijar
+   límite". Avisa al 70%, 90% y 100%.
+
+7. CALENDARIO Y GASTOS FIJOS
+
+1) Tocá Objetivos > Calendario.
+2) Tocá "Agregar gasto fijo": alquiler, expensas, internet, seguro o
+   suscripción, con importe y día.
+3) El punto rojo marca un vencimiento pendiente y el verde uno pagado. Tocá un
+   día para ver su detalle.
+4) Cuando lo pagues tocá Pagar: se anota el gasto con fecha de hoy.
+
+Si borrás ese gasto, el vencimiento vuelve a quedar pendiente. Al abrir la app
+se avisa lo vencido y lo que vence en los próximos tres días. La app de Android
+además deja programado el aviso del día anterior (con las notificaciones
+activadas).
+
+8. TARJETAS Y PRÉSTAMOS
+
+1) Tocá Objetivos > Tarjetas > "Agregar tarjeta": nombre, límite, día de cierre
+   y de vencimiento.
+2) Tocá "Agregar compra": importe total, cuotas y fecha. La app calcula el
+   primer vencimiento.
+3) Para un préstamo tocá "Agregar préstamo": capital, cuotas, valor de cada
+   cuota y primer vencimiento.
+4) Al pagar una cuota tocá Pagar.
+
+Importante: cada cuota cuenta como gasto cuando la marcás pagada. No anotes
+además la compra ni el pago del resumen en el chat, para no contar dos veces. Si
+ya anotaste una compra en cuotas, usá el botón "A (tarjeta)" para pasarla. El
+capital pendiente del préstamo es una aproximación; el banco puede amortizar
+distinto.
+
+9. EL ASISTENTE (ROBOT)
+
+1) Tocá el robot y escribí la pregunta: "¿cuánto me queda?", "¿en qué gasté
+   más?", "¿qué cuotas vencen?".
+2) Arrastralo con el dedo para ponerlo donde no te moleste. La app recuerda el
+   lugar.
+3) En Configuración > Asistente de IA elegí Automático o Manual.
+
+Automático: con wifi usa Gemini o Z.ai; con datos, el modelo descargado en el
+teléfono. Para los servicios en línea hay que pegar una clave; para el modelo
+local, descargarlo una vez. Sin ninguno de los dos, responde las preguntas
+frecuentes con reglas. Lo que escribe un modelo puede tener errores. En iPhone
+desde el navegador no se detecta el wifi: conviene el modo manual.
+
+10. CUENTA, SINCRONIZACIÓN Y CANDADOS
+
+1) En Configuración > Cuenta y sincronización cargá la dirección y la clave
+   pública del servidor (ver la guía de puesta en marcha).
+2) Cada persona crea su cuenta.
+3) Una toca "Crear grupo" e "Invitar", y le pasa el código a la otra, que toca
+   "Unirme".
+4) Para ver lo compartido tocá Estadísticas > Nosotros.
+5) En un rubro tocá "Pedir". La otra persona toca "Aceptar" y recién ahí se abre
+   el detalle.
+6) Cualquiera puede tocar "Cerrar" para volver a bloquearlo.
+
+Se sincronizan movimientos y categorías. Objetivos, presupuestos, plata del mes,
+tarjetas, préstamos y gastos fijos quedan en cada teléfono.
+
+11. CONFIGURACIÓN Y PANEL DE ADMINISTRACIÓN
+
+El icono de hoja con flecha, arriba a la derecha, descarga este manual. Desde
+Configuración también se elige el tema, la cotización y las categorías.
+
+El dólar se toma del Banco Nación a través de CriptoYa; si no responde, del
+oficial de DolarAPI, y se indica cuál se usó. También se puede escribir a mano.
+
+"Panel de administración" permite a quien creó el grupo cambiar su nombre,
+invitar o quitar integrantes, ver los totales y configurar categorías. No
+muestra detalles bloqueados. En la versión web se abre agregando #admin al final
+de la dirección.
+
+12. COPIAS DE SEGURIDAD
+
+1) En Configuración > Tus datos tocá "Guardar copia de seguridad" y guardá el
+   archivo fuera del teléfono.
+2) Para recuperar, tocá "Restaurar copia" y elegí el archivo. Reemplaza lo que
+   haya.
+
+Hacé una copia antes de actualizar o desinstalar la app. La copia no incluye
+claves de IA ni datos de la otra persona.

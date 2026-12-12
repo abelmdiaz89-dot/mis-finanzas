@@ -1,0 +1,55 @@
+import { useEffect, useRef, useState } from 'react';
+import { ask, type Answer } from './ai';
+import { Sheet } from './ui';
+import { useDraggable } from './drag';
+
+export function Robot() {
+  return <svg viewBox="0 0 48 48" aria-hidden="true">
+    <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round">
+      <rect x="12" y="16" width="24" height="19" rx="7" /><path d="M24 16v-5M7 23v6M41 23v6M19 30h10M21 40h6" />
+    </g>
+    <circle cx="24" cy="10" r="2.6" fill="#67e8f9" /><circle cx="19" cy="24" r="2.8" fill="#67e8f9" /><circle cx="29" cy="24" r="2.8" fill="#67e8f9" />
+  </svg>;
+}
+
+type Turn = { q: string; a?: Answer };
+const IDEAS = ['¿Cuánto me queda?', '¿En qué gasté más?', 'Dame consejos para ahorrar'];
+
+export function Assistant() {
+  const [open, setOpen] = useState(false);
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [text, setText] = useState('');
+  const busy = turns.some(t => !t.a);
+  const end = useRef<HTMLDivElement>(null);
+  const fab = useDraggable(() => setOpen(true));
+  useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [turns, open]);
+
+  const send = async (q: string) => {
+    if (!q.trim() || busy) return;
+    setText('');
+    setTurns(t => [...t, { q }]);
+    const a = await ask(q).catch((): Answer => ({ text: 'No pude responder.', source: 'error' }));
+    setTurns(t => t.map((x, i) => (i === t.length - 1 ? { ...x, a } : x)));
+  };
+
+  return <>
+    <button className="fab" aria-label="Abrir asistente" {...fab}><Robot /></button>
+    {open && <Sheet title="Asistente" onClose={() => setOpen(false)}>
+      <div className="turns">
+        {!turns.length && <div className="options">{IDEAS.map(i => <button key={i} className="chip" onClick={() => send(i)}>{i}</button>)}</div>}
+        {turns.map((t, i) => <div key={i} className="exchange">
+          <div className="bubble mine">{t.q}</div>
+          <div className="bubble theirs">{t.a ? <>
+            <p className="pre">{t.a.text}</p><small className="muted">{t.a.source}</small>
+            {t.a.data && <details className="used"><summary>Datos enviados al modelo</summary><p className="pre muted">{t.a.data}</p></details>}
+          </> : 'Pensando…'}</div>
+        </div>)}
+        <div ref={end} />
+      </div>
+      <form className="row" onSubmit={e => { e.preventDefault(); void send(text); }}>
+        <input value={text} onChange={e => setText(e.target.value)} placeholder="Preguntá sobre tu plata" aria-label="Pregunta al asistente" />
+        <button className="send" aria-label="Preguntar" disabled={busy}>➤</button>
+      </form>
+    </Sheet>}
+  </>;
+}
