@@ -3,8 +3,10 @@ import { Network } from '@capacitor/network';
 import { RULES_HELP, asksRate, chooseProvider, context, parseModel, plain, reply, type Data, type Network as Net, type Provider, type Quote } from '../../core/assistant';
 import { HOWTO, guide, type Go } from '../../core/help';
 import { parseMessage, strip } from '../../core/parser';
+import { shopReply, shopTips, stockCommand } from '../../core/shop-assistant';
+import { addToList, applyPhrase, shopData } from './shop-store';
 import { PREVIEW } from './env';
-import { getKeys, getState, refreshRates, send, today } from './store';
+import { getKeys, getState, logStock, refreshRates, send, today } from './store';
 import { catName, money } from './ui';
 
 export const LOCAL_MODELS = {
@@ -50,7 +52,8 @@ const ROUTE = 'Si la pregunta se responde con los registros, contestá SOLO con 
   '(completá <...>; el período es "este mes", "esta semana" o "el mes pasado"): "cuánto gasté <período>", "cuánto gasté en <rubro o producto> <período>", ' +
   '"en qué gasté más <período>", "cuánto gasté hoy", "cuánto gasté ayer", "cuánto cobré <período>", "cuánto me queda", "cómo vamos este mes", ' +
   '"mis últimos movimientos", "qué vence este mes", "cuánto debo de la tarjeta", "cómo van mis presupuestos", "cómo van mis objetivos", ' +
-  '"dame consejos para ahorrar", "a cuánto está el dólar". Si es otra cosa (una opinión, un plan, una explicación), contestá normalmente.';
+  '"dame consejos para ahorrar", "a cuánto está el dólar", "qué tengo que comprar para <N> días", "cuánto queda de <producto>", "cuánto dura <producto>", ' +
+  '"dónde está más barato <producto>", "consejos de compras". Si es otra cosa (una opinión, un plan, una explicación), contestá normalmente.';
 
 async function online(p: 'gemini' | 'zai', user: string): Promise<string> {
   const key = getKeys()[p];
@@ -110,13 +113,36 @@ async function quotes(question: string): Promise<Data['rates']> {
   return { USD: q(r.USD), EUR: q(r.EUR), blue };
 }
 
+const shopGo = (view: string): Go => ({ tab: 'inicio', view, label: 'Ver en Compras' });
+
+/** Compras, stock y precios: se calculan en el teléfono. */
+function shopping(question: string): Answer | null {
+  const r = shopReply(question, shopData(getState()));
+  if (!r) return null;
+  r.add?.forEach(x => addToList(x.name, x.qty));
+  return { text: r.text, source: 'App', go: shopGo(r.view) };
+}
+
 export async function ask(question: string, previous: string[] = []): Promise<Answer> {
+  const stock = stockCommand(question, shopData(getState()));
+  if (stock) {
+    const text = applyPhrase(stock);
+    logStock(question, text);
+    return { text, source: 'App', go: shopGo('shop:despensa') };
+  }
+  const shop = shopping(question);
+  if (shop) return shop;
   const done = record(question);
   if (done) return done;
   const rates = await quotes(question);
   const s = getState(), day = today();
   const data: Data = { txs: s.txs, categories: s.categories, budgets: s.budgets, goals: s.goals, money: s.money, plans: s.plans, recurring: s.recurring, cards: s.cards, rates };
-  const exact = reply(question, data, day);
+  let exact = reply(question, data, day);
+  // A los consejos de plata se suman los de las compras.
+  if (exact?.kind === 'money' && /\b(consejo|recomend|ahorrar)/.test(plain(question))) {
+    const tips = shopTips(shopData(s)).slice(0, 4);
+    if (tips.length) exact = { ...exact, text: `${exact.text}\n\nEn las compras:\n${tips.map(t => `• ${t}`).join('\n')}` };
+  }
   const choice = chooseProvider(s.ai, await network(), await ready());
   const online_ = choice.provider === 'gemini' || choice.provider === 'zai';
   // La cotización y el "dónde está" no necesitan modelo; lo demás, si hay uno online, lo interpreta él.
@@ -136,7 +162,7 @@ export async function ask(question: string, previous: string[] = []): Promise<An
     if (online_) {
       const { queries, rest } = parseModel(text);
       if (!queries.length) return { text: rest, source, data: summary };
-      const found = await Promise.all(queries.map(async q => reply(q, asksRate(q) ? { ...data, rates: await quotes(q) } : data, day)));
+      const found = await Promise.all(queries.map(async q => shopping(q) ?? reply(q, asksRate(q) ? { ...data, rates: await quotes(q) } : data, day)));
       const answers = found.flatMap(r => (r ? [r.text] : []));
       return { text: [...answers, rest].filter(Boolean).join('\n\n') || exact?.text || RULES_HELP, source, data: summary };
     }

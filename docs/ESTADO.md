@@ -36,3 +36,11 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 
 ## 0.8.1
 - Las gráficas de Estadísticas siguen lo elegido (semana: por día; mes: por semana + 6 meses; período: según largo). Migración 0005 aplicada en Supabase.
+
+## 0.9.0
+
+- Compras inteligentes: compra por chat, pagos combinados, gasto sin duplicar, despensa, relevamiento, recomendaciones, lista, precios, historial y estadísticas. El robot y el chat entienden frases de despensa.
+- Migración 0006 (tabla shop_items con RLS).
+- Probado: casos 1 a 7 del pedido (pruebas unitarias, navegador y PostgreSQL real para la privacidad). Sin probar en los teléfonos ni entre los dos equipos.
+- No incluido: código de barras, foto del ticket, OCR y voz propia (se puede dictar con el micrófono del teclado).
+- La estacionalidad no se calcula: hace falta al menos un año de datos.

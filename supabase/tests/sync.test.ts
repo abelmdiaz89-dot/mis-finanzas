@@ -4,6 +4,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { defaultCategories } from '../../core/categories';
 import { syncItems, type ItemBackend, type Items } from '../../core/items';
 import { planDues } from '../../core/agenda';
+import { syncShop, type Doc, type ShopBackend } from '../../core/shop-sync';
 import { sync, type Backend, type SyncState } from '../../core/sync';
 import type { Tx } from '../../core/types';
 
@@ -164,5 +165,56 @@ describe.skipIf(!host)('sincronización entre dos personas', () => {
     const second = await sync(backendP(ca), { categories: first.categories, txs: local }, first.state);
     expect(second.txs.map(t => t.id)).toEqual([alive]);
     expect((await root.query('select 1 from public.transactions where id = $1', [dead])).rowCount).toBe(0);
+  });
+
+  it('compras: el detalle es privado, el total y la despensa se comparten, sin duplicados', async () => {
+    const ca = await as(A), cb = await as(B);
+    const g: string = (await ca.query("select public.create_group('Compras') g")).rows[0].g;
+    const code = (await ca.query('select public.create_invite($1) c', [g])).rows[0].c;
+    await cb.query('select public.join_group($1)', [code]);
+    const shop = (c: pg.Client): ShopBackend => ({
+      rows: async id => (await c.query('select group_id,id,kind,owner_id,shared,data,version,deleted from public.shop_items where group_id = $1', [id])).rows,
+      insert: async row => { await insert(c, 'shop_items', row); },
+      update: async (row, version) => {
+        const { id, group_id, owner_id: _o, kind: _k, ...change } = row;
+        return set(c, 'shop_items', change, { group_id, id, version });
+      },
+    });
+    const runner = (c: pg.Client, me: string) => {
+      let meta = {};
+      return async (local: Doc[]) => { const r = await syncShop(shop(c), local, meta, me, g); meta = r.meta; expect(r.skipped).toBe(0); return r.docs; };
+    };
+    const sa = runner(ca, A), sb = runner(cb, B);
+    const mine: Doc[] = [
+      { id: 'p1', kind: 'purchase', private: true, data: { store: 'Makro', items: [{ name: 'Regalo', totalMinor: 100 }] } },
+      { id: 'sum:p1', kind: 'summary', private: false, data: { store: 'Makro', totalMinor: 100 } },
+      { id: 'ev:p1:a', kind: 'event', private: false, data: { key: 'yerba', qty: 4 } },
+      { id: 'd1', kind: 'draft', private: true, data: {} },
+    ];
+    let a = await sa(mine), b = await sb([]);
+    expect(b.map(d => d.id).sort()).toEqual(['ev:p1:a', 'sum:p1']);                      // ni el detalle ni el borrador
+    expect((await cb.query("select count(*)::int n from public.shop_items where kind = 'purchase'")).rows[0].n).toBe(0);
+    expect((await cb.query("update public.shop_items set shared = true, version = version + 1 where id = 'p1'")).rowCount).toBe(0);
+    expect((await cb.query('delete from public.shop_items').then(() => 'borró', () => 'sin permiso'))).toBe('sin permiso');
+    await expect(insert(cb, 'shop_items', { group_id: g, id: 'falso', kind: 'summary', owner_id: A, shared: true, data: {} })).rejects.toThrow();
+    // sincronizar de nuevo no duplica nada
+    a = await sa(a); b = await sb(b); a = await sa(a);
+    expect((await ca.query('select count(*)::int n from public.shop_items where group_id = $1', [g])).rows[0].n).toBe(3);
+    // B consume y A lo ve; A comparte el detalle y luego lo vuelve a ocultar
+    b = await sb([...b, { id: 'ev:b1', kind: 'event', private: false, data: { key: 'yerba', qty: 1, type: 'consumo' } }]);
+    a = await sa(a.map(d => (d.id === 'p1' ? { ...d, private: false } : d)));
+    b = await sb(b);
+    expect([a.some(d => d.id === 'ev:b1'), b.some(d => d.id === 'p1')]).toEqual([true, true]);
+    // aunque la vea, B no puede cambiar la compra ni el total de A
+    expect((await cb.query("update public.shop_items set data = '{}', version = version + 1 where id in ('p1','sum:p1')")).rowCount).toBe(0);
+    a = await sa(a.map(d => (d.id === 'p1' ? { ...d, private: true } : d)));
+    b = await sb(b);
+    expect(b.some(d => d.id === 'p1')).toBe(false);
+    // A borra la compra: su total y sus productos desaparecen en el otro teléfono y no quedan datos en la base
+    a = await sa(a.filter(d => d.id !== 'sum:p1' && d.id !== 'ev:p1:a'));
+    b = await sb(b);
+    expect(b.map(d => d.id)).toEqual(['ev:b1']);
+    expect((await ca.query("select data from public.shop_items where group_id = $1 and id = 'sum:p1'", [g])).rows[0].data).toEqual({});
+    expect(a.some(d => d.kind === 'draft')).toBe(true);
   });
 });

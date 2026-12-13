@@ -4,6 +4,7 @@ import { addMonths, chartBuckets, monthBucket, monthEnd, monthStart, pctChange, 
 import { excelReport, pdfReport } from './reports';
 import { peekView } from './nav';
 import { Group } from './Group';
+import { ShopGroup, ShopStats } from './ShopStats';
 import { today, useStore } from './store';
 import { catName, money } from './ui';
 import type { Filter } from './Moves';
@@ -53,7 +54,7 @@ function Bars({ title, list }: { title: string; list: Bucket[] }) {
   </section>;
 }
 
-export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
+export function Stats({ openMoves, openPrices }: { openMoves: (f: Filter) => void; openPrices: () => void }) {
   const { state } = useStore();
   const now = today();
   const [who, setWho] = useState<'me' | 'group'>(() => (peekView() === 'group' ? 'group' : 'me'));
@@ -96,6 +97,7 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
     <div className="segmented">{([['week', 'Semana'], ['month', 'Mes']] as const).map(([k, l]) =>
       <button key={k} className={(mode === 'week') === (k === 'week') ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}</div>
     <Group period={mode === 'week' ? 'week' : 'month'} />
+    <ShopGroup from={periods(now, mode === 'week' ? 'week' : 'month').from} to={periods(now, mode === 'week' ? 'week' : 'month').to} />
   </div>;
 
   return <div className="page">
@@ -140,6 +142,8 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
       <div className="axis">{chart.list.map((b, i) => <span key={b.from}>{b.label}{chart.list.length <= 7 && i < line.length && <><br />{compact(line[i])}</>}</span>)}</div>
       <p className="muted">Ingresos menos gastos anotados, sumados: {money(run)}. No es el saldo de tus cuentas.</p>
     </section>}
+
+    <ShopStats from={range.from} to={range.to} prevFrom={mode === 'custom' ? undefined : p.prevFrom} prevTo={mode === 'custom' ? undefined : p.prevTo} onPrices={openPrices} />
 
     <section><h3>Recomendaciones</h3>
       {!tips.length && <p className="muted">Hacen falta más registros para comparar.</p>}

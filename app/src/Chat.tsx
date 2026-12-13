@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseMessage } from '../../core/parser';
 import { KIND_LABEL, type Tx } from '../../core/types';
-import { answer, answerTypedPayment, choosePay, removePlan, send, today, update, useStore } from './store';
+import { answer, answerTypedPayment, choosePay, getState, logStock, removePlan, send, today, update, useStore } from './store';
+import { stockCommand } from '../../core/shop-assistant';
+import { applyPhrase, shopData } from './shop-store';
 import { planDues } from '../../core/agenda';
 import { Confirm, Trash, catName, money, shortDate, sign } from './ui';
 
 const EXAMPLES = ['Gasté 7000 en huevos y 5000 en verduras', 'Cobré 1.200.000 de sueldo', 'Le puse 70 mil de nafta'];
 
-export function Chat({ onEdit }: { onEdit: (t: Tx) => void }) {
+export function Chat({ onEdit, onShop }: { onEdit: (t: Tx) => void; onShop: (view?: string) => void }) {
   const { state } = useStore();
   const [text, setText] = useState('');
   const end = useRef<HTMLDivElement>(null);
@@ -16,12 +18,19 @@ export function Chat({ onEdit }: { onEdit: (t: Tx) => void }) {
   const submit = () => {
     const m = text.trim();
     if (!m) return;
-    if (!answerTypedPayment(m)) send(m, parseMessage(m, { today: today(), categories: state.categories, learned: state.learned }));
+    const stock = stockCommand(m, shopData(getState()));
+    if (stock) logStock(m, applyPhrase(stock));
+    else if (!answerTypedPayment(m)) send(m, parseMessage(m, { today: today(), categories: state.categories, learned: state.learned }));
     setText('');
   };
 
   return <div className="chat">
-    {state.messages.length > 0 && <div className="chat-tools"><Trash onYes={() => update(() => ({ messages: [] }))} /></div>}
+    <div className="chat-tools">
+      <button type="button" className="trash cart" aria-label="Compras inteligentes" title="Compras inteligentes" onClick={() => onShop()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+      </button>
+      {state.messages.length > 0 && <Trash onYes={() => update(() => ({ messages: [] }))} />}
+    </div>
     <div className="bubbles">
       {!state.messages.length && <div className="empty">
         <p>Escribí tus movimientos como en un chat.</p>
@@ -50,6 +59,8 @@ export function Chat({ onEdit }: { onEdit: (t: Tx) => void }) {
                 <button className="chip" onClick={() => choosePay(m.id, r.id, null)}>Cancelar</button></div>
             </div>;
           }
+          if (r.type === 'stock') return <button key={r.text} className="bubble theirs record" onClick={() => onShop('shop:despensa')}>
+            <span className="check">🛒 Despensa</span><span>{r.text}</span></button>;
           if (r.type === 'plan') {
             const p = state.plans.find(x => x.id === r.planId);
             if (!p) return <div key={r.planId} className="bubble theirs muted">Compra con tarjeta eliminada</div>;

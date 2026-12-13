@@ -1,6 +1,6 @@
 """Pantallas de cuenta, grupo y candados contra un Supabase SIMULADO (no prueba el servidor real)."""
 import base64, json, sys
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 from playwright.sync_api import sync_playwright, expect
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
@@ -8,7 +8,7 @@ SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/tmp'
 ME, OTHER, GROUP = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999'
 b64 = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
 jwt = lambda role: f"{b64({'alg': 'HS256', 'typ': 'JWT'})}.{b64({'role': role, 'sub': ME, 'exp': 4102444800})}.firma"
-tables = {'categories': [], 'transactions': [], 'unlock_consents': [], 'shared_items': [], 'purged_txs': []}
+tables = {'categories': [], 'transactions': [], 'unlock_consents': [], 'shared_items': [], 'purged_txs': [], 'shop_items': []}
 group = []
 
 def fake(route):
@@ -40,7 +40,7 @@ def fake(route):
         ids = {r.get('id') for r in rows}
         rows.extend(r for r in new if 'id' not in r or r['id'] not in ids); return reply([], 201)
     if req.method == 'PATCH':
-        where = {k: v[3:] for k, v in (x.split('=', 1) for x in u.query.split('&')) if v.startswith('eq.')}
+        where = {k: unquote(v[3:]) for k, v in (x.split('=', 1) for x in u.query.split('&')) if v.startswith('eq.')}
         hit = [r for r in rows if all(str(r.get(k)) == v for k, v in where.items())]
         for r in hit: r.update(req.post_data_json)
         return reply([{'id': r['id']} for r in hit])
@@ -72,6 +72,24 @@ with sync_playwright() as p:
     assert [r['kind'] for r in tables['shared_items']] == ['goal'] and tables['shared_items'][0]['shared'], tables['shared_items']
     pg.get_by_role('button', name='Dejar de compartir').click(); expect(pg.get_by_role('button', name='Compartir con el grupo')).to_be_visible()
     pg.screenshot(path=f'{SHOTS}/compartir.png')
+    # compras: la mía sube una sola vez y se ven los totales y la despensa de la otra persona
+    month = pg.evaluate("new Date().toLocaleDateString('en-CA')")
+    row = lambda id, kind, data: {'group_id': GROUP, 'id': id, 'kind': kind, 'owner_id': OTHER, 'shared': True, 'data': data, 'version': 1, 'deleted': False}
+    tables['shop_items'] += [row('sum:x', 'summary', {'purchaseId': 'x', 'store': 'Libertad', 'date': month, 'totalMinor': 777700, 'cats': {'Limpieza': 777700}}),
+                             row('ev:x:1', 'event', {'key': 'lavandina', 'name': 'Lavandina', 'type': 'compra', 'qty': 2, 'date': month, 'at': month})]
+    nav('Inicio'); pg.get_by_role('button', name='Compras inteligentes').click()
+    pg.locator('.shop').get_by_role('button', name='Makro', exact=True).click()
+    pg.get_by_label('Agregar producto').fill('yerba 2 x 5000'); pg.keyboard.press('Enter')
+    pg.get_by_role('button', name='Finalizar compra').click(); pg.get_by_role('dialog').get_by_role('button', name='Confirmar').click()
+    pg.wait_for_timeout(4500)
+    mine = [r for r in tables['shop_items'] if r['owner_id'] != OTHER]
+    assert sorted((r['kind'], r['shared']) for r in mine) == [('event', True), ('purchase', False), ('summary', True)], mine
+    pg.locator('.segmented.tight').get_by_role('button', name='Despensa').click()
+    expect(pg.locator('.shop')).to_contain_text('Lavandina'); expect(pg.locator('.shop')).to_contain_text('Yerba')
+    nav('Estadísticas'); pg.get_by_role('button', name='Nosotros').click()
+    expect(pg.locator('.page')).to_contain_text('Compras de los dos'); expect(pg.locator('.page')).to_contain_text('Libertad')
+    pg.screenshot(path=f'{SHOTS}/compras-nosotros.png')
+    assert len(tables['shop_items']) == 5 and len(tables['transactions']) == 2, tables['shop_items']
     # restablecer: con contraseña, borra lo mío en el servidor
     nav('Configuración'); pg.get_by_role('button', name='Restablecer todo').click()
     sheet = pg.get_by_role('dialog', name='Restablecer todo')
@@ -80,15 +98,16 @@ with sync_playwright() as p:
     expect(sheet).to_contain_text('quedó en cero', timeout=15000)
     assert all(r['deleted_at'] for r in tables['transactions'] if r['user_id'] == tables['shared_items'][0]['owner_id']), tables['transactions']
     assert all(r['deleted'] for r in tables['shared_items']), tables['shared_items']
+    assert all(r['deleted'] == (r['owner_id'] != OTHER) for r in tables['shop_items']), tables['shop_items']
     box = sheet.get_by_label('Borrar también los eliminados')
     assert not box.is_checked() and sheet.get_by_label('Volvé a escribir').count() == 0, 'la casilla arranca sin marcar'
     pg.screenshot(path=f'{SHOTS}/reset.png')
     box.check(); sheet.get_by_label('Volvé a escribir').fill('clave-de-prueba-123')
     sheet.get_by_role('button', name='Borrar para siempre').click()
-    assert len(tables['transactions']) == 1, 'con un solo toque no borra'
+    assert len(tables['transactions']) == 2, 'con un solo toque no borra'
     sheet.get_by_role('button', name='¿Seguro?').click()
     expect(sheet).to_contain_text('se borraron para siempre', timeout=15000)
-    assert not tables['transactions'] and len(tables['purged_txs']) == 1, tables
+    assert not tables['transactions'] and len(tables['purged_txs']) == 2, tables
     pg.screenshot(path=f'{SHOTS}/purga.png'); sheet.get_by_label('Cerrar').click()
     nav('Movimientos'); pg.get_by_role('button', name='Ver eliminados').click()
     nav('Movimientos'); expect(pg.locator('.page')).to_contain_text('No hay movimientos')

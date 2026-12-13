@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.8.1, diciembre de 2026.
+ejemplo. Versión 0.9.0, diciembre de 2026.
 
 CONTENIDO
 
@@ -9,24 +9,25 @@ CONTENIDO
 2. Instalar y actualizar
 3. Conocer la pantalla
 4. Anotar gastos e ingresos
-5. Corregir, eliminar y recuperar
-6. Movimientos: buscar y filtrar
-7. Estadísticas e informes
-8. Plata del mes y avisos
-9. Objetivos de ahorro y presupuestos
-10. Calendario y gastos fijos
-11. Tarjetas de crédito
-12. Préstamos y deudas
-13. El asistente (robot)
-14. Inteligencia artificial: claves y modos
-15. Cuenta, grupo y sincronización
-16. Nosotros y los candados
-17. Qué se comparte: Compartido y Solo mío
-18. Categorías
-19. Configuración y panel de administración
-20. Copias de seguridad
-21. Restablecer todo (empezar de cero)
-22. Si algo no funciona
+5. Compras inteligentes
+6. Corregir, eliminar y recuperar
+7. Movimientos: buscar y filtrar
+8. Estadísticas e informes
+9. Plata del mes y avisos
+10. Objetivos de ahorro y presupuestos
+11. Calendario y gastos fijos
+12. Tarjetas de crédito
+13. Préstamos y deudas
+14. El asistente (robot)
+15. Inteligencia artificial: claves y modos
+16. Cuenta, grupo y sincronización
+17. Nosotros y los candados
+18. Qué se comparte: Compartido y Solo mío
+19. Categorías
+20. Configuración y panel de administración
+21. Copias de seguridad
+22. Restablecer todo (empezar de cero)
+23. Si algo no funciona
 
 1. EMPEZAR EN 5 MINUTOS
 
@@ -34,13 +35,13 @@ Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más
 adelante.
 
 1) Instalá la app (sección 2).
-2) Entrá con tu cuenta en Configuración > Cuenta y sincronización (sección 15).
+2) Entrá con tu cuenta en Configuración > Cuenta y sincronización (sección 16).
 3) Tocá Inicio y anotá un gasto: "gasté 8000 en el super".
 4) En Objetivos escribí con cuánta plata contás este mes y activá las
    notificaciones.
 5) Cargá tus gastos fijos en Objetivos > Calendario.
 6) Si querés que el robot entienda cualquier pregunta, sacá la clave gratis de
-   Gemini (sección 14).
+   Gemini (sección 15).
 
 RUTINA RECOMENDADA
 
@@ -135,7 +136,105 @@ las opciones o "Cancelar".
 
 Si escribís un plan ("voy a gastar 5000") no se registra nada.
 
-5. CORREGIR, ELIMINAR Y RECUPERAR
+5. COMPRAS INTELIGENTES
+
+El carrito arriba a la izquierda, en Inicio, abre las compras del súper, la
+despensa del hogar y las recomendaciones. La flecha de arriba vuelve al chat.
+
+CARGAR UNA COMPRA
+
+1) Tocá el carrito y elegí el comercio (o escribí otro y tocá Agregar).
+2) Escribí cada producto como en un chat: "yerba 4 x 5000", "5 edulcorante
+   2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total 12000".
+3) El precio es por unidad. Si es el total del renglón, poné "total" delante.
+4) Con + y − cambiás la cantidad. Tocando el producto editás precio, categoría,
+   observaciones y vencimiento.
+5) Tocá "Finalizar compra", elegí cómo pagaste y confirmá.
+
+El borrador se guarda solo: podés cerrar la app y seguir después. Los productos
+ya comprados aparecen como sugerencias con su último precio.
+
+CÓMO SE ANOTA EL GASTO
+
+- La compra crea el gasto sola: no hace falta escribirlo en Inicio.
+- Si ya lo habías anotado, elegilo en "¿Ya anotaste este gasto en Inicio?" y no
+  se duplica.
+- Para pagar con varios medios tocá "+ Pago combinado". Las partes tienen que
+  sumar el total.
+- Con crédito y una tarjeta cargada, queda en la tarjeta con sus cuotas y se
+  descuenta al pagar el resumen.
+
+DESPENSA
+
+Muestra cuánto queda de cada cosa. "Verificado hoy" es lo que contaste;
+"estimado" es un cálculo según el consumo.
+
+- "Ya tengo en casa": escribí "2 yerba" para anotar lo que no compraste con la
+  app.
+- Tocando un producto: Quedan, Usé, Se venció / tiré, Ajustar o A la lista.
+- Si el mismo producto quedó con dos nombres, usá "Es el mismo producto que
+  otro".
+- También podés escribir en Inicio o al robot: "quedan 2 yerbas", "se terminó el
+  papel higiénico", "usamos 1 edulcorante", "compré 3 paquetes de yerba en el
+  almacén" (sin precio: suma stock y no anota gasto).
+
+RELEVAR ANTES DE COMPRAR
+
+1) En Despensa tocá "Relevar stock antes de comprar".
+2) Elegí para cuántos días querés comprar.
+3) En cada producto escribí cuánto queda o marcá Agotado, Disponible, No
+   recuerdo o No lo compré.
+4) Leé la sugerencia que aparece debajo y tocá "Guardar relevamiento".
+
+QUÉ COMPRAR Y LISTA
+
+En "Qué comprar" elegí 15, 30, 60, 90, 120 días u otro número. Cada
+recomendación explica por qué y dice en qué se basa:
+
+- Con datos: sale de relevamientos.
+- Estimación: sale de pocas mediciones; tomala como orientación.
+- Información insuficiente: no hay cómo calcularlo, así que no inventa una
+  cantidad.
+
+"Armar la lista con esto" pasa las cantidades a la lista de compras, que ven los
+dos. Se tilda sola cuando confirmás una compra con ese producto.
+
+CÓMO APRENDE
+
+El consumo se calcula así: lo que había, más lo comprado, menos lo que
+encontraste. Cada relevamiento nuevo lo corrige, y lo reciente pesa más. En el
+producto ves cuánto había estimado y cuánto había en realidad. Conviene relevar
+una o dos veces por mes.
+
+PRECIOS E HISTORIAL
+
+- Precios: compara comercios por unidad, kilo o litro, muestra subas, el mejor
+  precio visto y la evolución. Para comparar envases distintos, escribí el
+  contenido ("yerba 500g").
+- Historial: cada compra con su detalle. "Corregir" la reabre; "Eliminar" quita
+  también su gasto y su stock.
+- En "Ver eliminadas" podés recuperarlas, o tildarlas y borrarlas para siempre
+  con tu contraseña.
+- En Estadísticas, "Compras del súper" muestra el gasto por comercio, categoría
+  y producto, las cantidades y el consumo.
+
+QUÉ VE LA OTRA PERSONA
+
+- La despensa y la lista son del hogar: las ven los dos, sin precios.
+- Los totales por comercio y rubro se comparten (se puede apagar).
+- El detalle de tus compras es solo tuyo, salvo que lo actives en "Qué ve la
+  otra persona".
+- La comparación de precios usa tus compras y las que te compartan.
+
+PREGUNTALE AL ROBOT
+
+- "¿Qué tengo que comprar para 4 meses?"
+- "Armame la lista para un mes"
+- "¿Cuánto queda de yerba?" o "¿cuánto dura el papel higiénico?"
+- "¿Dónde está más barata la yerba?"
+- "Consejos de compras" o "¿qué aprendiste de nuestro consumo?"
+
+6. CORREGIR, ELIMINAR Y RECUPERAR
 
 CORREGIR UN MOVIMIENTO
 
@@ -162,7 +261,7 @@ LIMPIAR EL CHAT
 El tacho chico arriba del chat (dos toques) limpia solo la pantalla. Los
 movimientos quedan guardados.
 
-6. MOVIMIENTOS: BUSCAR Y FILTRAR
+7. MOVIMIENTOS: BUSCAR Y FILTRAR
 
 1) Tocá Movimientos.
 2) Escribí en "Buscar" una palabra de la descripción o de la categoría.
@@ -170,7 +269,7 @@ movimientos quedan guardados.
    del gráfico.
 4) Para quitar el filtro, tocá la etiqueta con ✕.
 
-7. ESTADÍSTICAS E INFORMES
+8. ESTADÍSTICAS E INFORMES
 
 VER TUS NÚMEROS
 
@@ -202,7 +301,7 @@ SACAR UN INFORME EN PDF O EXCEL
 El informe trae resumen y comparación, categorías, presupuestos (si es un mes
 completo), objetivos y movimientos. El PDF agrega recomendaciones.
 
-8. PLATA DEL MES Y AVISOS
+9. PLATA DEL MES Y AVISOS
 
 1) Tocá Objetivos.
 2) En "Plata de este mes" escribí con cuánto contás y tocá Guardar.
@@ -218,7 +317,7 @@ En iPhone las notificaciones requieren tener la app agregada a inicio.
 Si un mes no cargás nada, usa el último monto. La plata del mes es de cada
 persona: no se comparte.
 
-9. OBJETIVOS DE AHORRO Y PRESUPUESTOS
+10. OBJETIVOS DE AHORRO Y PRESUPUESTOS
 
 CREAR UN OBJETIVO
 
@@ -243,7 +342,7 @@ PONER UN LÍMITE POR CATEGORÍA
 Avisa en pantalla al llegar al 70%, 90% y 100%. Con la cuenta creada, los
 presupuestos son compartidos y cuentan el gasto de los dos.
 
-10. CALENDARIO Y GASTOS FIJOS
+11. CALENDARIO Y GASTOS FIJOS
 
 CARGAR UN GASTO FIJO
 
@@ -267,7 +366,7 @@ Al abrir la app se avisa lo vencido y lo que vence en los próximos tres días. 
 app de Android deja además programado el aviso del día anterior (con las
 notificaciones activadas).
 
-11. TARJETAS DE CRÉDITO
+12. TARJETAS DE CRÉDITO
 
 Lo que se paga en efectivo, débito o transferencia se descuenta en el momento.
 Lo que se compra con tarjeta queda en la cuenta de la tarjeta y se descuenta de
@@ -306,7 +405,7 @@ No anotes además el pago del resumen en el chat. En Estadísticas, "Tarjetas
 Las compras con tarjeta que anotaste antes de crearla aparecen abajo: tocá "A
 (nombre de tarjeta)" para pasarlas.
 
-12. PRÉSTAMOS Y DEUDAS
+13. PRÉSTAMOS Y DEUDAS
 
 1) Tocá Objetivos > Tarjetas y bajá a "Préstamos y deudas".
 2) Tocá "Agregar préstamo".
@@ -318,7 +417,7 @@ Las compras con tarjeta que anotaste antes de crearla aparecen abajo: tocá "A
 Ves cuotas pagas, lo que falta, el interés total y el capital pendiente. El
 capital es una aproximación: el banco puede calcularlo distinto.
 
-13. EL ASISTENTE (ROBOT)
+14. EL ASISTENTE (ROBOT)
 
 1) Tocá el botón del robot.
 2) Tocá una sugerencia o escribí tu pregunta.
@@ -370,7 +469,7 @@ La respuesta indica abajo quién la dio: "App" o las reglas del teléfono, o el
 modelo usado. Lo que redacta un modelo puede tener errores. El robot usa lo que
 ve tu teléfono, nunca el detalle bloqueado de la otra persona.
 
-14. INTELIGENCIA ARTIFICIAL: CLAVES Y MODOS
+15. INTELIGENCIA ARTIFICIAL: CLAVES Y MODOS
 
 Sin configurar nada, el robot responde las preguntas más comunes. Con Gemini
 entiende cualquier forma de preguntar: el modelo interpreta y la app calcula las
@@ -405,7 +504,7 @@ ELEGIR CUÁNDO USAR CADA UNO
 - Modelo del teléfono: se descarga una vez con wifi (490 a 806 MB), no necesita
   clave y no envía nada afuera. Es más limitado y necesita buena memoria.
 
-15. CUENTA, GRUPO Y SINCRONIZACIÓN
+16. CUENTA, GRUPO Y SINCRONIZACIÓN
 
 El servidor ya está configurado. Las dos cuentas de esta instalación ya están
 creadas en un mismo grupo y no se aceptan registros nuevos.
@@ -429,7 +528,7 @@ INVITAR (SOLO EN UNA INSTALACIÓN NUEVA)
 "Compartir el total de mis ingresos" decide si la otra persona ve cuánto
 ingresaste en total.
 
-16. NOSOTROS Y LOS CANDADOS
+17. NOSOTROS Y LOS CANDADOS
 
 Los dos ven los totales, pero el detalle de cada categoría del otro está cerrado
 hasta que ambos acepten.
@@ -446,7 +545,7 @@ hasta que ambos acepten.
 - Te piden abrirlo: te toca decidir.
 - Abierto: los dos ven el detalle de esa categoría.
 
-17. QUÉ SE COMPARTE: COMPARTIDO Y SOLO MÍO
+18. QUÉ SE COMPARTE: COMPARTIDO Y SOLO MÍO
 
 - Movimientos: cada uno ve los suyos; los del otro solo con candado abierto.
 - Objetivos, tarjetas, préstamos y gastos fijos: compartidos, salvo que los
@@ -462,7 +561,7 @@ Solo quien lo creó puede cambiarlo. Los nombres de lo compartido (por ejemplo,
 una compra en cuotas) los ve la otra persona. Si los dos cargaron lo mismo,
 aparece dos veces: borren uno.
 
-18. CATEGORÍAS
+19. CATEGORÍAS
 
 AGREGAR UNA CATEGORÍA
 
@@ -479,7 +578,7 @@ CAMBIAR O BORRAR
 
 Al borrar una categoría, sus movimientos pasan a "Varios". No se pierden.
 
-19. CONFIGURACIÓN Y PANEL DE ADMINISTRACIÓN
+20. CONFIGURACIÓN Y PANEL DE ADMINISTRACIÓN
 
 - Icono de hoja con flecha (arriba a la derecha): descarga este manual en PDF.
 - Apariencia: Automático, Claro u Oscuro.
@@ -494,7 +593,7 @@ responde, el oficial de DolarAPI. Cada movimiento en moneda extranjera guarda la
 cotización del momento. Si falta, no entra en los totales en pesos hasta que la
 cargues al editarlo.
 
-20. COPIAS DE SEGURIDAD
+21. COPIAS DE SEGURIDAD
 
 1) Tocá Configuración y bajá a "Tus datos".
 2) Tocá "Guardar copia de seguridad".
@@ -505,7 +604,7 @@ Restaurar reemplaza los datos actuales. La copia no incluye claves de IA, datos
 de la cuenta ni datos de la otra persona. "Exportar a Excel (CSV)" baja todos
 tus movimientos en una planilla.
 
-21. RESTABLECER TODO (EMPEZAR DE CERO)
+22. RESTABLECER TODO (EMPEZAR DE CERO)
 
 1) Guardá antes una copia de seguridad.
 2) Tocá Configuración y bajá hasta "Restablecer todo".
@@ -534,7 +633,7 @@ teléfono. No se pueden recuperar. No toca los de la otra persona. Si cerraste l
 ventana, repetí "Restablecer todo" y la casilla vuelve a aparecer. Las copias de
 seguridad que guardaste como archivo no cambian.
 
-22. SI ALGO NO FUNCIONA
+23. SI ALGO NO FUNCIONA
 
 NO VEO LOS CAMBIOS NUEVOS
 

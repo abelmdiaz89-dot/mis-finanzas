@@ -15,7 +15,7 @@ export function Robot() {
 }
 
 type Turn = { q: string; a?: Answer };
-const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cuánto me queda?', '¿Qué vence este mes?', '¿Dónde están los candados?', 'Dame consejos para ahorrar'];
+const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cuánto me queda?', '¿Qué vence este mes?', '¿Qué tengo que comprar?', 'Consejos de compras', '¿Dónde están los candados?', 'Dame consejos para ahorrar'];
 
 export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   const [open, setOpen] = useState(false);

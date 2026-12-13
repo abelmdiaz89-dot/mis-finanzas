@@ -16,6 +16,13 @@ with sync_playwright() as p:
     say('cobré 900.000 de sueldo'); say('gasté 7000 en huevos y 5000 en verduras'); shot('medio'); btn('Efectivo'); say('le puse 70 mil de nafta con débito'); shot('chat')
     say('nafta 70'); shot('pregunta'); btn('Cancelar')
     pg.locator('.record').first.click(); shot('editar'); pg.get_by_role('dialog').get_by_label('Cerrar').click()
+    pg.get_by_role('button', name='Compras inteligentes').click(); pg.locator('.shop').get_by_role('button', name='Gómez Pardo', exact=True).click()
+    for t in ['yerba 4 x 5000', 'edulcorante 5 x 2500', 'papel higiénico 3 x 6000']:
+        pg.get_by_label('Agregar producto').fill(t); pg.keyboard.press('Enter')
+    shot('compra'); btn('Finalizar compra'); btn('Confirmar')
+    pg.locator('.segmented.tight').get_by_role('button', name='Despensa').click(); btn('Relevar stock antes de comprar')
+    pg.get_by_role('dialog').get_by_label('Cuánto queda de Yerba').fill('2'); shot('relevar'); pg.get_by_role('dialog').get_by_label('Cerrar').click()
+    pg.locator('.segmented.tight').get_by_role('button', name='Qué comprar').click(); shot('quecomprar'); nav('Inicio')
     nav('Movimientos'); shot('movimientos')
     nav('Estadísticas'); shot('estadisticas')
     nav('Objetivos'); pg.get_by_label('Plata del mes').fill('400000'); pg.locator('form:has([aria-label="Plata del mes"]) button').click(); shot('plata')

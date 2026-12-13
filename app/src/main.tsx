@@ -9,6 +9,7 @@ import { checkCash, dueAlert, scheduleDues } from './notify';
 import { Goals } from './Goals';
 import { Moves, type Filter } from './Moves';
 import { Settings } from './Settings';
+import { Shop } from './Shop';
 import { Stats } from './Stats';
 import { load, refreshRates, useStore } from './store';
 import { TxEditor } from './ui';
@@ -25,7 +26,10 @@ function App() {
   const [filter, setFilter] = useState<Filter>({});
 
   const [visit, setVisit] = useState(0);
+  const [shop, setShop] = useState(false);
+  const openShop = (view = '') => { setView(view); setTab('inicio'); setShop(true); setVisit(v => v + 1); };
   const go = (g: Go) => {
+    setShop(!!g.view?.startsWith('shop'));
     setView(g.view ?? '');
     if (g.tab === 'movs') setFilter({});
     setTab(g.tab); setVisit(v => v + 1);
@@ -57,14 +61,14 @@ function App() {
   if (status === 'loading') return <p className="empty">Cargando…</p>;
   return <div className="app">
     <nav>{TABS.map(([id, icon, label]) => <button key={id} className={tab === id ? 'on' : ''} aria-current={tab === id}
-      onClick={() => { if (id === 'movs') setFilter({}); setView(''); setTab(id); }}><span aria-hidden>{icon}</span>{label}</button>)}</nav>
+      onClick={() => { if (id === 'movs') setFilter({}); setView(''); setShop(false); setTab(id); }}><span aria-hidden>{icon}</span>{label}</button>)}</nav>
     <main key={visit}>
       {alert && <button className="alert" role="alert" onClick={() => setAlert('')}>⚠ {alert} <span>✕</span></button>}
       {due && <button className="alert" onClick={() => setDue('')}>📅 {due} <span>✕</span></button>}
       {status === 'memory' && <p className="error banner">Este navegador no deja guardar: los datos se pierden al cerrar. Exportá una copia.</p>}
-      {tab === 'inicio' && <Chat onEdit={setEditing} />}
+      {tab === 'inicio' && (shop ? <Shop onBack={() => { setView(''); setShop(false); }} /> : <Chat onEdit={setEditing} onShop={openShop} />)}
       {tab === 'movs' && <Moves onEdit={setEditing} filter={filter} setFilter={setFilter} />}
-      {tab === 'stats' && <Stats openMoves={f => { setFilter(f); setTab('movs'); }} />}
+      {tab === 'stats' && <Stats openMoves={f => { setFilter(f); setTab('movs'); }} openPrices={() => openShop('shop:precios')} />}
       {tab === 'goals' && <Goals />}
       {tab === 'config' && <Settings />}
     </main>

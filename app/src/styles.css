@@ -98,7 +98,8 @@ i { display: inline-block; } .legend i, .keys i { width: 10px; height: 10px; bor
   .overlay { align-items: center; } .sheet { border-radius: 20px; }
 }
 main, .app { position: relative; }
-.chat-tools { display: flex; justify-content: flex-end; padding: 10px 10px 0; }
+.chat-tools { display: flex; justify-content: space-between; align-items: center; padding: 10px 10px 0; }
+.chat-tools .cart + .trash { margin-left: auto; }
 .trash { border: 0; background: none; color: var(--muted); min-height: 32px; padding: 4px 6px; display: flex; gap: 4px; align-items: center; font-size: 12px; }
 .trash svg { width: 18px; height: 18px; } .trash.armed { color: var(--bad); }
 .fab { position: fixed; right: 12px; bottom: calc(132px + var(--sab)); width: 48px; height: 48px; border-radius: 50%; padding: 4px; z-index: 4;
@@ -133,3 +134,21 @@ a.chip { display: inline-block; text-decoration: none; margin-top: 8px; }
 .planrec { cursor: default; }
 .planrec .danger { align-self: flex-start; margin-top: 6px; }
 .addcat { display: grid; gap: 8px; }
+
+/* Compras inteligentes */
+.plain { border: 0; background: none; min-height: 32px; padding: 4px 8px; }
+.tight button { font-size: 12px; padding: 4px 2px; }
+.chip.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.total { position: sticky; top: -14px; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 10px 14px; }
+.total div { display: flex; flex-direction: column; } .total small { color: var(--muted); } .total strong { font-size: 22px; }
+.stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; } .stepper button { min-width: 34px; min-height: 34px; padding: 0; } .stepper b { min-width: 24px; text-align: center; }
+.shop .item { flex: 1; } .shop form.row input { flex: 1; min-width: 0; }
+.right { align-items: flex-end; text-align: right; }
+.tag { display: inline-block; font-size: 11px; border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; color: var(--muted); }
+.tag.datos { color: var(--accent); border-color: var(--accent); }
+input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 999px; }
+.survey { border-bottom: 1px solid var(--line); padding: 8px 0; }
+.payrow .row .field { flex: 1; }
+.done { text-decoration: line-through; color: var(--muted); }
+.wide { width: 100%; margin-top: 10px; }
+.hbar { margin-bottom: 4px; } .hbar .meter { margin: 3px 0; height: 6px; }

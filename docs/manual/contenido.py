@@ -1,11 +1,11 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.8.1, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.9.0, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
-   ('l', ['Instalá la app (sección 2).', 'Entrá con tu cuenta en Configuración > Cuenta y sincronización (sección 15).', 'Tocá Inicio y anotá un gasto: "gasté 8000 en el super".', 'En Objetivos escribí con cuánta plata contás este mes y activá las notificaciones.', 'Cargá tus gastos fijos en Objetivos > Calendario.', 'Si querés que el robot entienda cualquier pregunta, sacá la clave gratis de Gemini (sección 14).']),
+   ('l', ['Instalá la app (sección 2).', 'Entrá con tu cuenta en Configuración > Cuenta y sincronización (sección 16).', 'Tocá Inicio y anotá un gasto: "gasté 8000 en el super".', 'En Objetivos escribí con cuánta plata contás este mes y activá las notificaciones.', 'Cargá tus gastos fijos en Objetivos > Calendario.', 'Si querés que el robot entienda cualquier pregunta, sacá la clave gratis de Gemini (sección 15).']),
    ('h', 'Rutina recomendada'),
    ('b', ['Cada día: anotá los gastos apenas los hacés (10 segundos cada uno).', 'Cada semana: mirá Estadísticas > Semana y corregí lo que haya quedado en otra categoría.', 'Cada mes: cargá la plata del mes, pagá los vencimientos desde el Calendario y guardá una copia de seguridad.'])]),
 
@@ -37,6 +37,34 @@ SECCIONES = [
    ('b', ['"nafta 70": pregunta si son $ 70 o $ 70.000.', 'Varios números en una frase: pregunta cuál es el importe.', 'Transferencias a otra persona: pregunta si es gasto, ingreso o entre tus cuentas.', 'Sin número: volvé a escribir el mensaje con el importe.']),
    ('img', 'pregunta'),
    ('p', 'Si escribís un plan ("voy a gastar 5000") no se registra nada.')]),
+
+ ('Compras inteligentes', [
+   ('p', 'El carrito arriba a la izquierda, en Inicio, abre las compras del súper, la despensa del hogar y las recomendaciones. La flecha de arriba vuelve al chat.'),
+   ('h', 'Cargar una compra'),
+   ('l', ['Tocá el carrito y elegí el comercio (o escribí otro y tocá Agregar).', 'Escribí cada producto como en un chat: "yerba 4 x 5000", "5 edulcorante 2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total 12000".', 'El precio es por unidad. Si es el total del renglón, poné "total" delante.', 'Con + y − cambiás la cantidad. Tocando el producto editás precio, categoría, observaciones y vencimiento.', 'Tocá "Finalizar compra", elegí cómo pagaste y confirmá.']),
+   ('p', 'El borrador se guarda solo: podés cerrar la app y seguir después. Los productos ya comprados aparecen como sugerencias con su último precio.'),
+   ('img', 'compra'),
+   ('h', 'Cómo se anota el gasto'),
+   ('b', ['La compra crea el gasto sola: no hace falta escribirlo en Inicio.', 'Si ya lo habías anotado, elegilo en "¿Ya anotaste este gasto en Inicio?" y no se duplica.', 'Para pagar con varios medios tocá "+ Pago combinado". Las partes tienen que sumar el total.', 'Con crédito y una tarjeta cargada, queda en la tarjeta con sus cuotas y se descuenta al pagar el resumen.']),
+   ('h', 'Despensa'),
+   ('p', 'Muestra cuánto queda de cada cosa. "Verificado hoy" es lo que contaste; "estimado" es un cálculo según el consumo.'),
+   ('b', ['"Ya tengo en casa": escribí "2 yerba" para anotar lo que no compraste con la app.', 'Tocando un producto: Quedan, Usé, Se venció / tiré, Ajustar o A la lista.', 'Si el mismo producto quedó con dos nombres, usá "Es el mismo producto que otro".', 'También podés escribir en Inicio o al robot: "quedan 2 yerbas", "se terminó el papel higiénico", "usamos 1 edulcorante", "compré 3 paquetes de yerba en el almacén" (sin precio: suma stock y no anota gasto).']),
+   ('h', 'Relevar antes de comprar'),
+   ('l', ['En Despensa tocá "Relevar stock antes de comprar".', 'Elegí para cuántos días querés comprar.', 'En cada producto escribí cuánto queda o marcá Agotado, Disponible, No recuerdo o No lo compré.', 'Leé la sugerencia que aparece debajo y tocá "Guardar relevamiento".']),
+   ('img', 'relevar'),
+   ('h', 'Qué comprar y lista'),
+   ('p', 'En "Qué comprar" elegí 15, 30, 60, 90, 120 días u otro número. Cada recomendación explica por qué y dice en qué se basa:'),
+   ('b', ['Con datos: sale de relevamientos.', 'Estimación: sale de pocas mediciones; tomala como orientación.', 'Información insuficiente: no hay cómo calcularlo, así que no inventa una cantidad.']),
+   ('p', '"Armar la lista con esto" pasa las cantidades a la lista de compras, que ven los dos. Se tilda sola cuando confirmás una compra con ese producto.'),
+   ('img', 'quecomprar'),
+   ('h', 'Cómo aprende'),
+   ('p', 'El consumo se calcula así: lo que había, más lo comprado, menos lo que encontraste. Cada relevamiento nuevo lo corrige, y lo reciente pesa más. En el producto ves cuánto había estimado y cuánto había en realidad. Conviene relevar una o dos veces por mes.'),
+   ('h', 'Precios e historial'),
+   ('b', ['Precios: compara comercios por unidad, kilo o litro, muestra subas, el mejor precio visto y la evolución. Para comparar envases distintos, escribí el contenido ("yerba 500g").', 'Historial: cada compra con su detalle. "Corregir" la reabre; "Eliminar" quita también su gasto y su stock.', 'En "Ver eliminadas" podés recuperarlas, o tildarlas y borrarlas para siempre con tu contraseña.', 'En Estadísticas, "Compras del súper" muestra el gasto por comercio, categoría y producto, las cantidades y el consumo.']),
+   ('h', 'Qué ve la otra persona'),
+   ('b', ['La despensa y la lista son del hogar: las ven los dos, sin precios.', 'Los totales por comercio y rubro se comparten (se puede apagar).', 'El detalle de tus compras es solo tuyo, salvo que lo actives en "Qué ve la otra persona".', 'La comparación de precios usa tus compras y las que te compartan.']),
+   ('h', 'Preguntale al robot'),
+   ('b', ['"¿Qué tengo que comprar para 4 meses?"', '"Armame la lista para un mes"', '"¿Cuánto queda de yerba?" o "¿cuánto dura el papel higiénico?"', '"¿Dónde está más barata la yerba?"', '"Consejos de compras" o "¿qué aprendiste de nuestro consumo?"'])]),
 
  ('Corregir, eliminar y recuperar', [
    ('h', 'Corregir un movimiento'),

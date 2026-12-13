@@ -28,7 +28,7 @@ export function Reset() {
   return <>
     <button className="danger" onClick={() => { setOpen(true); setMsg(''); setPassword(''); setDone(false); setPurge(false); setAgain(''); setMsg2(''); }}>Restablecer todo</button>
     {open && <Sheet title="Restablecer todo" onClose={() => setOpen(false)}>
-      <p>Deja en cero tus movimientos, chat, plata del mes, objetivos, presupuestos, tarjetas, préstamos y gastos fijos{email ? ', en este teléfono y en tu cuenta' : ''}.</p>
+      <p>Deja en cero tus movimientos, chat, plata del mes, objetivos, presupuestos, tarjetas, préstamos y gastos fijos, compras y stock{email ? ', en este teléfono y en tu cuenta' : ''}.</p>
       <p className="muted">No toca lo de la otra persona, las categorías, tu cuenta ni las claves. Lo tuyo que era compartido desaparece también en su teléfono. Antes conviene guardar una copia de seguridad.</p>
       {email && <p className="muted">Los movimientos se pueden recuperar uno por uno en Movimientos &gt; Ver eliminados. Lo demás no.</p>}
       {!done && <form onSubmit={e => e.preventDefault()}>

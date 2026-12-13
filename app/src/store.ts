@@ -6,13 +6,16 @@ import type { Card, Due, Plan, Recurring } from '../../core/agenda';
 import type { AiSettings } from '../../core/assistant';
 import type { SyncState } from '../../core/sync';
 import type { ItemMeta } from '../../core/items';
+import type { Doc } from '../../core/shop-sync';
+import { purchaseTotal } from '../../core/shop';
 import type { Budget, Category, Currency, Goal, Tx } from '../../core/types';
 
 export type Reply =
   | { type: 'tx'; txId: string; notes: string[] }
   | { type: 'ask'; id: string; question: string; options: { label: string; draft: Draft }[] }
   | { type: 'pay'; id: string; drafts: Draft[]; notes: string[][]; only?: 'card' }   // falta saber cómo se pagó
-  | { type: 'plan'; planId: string; notes: string[] };                              // compra anotada en una tarjeta
+  | { type: 'plan'; planId: string; notes: string[] }                               // compra anotada en una tarjeta
+  | { type: 'stock'; text: string };                                                // movimiento de la despensa                              // compra anotada en una tarjeta
 export interface Message { id: string; at: string; text: string; replies: Reply[] }
 export interface Rate { value: number; at: string; source: 'auto' | 'manual'; from?: string; buy?: number }
 export interface State {
@@ -26,11 +29,14 @@ export interface State {
   shared: Tx[];                           // movimientos de otras personas que los candados permiten ver
   itemMeta: ItemMeta;                     // versión sincronizada de objetivos, tarjetas, etc.
   groupSpent: { month: string; cats: Record<string, number> } | null;   // total del grupo por rubro
+  shop: Doc[]; shopMeta: ItemMeta;                                      // compras inteligentes y stock
+  shopPrefs: { shareDetail: boolean; shareTotals: boolean };
 }
 
 const fresh = (): State => ({
   txs: [], categories: defaultCategories(), learned: {}, budgets: [], goals: [], messages: [], rates: {}, theme: 'auto',
   money: {}, alerted: {}, ai: { mode: 'auto', online: 'gemini', manual: 'rules', localModel: 'qwen' }, sync: null, shared: [], itemMeta: {}, groupSpent: null, cards: [], plans: [], recurring: [],
+  shop: [], shopMeta: {}, shopPrefs: { shareDetail: false, shareTotals: true },
 });
 
 export const today = () => {
@@ -100,6 +106,10 @@ function place(items: { draft: Draft; notes: string[] }[], s: State) {
   const noPay: typeof items = [], noCard: typeof items = [];
   const add = (d: Draft, notes: string[]) => {
     const tx = txFromDraft(d, s);
+    // Evita duplicar una compra que ya se cargó desde Compras inteligentes.
+    const same = d.kind === 'expense' && s.shop.find(x => x.kind === 'purchase' && !x.data.deletedAt && purchaseTotal(x.data) === d.amountMinor
+      && (!x.owner || x.owner === s.sync?.userId) && Math.abs(Date.parse(x.data.date) - Date.parse(d.date)) <= 864e5);
+    if (same) notes = [...notes, `Ojo: ya cargaste una compra de ese importe en ${same.data.store}. Si es la misma, borrá este registro.`];
     txs.push(tx);
     replies.push({ type: 'tx', txId: tx.id, notes });
   };
@@ -197,6 +207,11 @@ export function answerTypedPayment(text: string): boolean {
   return false;
 }
 
+/** Un mensaje que movió la despensa (no es un gasto). */
+export function logStock(text: string, result: string) {
+  update(s => ({ messages: [...s.messages, { id: uid(), at: new Date().toISOString(), text, replies: [{ type: 'stock', text: result }] }] }));
+}
+
 export const removePlan = (id: string) => update(s => ({ plans: s.plans.filter(p => p.id !== id) }));
 
 /** Guarda una edición y aprende el rubro que la persona confirmó. */
@@ -257,11 +272,12 @@ export function parseBackup(text: string): State {
   const j = JSON.parse(text);
   const okTx = (t: Tx) => typeof t.id === 'string' && Number.isInteger(t.amountMinor) && t.amountMinor > 0 && /^\d{4}-\d\d-\d\d$/.test(t.date);
   if (!j || !Array.isArray(j.txs) || !Array.isArray(j.categories) || !j.txs.every(okTx)) throw new Error('El archivo no es una copia válida.');
-  return { ...fresh(), ...j, sync: null, shared: [], itemMeta: {}, groupSpent: null };
+  return { ...fresh(), ...j, sync: null, shared: [], itemMeta: {}, shopMeta: {}, groupSpent: null };
 }
 export const replaceAll = (s: State) => update(() => s);
 // La copia no incluye claves de IA (se guardan aparte), ni datos de la cuenta, ni nada de la otra persona.
-export const exportState = () => JSON.stringify({ ...state, sync: null, shared: [], itemMeta: {}, groupSpent: null }, null, 1);
+export const exportState = () => JSON.stringify({ ...state, sync: null, shared: [], itemMeta: {}, shopMeta: {}, groupSpent: null,
+  shop: state.shop.filter(d => !d.owner || d.owner === state.sync?.userId) }, null, 1);
 export const getState = () => state;
 export const onChange = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 

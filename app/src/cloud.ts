@@ -1,6 +1,7 @@
 // Cuentas y sincronización con Supabase. La privacidad la aplica la base, no este archivo.
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { syncItems, type ItemBackend, type ItemRow, type Items } from '../../core/items';
+import { syncShop, type ShopBackend, type ShopRow } from '../../core/shop-sync';
 import { sync, type Backend, type CategoryRow, type Row, type SyncState } from '../../core/sync';
 import { uuidFor } from '../../core/sync';
 import { getState, onChange, today, update } from './store';
@@ -66,6 +67,22 @@ const itemBackend = (db: SupabaseClient): ItemBackend => ({
   updateItem: async (row, version) => {
     const { id, group_id, owner_id: _o, kind: _k, ...change } = row;
     return (check(await db.from('shared_items').update(change).eq('group_id', group_id).eq('id', id).eq('version', version).select('id')) ?? []).length > 0;
+  },
+});
+const SHOP_COLS = 'group_id,id,kind,owner_id,shared,data,version,deleted';
+const shopBackend = (db: SupabaseClient): ShopBackend => ({
+  rows: async g => {
+    const all: ShopRow[] = [];
+    for (let from = 0; ; from += 1000) {
+      const page = check(await db.from('shop_items').select(SHOP_COLS).eq('group_id', g).order('id').range(from, from + 999)) as ShopRow[];
+      all.push(...page);
+      if (page.length < 1000) return all;
+    }
+  },
+  insert: async row => { check(await db.from('shop_items').insert(row)); },
+  update: async (row, version) => {
+    const { id, group_id, owner_id: _o, kind: _k, ...change } = row;
+    return (check(await db.from('shop_items').update(change).eq('group_id', group_id).eq('id', id).eq('version', version).select('id')) ?? []).length > 0;
   },
 });
 const KEYS = ['goals', 'budgets', 'cards', 'plans', 'recurring'] as const;
@@ -141,6 +158,13 @@ async function run(): Promise<string> {
     items = r.items; itemMeta = r.meta; pending = r.skipped;
     spent = await groupSpent(db, acc.groupId);
   } catch (e) { itemsError = e instanceof Error ? e.message : 'error'; }
+  // Compras y stock. Si el servidor todavía no tiene la tabla, quedan en el teléfono.
+  let shop: Awaited<ReturnType<typeof syncShop>> | null = null, shopOff = false;
+  try {
+    const same = before.sync?.groupId === acc.groupId;
+    shop = await syncShop(shopBackend(db), before.shop, same ? before.shopMeta : {}, acc.userId, acc.groupId);
+    pending += shop.skipped;
+  } catch { shopOff = true; }
   applying = true;
   update(now => {
     // Lo que se anotó o editó mientras se sincronizaba no se pisa: sube en la próxima pasada.
@@ -152,11 +176,12 @@ async function run(): Promise<string> {
       txs: [...txs, ...[...changed.values()].filter(t => !have.has(t.id))],
       categories: now.categories === before.categories ? result.categories : now.categories,
       shared: result.shared, sync: result.state, itemMeta, groupSpent: spent,
+      ...(shop ? { shop: reconcile(now.shop, before.shop, shop.docs), shopMeta: shop.meta } : {}),
       ...(items ? Object.fromEntries(KEYS.map(k => [k, reconcile(now[k], before[k], items![k])])) : {}),
     };
   });
   applying = false;
-  return `${itemsError ? 'Movimientos sincronizados; falló lo demás (' + itemsError + ')' : 'Sincronizado'}${result.conflicts ? ` · ${result.conflicts} cambio(s) cruzado(s): quedó el más reciente` : ''}${result.skipped + pending ? ` · ${result.skipped + pending} pendiente(s) de reintento` : ''}.`;
+  return `${shopOff && before.shop.length ? 'Las compras todavía no se comparten. ' : ''}${itemsError ? 'Movimientos sincronizados; falló lo demás (' + itemsError + ')' : 'Sincronizado'}${result.conflicts ? ` · ${result.conflicts} cambio(s) cruzado(s): quedó el más reciente` : ''}${result.skipped + pending ? ` · ${result.skipped + pending} pendiente(s) de reintento` : ''}.`;
 }
 
 /** Sincroniza al abrir, al volver la conexión, al volver a la app y poco después de cada cambio. */
@@ -169,7 +194,7 @@ export function autoSync() {
   const soon = () => { window.clearTimeout(timer); timer = window.setTimeout(() => { if (getConfig() && navigator.onLine) syncNow().catch(() => {}); }, 2500); };
   onChange(() => {
     const s = getState();
-    if (!applying && (s.txs !== last.txs || s.categories !== last.categories || KEYS.some(k => s[k] !== last[k]))) soon();
+    if (!applying && (s.txs !== last.txs || s.categories !== last.categories || s.shop !== last.shop || KEYS.some(k => s[k] !== last[k]))) soon();
     last = s;
   });
   window.addEventListener('online', soon);
@@ -180,7 +205,16 @@ export function autoSync() {
 
 export async function signOut() {
   await supabase()?.auth.signOut();
-  update(() => ({ shared: [], groupSpent: null }));
+  update(s => ({ shared: [], groupSpent: null, shop: s.shop.filter(d => !d.owner || d.owner === s.sync?.userId), shopMeta: {} }));
+}
+
+export async function checkPassword(password: string): Promise<boolean> {
+  const db = supabase();
+  const session = db && (await db.auth.getSession()).data.session;
+  if (!db || !session) return false;
+  if (!navigator.onLine) throw new Error('Necesitás internet para confirmar la contraseña.');
+  await verify(db, session.user.email!, password);
+  return true;
 }
 
 async function verify(db: SupabaseClient, email: string, password: string) {
@@ -215,7 +249,7 @@ export async function resetAll(password: string): Promise<string> {
   const wiped = { messages: [], money: {}, alerted: {}, learned: {} };
   if (!db || !session) {
     if (password.trim().toUpperCase() !== 'BORRAR') throw new Error('Escribí BORRAR para confirmar.');
-    update(() => ({ ...wiped, txs: [], goals: [], budgets: [], cards: [], plans: [], recurring: [], shared: [], itemMeta: {}, sync: null, groupSpent: null }));
+    update(() => ({ ...wiped, txs: [], goals: [], budgets: [], cards: [], plans: [], recurring: [], shared: [], itemMeta: {}, sync: null, groupSpent: null, shop: [], shopMeta: {} }));
     return 'Listo: este teléfono quedó en cero.';
   }
   if (!navigator.onLine) throw new Error('Necesitás internet para restablecer la cuenta.');
@@ -227,6 +261,7 @@ export async function resetAll(password: string): Promise<string> {
   update(s => ({
     ...wiped,
     txs: s.txs.map(t => (t.deletedAt ? t : { ...t, deletedAt: at, updatedAt: at, version: t.version + 1 })),
+    shop: s.shop.filter(d => d.owner && d.owner !== me), 
     goals: others(s.goals), budgets: others(s.budgets), cards: others(s.cards), plans: others(s.plans), recurring: others(s.recurring),
   }));
   await running?.catch(() => {});
