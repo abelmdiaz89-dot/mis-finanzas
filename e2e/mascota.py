@@ -77,6 +77,36 @@ with sync_playwright() as p:
     pg.get_by_label('Modo discreto').uncheck(); pg.get_by_label('Frecuencia de actividades').select_option('mucha')
     pg.evaluate('document.activeElement.blur()'); wait(90); assert 'legs' in pet.get_attribute('class').split()
     pg.get_by_role('button', name='Restablecer apariencia').click(); wait(3); assert 'legs' not in pet.get_attribute('class').split()
+    # sacudir, soltar y lanzar
+    pg = open_app(); pet = pg.locator('.pet'); fab = pg.get_by_role('button', name='Abrir asistente'); m = pg.mouse
+    expect(pg.get_by_label('Limpiar chat')).to_be_visible(); expect(pg.get_by_label('Limpiar chat')).to_be_disabled()
+    def hold():
+        z = fab.bounding_box(); x, y = z['x'] + 24, z['y'] + 24; m.move(x, y); m.down(); return x, y
+    def shake(turns, x, y):
+        for i in range(turns + 2): m.move(x - (90 if i % 2 == 0 else 30), y - 150, steps=3)
+    x, y = hold(); shake(3, x, y)
+    expect(pet).to_have_attribute('data-action', 'divertirse'); expect(pg.locator('.pet-say')).to_contain_text('Jajaja')
+    shake(12, x, y); expect(pet).to_have_attribute('data-action', 'marearse'); expect(pg.locator('.spiral')).to_have_count(2)
+    pg.screenshot(path=f'{SHOTS}/pet-mareado.png'); pg.wait_for_timeout(200); m.up(); wait(6)
+    expect(dialog := pg.get_by_role('dialog')).to_have_count(0)
+    x, y = hold(); shake(12, x, y); expect(pet).to_have_attribute('data-action', 'enojarse'); pg.wait_for_timeout(200); m.up(); wait(25)
+    # soltarlo despacio: queda donde lo dejaron
+    x, y = hold(); m.move(100, 250, steps=8); pg.wait_for_timeout(250); m.up(); wait(2)
+    z = fab.bounding_box(); assert abs(z['x'] - 76) < 8 and abs(z['y'] - 226) < 8, z
+    # lanzarlo: rebota y termina en el piso, sobre la barra de escribir
+    x, y = hold(); m.move(x + 40, y - 20, steps=1); m.move(x + 150, y - 60, steps=2); m.up()
+    ys, rebotes = [], False
+    for i in range(80):
+        wait(0.1); z = fab.bounding_box(); ys.append(z['y'])
+        rebotes = rebotes or 'bump' in pet.get_attribute('class').split()
+        assert -8 < z['x'] < 390 - 36 and -8 < z['y'] < 780, z
+    bar = pg.locator('.composer').bounding_box(); z = fab.bounding_box()
+    assert rebotes and max(ys) - min(ys) > 100 and z['y'] + z['height'] <= bar['y'] + 2 and bar['y'] - z['y'] < 70, (rebotes, z, bar)
+    expect(dialog).to_have_count(0); pg.screenshot(path=f'{SHOTS}/pet-piso.png')
+    # compras: la barra del comercio, abajo como en el chat
+    pg.get_by_label('Compras inteligentes').click()
+    bar, nb = pg.locator('.composer').bounding_box(), pg.locator('nav').bounding_box()
+    assert abs(bar['y'] + bar['height'] - nb['y']) < 3, (bar, nb); pg.screenshot(path=f'{SHOTS}/compra-abajo.png')
     # movimiento reducido: no se desplaza
     pg = open_app(reduced_motion='reduce'); pet = pg.locator('.pet')
     for i in range(120):

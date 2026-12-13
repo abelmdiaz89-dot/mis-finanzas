@@ -26,9 +26,9 @@ export function Shop({ onBack }: { onBack: () => void }) {
   </>;
   // Con una compra abierta la pantalla es como un chat: productos arriba, barra para escribir abajo.
   if (tab === 'compra' && draft) return <Draft key={draft.id} head={head} id={draft.id} p={draft.data} onLeave={() => setActive(null)} />;
+  if (tab === 'compra') return <Cart head={head} open={setActive} />;
   return <div className="page shop">
     {head}
-    {tab === 'compra' && <Cart open={setActive} />}
     {tab === 'despensa' && <Pantry />}
     {tab === 'sugerencias' && <Suggestions />}
     {tab === 'precios' && <Prices />}
@@ -45,22 +45,25 @@ function known(state: State) {
   return last;
 }
 
-function Cart({ open }: { open: (id: string) => void }) {
+function Cart({ head, open }: { head: ReactNode; open: (id: string) => void }) {
   const { state } = useStore();
   const list = ss.drafts(state);
   const [name, setName] = useState('');
   const saved = ss.savedStores(state);
   const start = (store: string) => { const n = ss.addStore(store); if (n) { setName(''); open(ss.newDraft(n)); } };
-  return <>
+  return <div className="chat shop">
+    <div className="shop-head">{head}</div>
+    <div className="bubbles">
     {list.length > 0 && <section><h3>Compras sin terminar</h3>
       <ul className="list">{list.map(d => <li key={d.id} className="row between">
         <button className="item" onClick={() => open(d.id)}><span><b>{d.data.store}</b><small>{shortDate(d.data.date)} · {d.data.items.length} renglón(es)</small></span><strong>{money(purchaseTotal(d.data))}</strong></button>
         <Confirm label="✕" onYes={() => ss.discardDraft(d.id)} /></li>)}</ul></section>}
-    <form className="row" onSubmit={e => { e.preventDefault(); start(name); }}>
+    </div>
+    {saved.length > 0 && <div className="buybar"><div className="options mini">{saved.map(x => <button key={x.id} className="chip" onClick={() => start(x.name)}>{x.name}</button>)}</div></div>}
+    <form className="composer" onSubmit={e => { e.preventDefault(); start(name); }}>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="¿Dónde estás comprando?" aria-label="Nombre del comercio" enterKeyHint="go" />
       <button type="submit" className="send" aria-label="Empezar compra">➤</button></form>
-    {saved.length > 0 && <div className="options mini">{saved.map(x => <button key={x.id} className="chip" onClick={() => start(x.name)}>{x.name}</button>)}</div>}
-  </>;
+  </div>;
 }
 
 function Draft({ head, id, p, onLeave }: { head: ReactNode; id: string; p: Purchase; onLeave: () => void }) {

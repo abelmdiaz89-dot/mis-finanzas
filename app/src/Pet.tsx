@@ -4,6 +4,7 @@ import { budgetStatus, goalPlan, recommendations } from '../../core/finance';
 import { habits } from '../../core/habits';
 import { ACTIONS, changed, factor, newPet, react, restore, settle, start, tick, touch, type Context, type Face, type Pet as PetModel } from '../../core/pet';
 import { shopAlerts } from '../../core/shop';
+import { reversals, shaken, step, THROW, velocity, type Body, type Sample } from '../../core/toss';
 import { useDraggable } from './drag';
 import * as ss from './shop-store';
 import { today, update, useStore } from './store';
@@ -12,6 +13,7 @@ import { catName, money } from './ui';
 const MOUTH: Record<Face, string> = {
   normal: 'M19 30h10', sonrisa: 'M19 29q5 4 10 0', sorpresa: 'M24 28a2 2 0 1 0 .01 0', bostezo: 'M24 27c-4 0-4 6 0 6s4-6 0-6',
   preocupado: 'M19 31q5-4 10 0', enojado: 'M19 31q5-3 10 0', dormido: 'M21 30h6', concentrado: 'M21 30h6',
+  risa: 'M18 28h12q-6 9-12 0', mareado: 'M18 31q3-3 6 0t6 0',
 };
 const BROWS: Partial<Record<Face, string>> = { enojado: 'M16 19l6 2M32 19l-6 2', preocupado: 'M16 21l6-2M32 21l-6-2' };
 
@@ -24,7 +26,9 @@ export function Robot({ face = 'normal' }: { face?: Face }) {
         {BROWS[face] && <path d={BROWS[face]} strokeWidth="1.8" />}
       </g>
       <circle cx="24" cy="10" r="2.6" fill="#67e8f9" />
-      <g className="look"><g className="eyes"><circle cx="19" cy="24" r="2.8" fill="#67e8f9" /><circle cx="29" cy="24" r="2.8" fill="#67e8f9" /></g></g>
+      <g className="look">{face === 'mareado'
+        ? [19, 29].map(x => <path key={x} className="spiral" d={`M${x} 24a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0`} fill="none" stroke="#67e8f9" strokeWidth="1.4" strokeLinecap="round" />)
+        : <g className="eyes"><circle cx="19" cy="24" r="2.8" fill="#67e8f9" /><circle cx="29" cy="24" r="2.8" fill="#67e8f9" /></g>}</g>
     </g>
   </svg>;
 }
@@ -69,7 +73,7 @@ function spot(kind: string, self: Element, rng = Math.random): { x: number; y: n
 
 const LINES: Partial<Record<string, string>> = {
   bostezar: 'Necesito descansar un poquito.', esperar: '¿Todavía estamos trabajando?', suspirar: 'Me estoy aburriendo…', estudiar: 'Estoy estudiando tus finanzas.',
-  brazos: '¡Mirá, me salieron brazos!', piernas: '¡Y ahora piernas!', dormir: 'Zzz…', enojarse: '¡Ey, tranqui!', jugar: '¡Qué divertido!', colgarse: '¡Mirame acá arriba!',
+  divertirse: '¡Jajaja, otra vez!', marearse: 'Uy… todo me da vueltas 😵‍💫', volar: '¡Yujuuu!', brazos: '¡Mirá, me salieron brazos!', piernas: '¡Y ahora piernas!', dormir: 'Zzz…', enojarse: '¡Ey, tranqui!', jugar: '¡Qué divertido!', colgarse: '¡Mirame acá arriba!',
 };
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
@@ -84,6 +88,12 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
   const lastTalk = useRef(0);
   const hide = useRef<ReturnType<typeof setTimeout>>(undefined);
   const live = useRef({ pet, prefs, state, offset }); live.current = { pet, prefs, state, offset };
+  const held = useRef(false);              // en la mano o volando
+  const path = useRef<Sample[]>([]);
+  const felt = useRef('');                 // lo que ya sintió en este agarre
+  const dizzy = useRef<number[]>([]);      // mareos recientes
+  const flight = useRef(0);
+  const [bump, setBump] = useState(false);
 
   const speak = useCallback((text: string, always = false) => {
     const p = live.current.prefs, now = Date.now();
@@ -122,14 +132,14 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
     setPet(model);
     if (model.action !== prev.action) {
       const line = LINES[model.action] ?? (model.action === 'explorar' ? insight() : model.action === 'saludar' && live.current.prefs.name ? `¡Hola, ${live.current.prefs.name}!` : '');
-      if (line) speak(line, ['brazos', 'piernas', 'enojarse', 'saludar'].includes(model.action));
+      if (line) speak(line, ['brazos', 'piernas', 'enojarse', 'saludar', 'divertirse', 'marearse', 'volar'].includes(model.action));
     }
   }, [goHome, speak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // reloj: liviano, y detenido con la app en segundo plano
   useEffect(() => {
     const id = setInterval(() => {
-      if (document.hidden) return;
+      if (document.hidden || held.current) return;
       const now = Date.now(), p = live.current.prefs;
       const busy = !!document.querySelector('.sheet') || !!document.activeElement?.matches('input,textarea,select') || now - lastUse.current < 8000;
       if (busy) goHome();
@@ -187,10 +197,60 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
   }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const open = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const caught = useRef(false);            // lo atajaron en el aire: ese toque no abre el chat
+  const bounce = () => { setBump(false); requestAnimationFrame(() => setBump(true)); };
+  const act = (action: Parameters<typeof start>[1]) => {
+    const now = Date.now();
+    apply(start({ ...live.current.pet, idleSince: now }, action, now));
+  };
+  const land = () => { cancelAnimationFrame(flight.current); flight.current = 0; held.current = false; lastUse.current = Date.now(); drag.remember(); };
+  useEffect(() => () => cancelAnimationFrame(flight.current), []);
+  const reacts = () => live.current.prefs.animations && !live.current.prefs.discreet;
+
+  const grab = () => {
+    setOffset({ x: 0, y: 0, secs: 0 }); lastUse.current = Date.now(); clearTimeout(open.current); setSay('');
+    held.current = true; path.current = []; felt.current = '';
+  };
+  const move = (x: number, y: number, t: number) => {
+    path.current = [...path.current.filter(s => t - s.t < 1600), { x, y, t }];
+    if (!reacts()) return;
+    const now = Date.now();
+    dizzy.current = dizzy.current.filter(m => now - m < 20000);
+    const mood = shaken(reversals(path.current), dizzy.current.filter(m => now - m > 2000).length);
+    // En un mismo agarre solo puede ir a más: divertido → mareado / enojado.
+    if (!mood || mood === felt.current || (felt.current && mood === 'divertirse')) return;
+    if (felt.current === 'marearse' || felt.current === 'enojarse') return;
+    felt.current = mood;
+    if (mood !== 'divertirse') dizzy.current.push(now);
+    act(mood);
+  };
+  const toss = (left: number, top: number, t: number) => {
+    const { vx, vy } = velocity(path.current, t);
+    if (!reacts() || reduced() || Math.hypot(vx, vy) < THROW) { held.current = false; if (reacts()) bounce(); return false; }
+    // El piso es la barra de escribir (o la de pestañas): no queda encima.
+    const bar = document.querySelector('.composer') ?? document.querySelector('nav');
+    const barTop = bar?.getBoundingClientRect().top ?? 0;
+    const floor = (barTop > window.innerHeight / 2 ? barTop : window.innerHeight - 90) - 52;
+    const box = { minX: 4, maxX: window.innerWidth - 52, minY: 4, maxY: floor };
+    let body: Body = { x: left, y: Math.min(top, floor), vx, vy }, last = performance.now();
+    const began = last;
+    if (!felt.current) act('volar');
+    const frame = (now: number) => {
+      const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000)); last = now;
+      const r = step(body, dt, box); body = r.body;
+      drag.place(body.x, body.y);
+      if (r.hit) bounce();
+      if (r.done || now - began > 6000 || document.hidden) land();
+      else flight.current = requestAnimationFrame(frame);
+    };
+    flight.current = requestAnimationFrame(frame);
+    return true;
+  };
   const tap = () => {
     const p = live.current.pet, now = Date.now();
     const away = changed(p) || !!live.current.offset.x || !!live.current.offset.y;
     lastUse.current = now; clearTimeout(open.current); setSay('');
+    if (caught.current) { caught.current = false; return; }
     // Lo que se interrumpe seguido, lo hace menos.
     if (away && ['caminar', 'correr', 'escalar', 'colgarse', 'saltar', 'jugar', 'bailar'].includes(p.action)) {
       update(s => ({ pet: { ...s.pet, dislikes: { ...s.pet.dislikes, [p.action]: Math.min(10, (s.pet.dislikes[p.action] ?? 0) + 1) } } }));
@@ -203,12 +263,17 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
       onOpen();
     }, 350);
   };
-  const drag = useDraggable(tap, () => { setOffset({ x: 0, y: 0, secs: 0 }); lastUse.current = Date.now(); });
+  const drag = useDraggable(tap, { onStart: grab, onMove: move, onDrop: toss });
 
   const lively = prefs.animations && !prefs.discreet;
   const right = !drag.style.left || Number(drag.style.left) + offset.x > window.innerWidth / 2;
-  const { style, ...handlers } = drag;
-  return <div ref={root} className={`pet${pet.arms ? ' arms' : ''}${pet.legs ? ' legs' : ''}${lively ? ' lively' : ''}${offset.x || offset.y ? ' away' : ''}`}
+  const { style, place: _place, remember: _remember, onPointerDown, ...handlers } = drag;
+  const down: typeof onPointerDown = e => {
+    if (flight.current) { land(); caught.current = true; } else caught.current = false;
+    onPointerDown(e);
+  };
+  return <div ref={root} className={`pet${pet.arms ? ' arms' : ''}${pet.legs ? ' legs' : ''}${lively ? ' lively' : ''}${offset.x || offset.y ? ' away' : ''}${bump ? ' bump' : ''}`}
+    onAnimationEnd={e => { if (e.animationName === 'rebote') setBump(false); }}
     style={style} data-state={pet.state} data-action={lively ? pet.action : 'quieto'} data-face={pet.face}>
     <div className="pet-move" style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, transitionDuration: `${offset.secs}s` }}>
       <div className="pet-act">
@@ -216,7 +281,8 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
           <Limb kind="leg" side="l" x={17} y={45} /><Limb kind="leg" side="r" x={31} y={45} />
           <Limb kind="arm" side="l" x={4} y={30} /><Limb kind="arm" side="r" x={44} y={30} />
         </svg>
-        <button className="fab" aria-label="Abrir asistente" {...handlers}><Robot face={pet.face} /></button>
+        <button className="fab" aria-label="Abrir asistente" onPointerDown={down} {...handlers}><Robot face={pet.face} /></button>
+        {pet.action === 'marearse' && <span className="prop stars" aria-hidden>💫</span>}
         {pet.action === 'jugar' && <span className="prop ball" aria-hidden />}
         {pet.action === 'estudiar' && <span className="prop book" aria-hidden>{tab === 'stats' ? '📊' : '📖'}</span>}
         {pet.action === 'dormir' && <span className="prop zzz" aria-hidden>z<small>z</small></span>}

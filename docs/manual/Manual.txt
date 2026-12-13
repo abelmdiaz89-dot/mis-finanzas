@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.10.0, diciembre de 2026.
+ejemplo. Versión 0.11.0, diciembre de 2026.
 
 CONTENIDO
 
@@ -478,6 +478,14 @@ piernas, y después camina, juega, estudia, escala los bordes o se duerme.
 - Cuando usás la app vuelve a su lugar para no tapar botones.
 - Festeja ahorros y metas cumplidas y se preocupa si se pasa un presupuesto.
 - Si interrumpís seguido una actividad, la hace menos.
+
+JUGAR CON ÉL
+
+- Agitalo un poco sin soltarlo: se divierte.
+- Agitalo más fuerte: se marea.
+- Si lo mareás otra vez enseguida, se enoja.
+- Lanzalo y soltalo en movimiento: vuela, rebota y queda abajo.
+- Si lo soltás despacio, queda donde lo dejaste.
 
 ENSEÑARLE
 

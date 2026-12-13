@@ -1,10 +1,10 @@
 // La mascota: máquina de estados. No toca la pantalla ni las finanzas; solo decide qué hace y cuándo.
 export type PetState = 'NORMAL' | 'OBSERVANDO' | 'ABURRIDO' | 'DESARROLLANDO_EXTREMIDADES' | 'CAMINANDO' | 'JUGANDO' | 'ESTUDIANDO'
-  | 'ESCALANDO' | 'DESCANSANDO' | 'DURMIENDO' | 'ENOJADO' | 'INTERACTUANDO' | 'REINICIANDO';
-export type Face = 'normal' | 'sonrisa' | 'sorpresa' | 'bostezo' | 'preocupado' | 'enojado' | 'dormido' | 'concentrado';
+  | 'ESCALANDO' | 'DESCANSANDO' | 'DURMIENDO' | 'MAREADO' | 'ENOJADO' | 'INTERACTUANDO' | 'REINICIANDO';
+export type Face = 'normal' | 'sonrisa' | 'sorpresa' | 'bostezo' | 'preocupado' | 'enojado' | 'dormido' | 'concentrado' | 'risa' | 'mareado';
 export type Action = 'quieto' | 'parpadear' | 'mirarIzq' | 'mirarDer' | 'mirarAbajo' | 'cabeza' | 'explorar' | 'postura' | 'bostezar' | 'suspirar' | 'esperar'
   | 'brazos' | 'piernas' | 'caminar' | 'correr' | 'sentarse' | 'estirarse' | 'saltar' | 'jugar' | 'escalar' | 'colgarse' | 'estudiar' | 'bailar'
-  | 'dormir' | 'despertar' | 'saludar' | 'sonreir' | 'sorprender' | 'saltito' | 'mirar' | 'festejar' | 'preocuparse' | 'enojarse' | 'observar' | 'volver';
+  | 'dormir' | 'despertar' | 'saludar' | 'sonreir' | 'sorprender' | 'saltito' | 'mirar' | 'festejar' | 'preocuparse' | 'enojarse' | 'observar' | 'volver' | 'divertirse' | 'marearse' | 'volar';
 export interface PetPrefs { animations: boolean; talk: boolean; move: boolean; frequency: 'poca' | 'normal' | 'mucha'; discreet: boolean; dislikes: Record<string, number> }
 export const PET_DEFAULTS: PetPrefs = { animations: true, talk: true, move: true, frequency: 'normal', discreet: false, dislikes: {} };
 export interface Pet {
@@ -43,6 +43,8 @@ export const ACTIONS: Record<Action, Spec> = {
   festejar: { state: 'JUGANDO', face: 'sonrisa', secs: 4 }, preocuparse: { state: 'OBSERVANDO', face: 'preocupado', secs: 5 },
   enojarse: { state: 'ENOJADO', face: 'enojado', secs: 3 }, observar: { state: 'OBSERVANDO', face: 'normal', secs: 4 },
   volver: { state: 'REINICIANDO', face: 'normal', secs: 0.8 },
+  divertirse: { state: 'JUGANDO', face: 'risa', secs: 2.5 }, marearse: { state: 'MAREADO', face: 'mareado', secs: 4 },
+  volar: { state: 'JUGANDO', face: 'sorpresa', secs: 2 },
 };
 
 const POOL = {

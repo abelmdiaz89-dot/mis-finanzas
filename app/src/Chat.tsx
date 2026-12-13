@@ -29,7 +29,7 @@ export function Chat({ onEdit, onShop }: { onEdit: (t: Tx) => void; onShop: (vie
       <button type="button" className="trash cart" aria-label="Compras inteligentes" title="Compras inteligentes" onClick={() => onShop()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6M9 20h.01M17 20h.01" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </button>
-      {state.messages.length > 0 && <Trash onYes={() => update(() => ({ messages: [] }))} />}
+      <Trash disabled={!state.messages.length} onYes={() => update(() => ({ messages: [] }))} />
     </div>
     <div className="bubbles">
       {!state.messages.length && <div className="empty">

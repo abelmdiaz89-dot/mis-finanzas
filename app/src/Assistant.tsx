@@ -31,10 +31,9 @@ export function Assistant({ onGo, tab }: { onGo: (go: Go) => void; tab: string }
     <Pet tab={tab} onOpen={() => setOpen(true)} />
     {open && <Sheet title="Asistente" onClose={() => setOpen(false)} actions={<>
       <button aria-label="Cómo sacar la clave" onClick={() => setGuide(true)}><KeyIcon /></button>
-      {turns.length > 0 &&
-      <button aria-label="Borrar conversación" onClick={() => { epoch.current++; setTurns([]); }}>
+      <button aria-label="Borrar conversación" disabled={!turns.length} onClick={() => { epoch.current++; setTurns([]); }}>
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>
-      </button>}
+      </button>
     </>}>
       <div className="turns">
         {!turns.length && <div className="options">{IDEAS.map(i => <button key={i} className="chip" onClick={() => send(i)}>{i}</button>)}</div>}

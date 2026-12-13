@@ -51,7 +51,7 @@ with sync_playwright() as p:
     btn('Panel de administración').click(); expect(pg.locator('.page')).to_contain_text('Primero creá la cuenta')
     # robot: arrastrar no abre; tocar sí; recuerda el lugar
     fab = pg.get_by_label('Abrir asistente'); a = fab.bounding_box()
-    pg.mouse.move(a['x'] + 24, a['y'] + 24); pg.mouse.down(); pg.mouse.move(60, 200, steps=8); pg.mouse.up()
+    pg.mouse.move(a['x'] + 24, a['y'] + 24); pg.mouse.down(); pg.mouse.move(60, 200, steps=8); pg.wait_for_timeout(250); pg.mouse.up()
     assert pg.get_by_role('dialog').count() == 0; z = fab.bounding_box(); assert z['x'] < 80 and z['y'] < 220, z
     pg.reload(); z = pg.get_by_label('Abrir asistente').bounding_box(); assert z['x'] < 80 and z['y'] < 220, z
     pg.get_by_label('Abrir asistente').click(force=True); pg.get_by_label('Pregunta al asistente').fill('qué cuotas vencen'); btn('Preguntar').click()

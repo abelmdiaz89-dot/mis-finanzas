@@ -101,7 +101,8 @@ main, .app { position: relative; }
 .chat-tools { display: flex; justify-content: space-between; align-items: center; padding: 10px 10px 0; }
 .chat-tools .cart + .trash { margin-left: auto; }
 .trash { border: 0; background: none; color: var(--muted); min-height: 32px; padding: 4px 6px; display: flex; gap: 4px; align-items: center; font-size: 12px; }
-.trash svg { width: 18px; height: 18px; } .trash.armed { color: var(--bad); }
+.trash:disabled { opacity: .4; }
+.trash svg { width: 18px; height: 18px; flex-shrink: 0; } .trash.armed { color: var(--bad); }
 .pet { position: fixed; right: 12px; bottom: calc(132px + var(--sab)); width: 48px; height: 48px; z-index: 4; pointer-events: none; }
 .fab { position: absolute; inset: 0; width: 48px; height: 48px; min-height: 0; border-radius: 50%; padding: 4px; pointer-events: auto;
   border: 2px solid #8b93f8; background: linear-gradient(135deg, #2f86e8, #6d4be8); box-shadow: 0 0 16px #4f7df066; }
@@ -208,6 +209,16 @@ input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 9
 .zzz { right: -6px; top: -16px; color: #8b93f8; font-weight: 700; animation: flota 2.2s ease-in-out infinite; }
 .pet-say { position: absolute; bottom: 56px; width: max-content; max-width: min(200px, 56vw); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; font-size: 12px; line-height: 1.3; box-shadow: 0 4px 14px #0003; animation: aparece .25s ease-out; }
 .pet-say.to-left { right: 0; border-bottom-right-radius: 4px; } .pet-say.to-right { left: 0; border-bottom-left-radius: 4px; }
+.pet[data-action="marearse"] .head { animation: mareo .9s ease-in-out infinite; }
+.pet[data-action="marearse"] .spiral { transform-box: fill-box; transform-origin: center; animation: girar .7s linear infinite; }
+.pet[data-action="divertirse"] .pet-act { animation: risa .25s ease-in-out infinite alternate; }
+.pet.bump .fab svg { animation: rebote .28s ease-out; }
+.prop.stars { position: absolute; top: -12px; left: 14px; font-size: 18px; animation: orbita 1.1s linear infinite; pointer-events: none; }
+@keyframes mareo { 0%, 100% { transform: rotate(-13deg); } 50% { transform: rotate(13deg); } }
+@keyframes girar { to { transform: rotate(360deg); } }
+@keyframes risa { from { transform: rotate(-9deg) translateY(0); } to { transform: rotate(9deg) translateY(-4px); } }
+@keyframes rebote { 40% { transform: scale(1.22, .76); } 70% { transform: scale(.9, 1.12); } }
+@keyframes orbita { 0% { transform: translateX(-16px); } 50% { transform: translateX(16px); } 100% { transform: translateX(-16px); } }
 @keyframes respirar { 50% { transform: scale(1.04); } }
 @keyframes parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 @keyframes parpadeo-ya { 50% { transform: scaleY(.1); } }

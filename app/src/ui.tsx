@@ -23,9 +23,9 @@ export function Confirm({ label, onYes }: { label: string; onYes: () => void }) 
 }
 
 /** Limpia solo la pantalla del chat (los movimientos quedan). Dos toques para evitar accidentes. */
-export function Trash({ onYes }: { onYes: () => void }) {
+export function Trash({ onYes, disabled }: { onYes: () => void; disabled?: boolean }) {
   const [armed, setArmed] = useState(false);
-  return <button type="button" className={armed ? 'trash armed' : 'trash'} aria-label={armed ? 'Tocar de nuevo para limpiar el chat' : 'Limpiar chat'}
+  return <button type="button" disabled={disabled} className={armed ? 'trash armed' : 'trash'} aria-label={armed ? 'Tocar de nuevo para limpiar el chat' : 'Limpiar chat'}
     title="Limpiar chat (los movimientos quedan guardados)" onBlur={() => setArmed(false)}
     onClick={() => (armed ? (setArmed(false), onYes()) : setArmed(true))}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>

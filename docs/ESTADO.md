@@ -56,3 +56,10 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Aprende: palabras por chat, nombre, hábitos, y hace menos lo que se interrumpe.
 - No se usó Rive ni Lottie: necesitan archivos diseñados en sus editores.
 - Probado en navegador. Sin probar en los teléfonos: batería y fluidez reales.
+
+## 0.11.0
+
+- Sacudir (divierte, marea, enoja) y lanzar con rebote (core/toss.ts).
+- Compras: la barra del comercio va abajo.
+- El tacho del chat y del asistente se ve siempre (apagado si no hay nada).
+- Sin probar en Safari/iPhone ni en teléfonos reales (no hay WebKit en el entorno).
