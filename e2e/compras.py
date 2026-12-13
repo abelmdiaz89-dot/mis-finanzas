@@ -115,7 +115,7 @@ with sync_playwright() as p:
     nav('Inicio')
 
     # el robot responde con los datos
-    btn('Abrir asistente').click()
+    btn('Abrir asistente').click(force=True)
     def ask(q):
         pg.get_by_label('Pregunta al asistente').fill(q); btn('Preguntar').click()
         return dialog.locator('.theirs').last

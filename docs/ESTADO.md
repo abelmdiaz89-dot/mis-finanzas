@@ -49,3 +49,10 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 
 - Compra: sin lista de comercios precargada (se guardan los escritos), total con ícono de local, barra para escribir abajo, botones chicos arriba de la barra.
 - Privacidad de compras en Estadísticas > Nosotros; comercios guardados en Configuración.
+
+## 0.10.0
+
+- Mascota: máquina de estados (core/pet.ts), SVG + CSS sobre el robot original, brazos y piernas progresivos, paseo por zonas libres, el contacto restaura, globos con datos reales, configuración.
+- Aprende: palabras por chat, nombre, hábitos, y hace menos lo que se interrumpe.
+- No se usó Rive ni Lottie: necesitan archivos diseñados en sus editores.
+- Probado en navegador. Sin probar en los teléfonos: batería y fluidez reales.

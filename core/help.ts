@@ -30,6 +30,8 @@ export const TOPICS: Topic[] = [
     text: 'En Configuración > Tus datos: "Guardar copia de seguridad" y "Restaurar copia".', go: { tab: 'config', label: 'Ir a Configuración' } },
   { keys: /invit|codigo|grupo|cuenta|contrasena|sesion|sincroniz/, title: 'Cuenta y sincronización',
     text: 'En Configuración > Cuenta y sincronización: entrar, "Sincronizar ahora", invitar y cerrar sesión. Se sincronizan movimientos, categorías, objetivos, presupuestos, tarjetas, préstamos y gastos fijos. Lo marcado "Solo mío" no lo ve la otra persona.', go: { tab: 'config', section: 'Cuenta y sincronización', label: 'Ir a la cuenta' } },
+  { keys: /mascota|brazos|piernas|evoluciona|globos|modo discreto/, title: 'Mascota',
+    text: 'El robot reacciona a lo que anotás y, si no lo tocás, le salen brazos y piernas y juega, estudia o duerme. Si está transformado, un toque lo vuelve a su forma. En Configuración > Robot asistente (mascota) lo regulás o lo dejás quieto.', go: { tab: 'config', section: 'Robot asistente (mascota)', label: 'Ir a la mascota' } },
   { keys: /gemini|clave|\bapi\b|z\.?ai|modelo|inteligencia|robot|asistente/, title: 'Asistente',
     text: 'En Configuración > Asistente de IA elegís Automático o Manual, pegás la clave de Gemini (el icono de llave explica cómo sacarla) o descargás el modelo. El robot se arrastra con el dedo y el tacho borra la conversación.', go: { tab: 'config', section: 'Asistente de IA', label: 'Ir al asistente' } },
   { keys: /categoria|rubro/, title: 'Categorías',

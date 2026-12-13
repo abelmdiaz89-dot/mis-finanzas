@@ -9,14 +9,16 @@ function read(): Pos | null {
 }
 
 /** Arrastrar mueve el botón y recuerda el lugar; un toque sin mover lo abre. */
-export function useDraggable(onTap: () => void) {
+export function useDraggable(onTap: () => void, onStart?: () => void) {
   const [pos, setPos] = useState(read);
   const [, redraw] = useState(0);
   const start = useRef<{ x: number; y: number; left: number; top: number; moved: boolean } | null>(null);
   useEffect(() => {
     const f = () => redraw(n => n + 1);
+    const reset = () => { try { localStorage.removeItem(KEY); } catch { /* nada */ } setPos(null); };
     window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
+    window.addEventListener('pet-reset', reset);
+    return () => { window.removeEventListener('resize', f); window.removeEventListener('pet-reset', reset); };
   }, []);
   const style: CSSProperties = pos
     ? { left: clamp(pos.x) * (window.innerWidth - SIZE), top: `clamp(var(--sat), ${clamp(pos.y) * (window.innerHeight - SIZE)}px, calc(100dvh - ${SIZE}px - var(--sab)))`, right: 'auto', bottom: 'auto' } : {};
@@ -32,6 +34,7 @@ export function useDraggable(onTap: () => void) {
       if (!s) return;
       const dx = e.clientX - s.x, dy = e.clientY - s.y;
       if (!s.moved && Math.hypot(dx, dy) < 8) return;
+      if (!s.moved) onStart?.();
       s.moved = true;
       setPos({ x: clamp((s.left + dx) / (window.innerWidth - SIZE)), y: clamp((s.top + dy) / (window.innerHeight - SIZE)) });
     },

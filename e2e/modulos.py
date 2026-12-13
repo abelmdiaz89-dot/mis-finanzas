@@ -54,7 +54,7 @@ with sync_playwright() as p:
     pg.mouse.move(a['x'] + 24, a['y'] + 24); pg.mouse.down(); pg.mouse.move(60, 200, steps=8); pg.mouse.up()
     assert pg.get_by_role('dialog').count() == 0; z = fab.bounding_box(); assert z['x'] < 80 and z['y'] < 220, z
     pg.reload(); z = pg.get_by_label('Abrir asistente').bounding_box(); assert z['x'] < 80 and z['y'] < 220, z
-    pg.get_by_label('Abrir asistente').click(); pg.get_by_label('Pregunta al asistente').fill('qué cuotas vencen'); btn('Preguntar').click()
+    pg.get_by_label('Abrir asistente').click(force=True); pg.get_by_label('Pregunta al asistente').fill('qué cuotas vencen'); btn('Preguntar').click()
     expect(pg.get_by_role('dialog')).to_contain_text('Préstamo moto')
     # robot: dólar, ayuda con botón para ir, y anotar
     def q(t): pg.get_by_label('Pregunta al asistente').fill(t); btn('Preguntar').click()
@@ -62,11 +62,11 @@ with sync_playwright() as p:
     q('anotá 5000 de pan en efectivo'); expect(pg.get_by_role('dialog')).to_contain_text('Anotado')
     q('¿dónde están los candados?'); btn('Ir a los candados →').click()
     expect(pg.get_by_role('button', name='Nosotros')).to_have_class('on')
-    pg.get_by_label('Abrir asistente').click(); q('donde pongo la clave de gemini'); btn('Ir al asistente →').click()
+    pg.get_by_label('Abrir asistente').click(force=True); q('donde pongo la clave de gemini'); btn('Ir al asistente →').click()
     expect(pg.get_by_label('Clave de API de Gemini')).to_be_visible()
-    pg.get_by_label('Abrir asistente').click(); q('hola'); btn('Borrar conversación').click()
+    pg.get_by_label('Abrir asistente').click(force=True); q('hola'); btn('Borrar conversación').click()
     expect(pg.get_by_role('dialog')).to_contain_text('¿Cómo vamos este mes?'); btn('Cerrar').click()
-    pg.get_by_label('Abrir asistente').click(); pg.get_by_role('dialog').get_by_label('Cómo sacar la clave').click()
+    pg.get_by_label('Abrir asistente').click(force=True); pg.get_by_role('dialog').get_by_label('Cómo sacar la clave').click()
     guide = pg.get_by_role('dialog', name='Cómo sacar la clave')
     expect(guide.get_by_role('link', name='Ir a sacar la clave de Gemini')).to_have_attribute('href', 'https://aistudio.google.com/apikey')
     ctx.route('**/generativelanguage.googleapis.com/**', lambda r: r.fulfill(json={'candidates': [{'content': {'parts': [{'text': 'OK'}]}}]}, headers={'access-control-allow-origin': '*', 'access-control-allow-headers': '*'}))

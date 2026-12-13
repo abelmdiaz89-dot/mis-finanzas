@@ -4,9 +4,10 @@ import { RULES_HELP, asksRate, chooseProvider, context, parseModel, plain, reply
 import { HOWTO, guide, type Go } from '../../core/help';
 import { parseMessage, strip } from '../../core/parser';
 import { shopReply, shopTips, stockCommand } from '../../core/shop-assistant';
+import { habits, lesson } from '../../core/habits';
 import { addToList, applyPhrase, shopData } from './shop-store';
 import { PREVIEW } from './env';
-import { getKeys, getState, logStock, refreshRates, send, today } from './store';
+import { getKeys, getState, logStock, refreshRates, send, today, update } from './store';
 import { catName, money } from './ui';
 
 export const LOCAL_MODELS = {
@@ -123,7 +124,36 @@ function shopping(question: string): Answer | null {
   return { text: r.text, source: 'App', go: shopGo(r.view) };
 }
 
+/** Enseñarle cosas y preguntarle qué aprendió: todo queda en el teléfono. */
+function learning(question: string): Answer | null {
+  const s = getState();
+  const name = /^\s*(?:me llamo|mi nombre es)\s+([\p{L} ]{2,30})[.!]*$/iu.exec(question);
+  if (name) {
+    update(x => ({ pet: { ...x.pet, name: name[1].trim() } }));
+    return { text: `¡Mucho gusto, ${name[1].trim()}! Me lo voy a acordar.`, source: 'App' };
+  }
+  const l = lesson(question, s.categories);
+  if (l === 'sin categoria') return { text: 'No encontré ese rubro. Probá con el nombre de una categoría, por ejemplo: "aprendé que birra es bebidas".', source: 'App' };
+  if (l) {
+    update(x => ({ learned: { ...x.learned, ...Object.fromEntries(l.words.map(w => [w, l.categoryId])) } }));
+    return { text: `Listo, aprendí: "${l.words.join(' ')}" va en ${l.category}.`, source: 'App' };
+  }
+  if (!/qu[eé]\s+(aprendiste|sabes de (mi|nosotros))/i.test(question)) return null;
+  const lines = habits(s.txs, today(), id => catName(s.categories, id));
+  const words = Object.entries(s.learned).slice(-6).map(([w, id]) => `"${w}" es ${catName(s.categories, id)}`);
+  const shop = shopReply('que aprendiste', shopData(s));
+  const parts = [
+    ...lines.map(t => `• ${t}`),
+    words.length ? `• Palabras que me enseñaron: ${words.join(', ')}.` : '',
+    shop && shopData(s).products.some(p => p.rate) ? shop.text : '',
+  ].filter(Boolean);
+  return { source: 'App', text: parts.length ? parts.join('\n')
+    : 'Todavía poco. Anoten gastos y compras; con al menos 5 gastos les cuento sus hábitos. También pueden enseñarme: "aprendé que birra es bebidas".' };
+}
+
 export async function ask(question: string, previous: string[] = []): Promise<Answer> {
+  const learnt = learning(question);
+  if (learnt) return learnt;
   const stock = stockCommand(question, shopData(getState()));
   if (stock) {
     const text = applyPhrase(stock);

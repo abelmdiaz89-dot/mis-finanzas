@@ -93,6 +93,30 @@ function Stores() {
   </details>;
 }
 
+function PetSettings() {
+  const { state } = useStore();
+  const pet = state.pet;
+  const set = (patch: Partial<State['pet']>) => update(s => ({ pet: { ...s.pet, ...patch } }));
+  const [msg, setMsg] = useState('');
+  const check = (key: 'animations' | 'talk' | 'move' | 'discreet', label: string) => <label className="check-line">
+    <input type="checkbox" checked={pet[key]} onChange={e => set({ [key]: e.target.checked })} /><span>{label}</span></label>;
+  return <details><summary>Robot asistente (mascota)</summary>
+    {check('animations', 'Animaciones')}
+    {check('talk', 'Globos de diálogo')}
+    {check('move', 'Que se desplace por la pantalla')}
+    {check('discreet', 'Modo discreto (quieto, sin globos ni extremidades)')}
+    <label className="field"><span>Frecuencia de actividades</span>
+      <select value={pet.frequency} onChange={e => set({ frequency: e.target.value as State['pet']['frequency'] })}>
+        <option value="poca">Poca</option><option value="normal">Normal</option><option value="mucha">Mucha</option></select></label>
+    <div className="row wrap">
+      <button onClick={() => { window.dispatchEvent(new Event('pet-reset')); setMsg('Volvió a su forma y lugar originales.'); }}>Restablecer apariencia</button>
+      <button onClick={() => { set({ dislikes: {}, name: undefined }); setMsg('Olvidó tus preferencias.'); }}>Olvidar lo que aprendió de vos</button>
+    </div>
+    <p role="status">{msg}</p>
+    <p className="muted">Si el teléfono tiene activado "reducir movimiento", no se desplaza ni se anima.</p>
+  </details>;
+}
+
 export function Settings() {
   const { state } = useStore();
   const [info, setInfo] = useState('');
@@ -123,6 +147,7 @@ export function Settings() {
     <AccountSettings />
     <Categories />
     <Stores />
+    <PetSettings />
     <button onClick={() => setAdmin(true)}>Panel de administración</button>
 
     <h3>Tus datos</h3>

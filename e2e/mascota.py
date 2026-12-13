@@ -1,0 +1,86 @@
+"""La mascota: evolución, contacto, zonas libres, configuración y aprendizaje."""
+import datetime as dt, sys
+from playwright.sync_api import sync_playwright, expect
+
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:4173/'
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/tmp'
+OVERLAP = """() => {
+  const pet = document.querySelector('.pet.away .fab'); if (!pet) return null;
+  const a = pet.getBoundingClientRect();
+  return [...document.querySelectorAll('button,input,select,textarea,summary,label')].filter(e => e !== pet).filter(e => {
+    const b = e.getBoundingClientRect(); return b.width && a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+  }).map(e => e.outerHTML.slice(0, 80));
+}"""
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    def open_app(**kw):
+        ctx = b.new_context(viewport={'width': 390, 'height': 780}, service_workers='block', **kw); pg = ctx.new_page()
+        pg.on('pageerror', lambda e: errors.append(str(e))); pg.route('**/criptoya.com/**', lambda r: r.abort()); pg.route('**/dolarapi.com/**', lambda r: r.abort())
+        pg.clock.install(time=dt.datetime(2026, 12, 13, 12)); pg.goto(URL); pg.get_by_label('Escribir movimiento').wait_for(); return pg
+    errors = []
+    pg = open_app()
+    pet = pg.locator('.pet'); fab = pg.get_by_role('button', name='Abrir asistente')
+    nav = lambda n: pg.locator('nav').get_by_role('button', name=n).click()
+    dialog = pg.get_by_role('dialog')
+    def wait(seconds):
+        pg.clock.run_for(int(seconds * 1000))
+    home = fab.bounding_box()
+    expect(pet).to_have_attribute('data-state', 'NORMAL'); assert abs(home['width'] - 48) < 3
+    expect(pg.locator('.limb.arm.l')).to_have_css('opacity', '0'); pg.screenshot(path=f'{SHOTS}/pet-original.png')
+    # reacciona a un gasto real
+    pg.get_by_label('Escribir movimiento').fill('gasté 5000 en el super con débito'); pg.keyboard.press('Enter'); wait(1)
+    expect(pg.locator('.pet-say')).to_contain_text('5.000')
+    pg.evaluate('document.activeElement.blur()')
+    # evolución
+    wait(110); expect(pet).to_have_class(__import__('re').compile(r'\barms\b')); assert 'legs' not in pet.get_attribute('class').split()
+    wait(35); assert 'legs' in pet.get_attribute('class').split(); wait(3)
+    pg.screenshot(path=f'{SHOTS}/pet-evolucion.png')
+    seen, moved = set(), 0
+    for i in range(400):
+        wait(1.5); seen.add(pet.get_attribute('data-action'))
+        hit = pg.evaluate(OVERLAP)
+        if hit is not None:
+            moved += 1
+            pg.wait_for_timeout(5)
+            if pet.get_attribute('data-action') in ('sentarse', 'estudiar', 'quieto', 'dormir') and moved % 3 == 0:
+                pg.screenshot(path=f'{SHOTS}/pet-lejos.png')
+    assert moved > 5 and len(seen) > 8, (moved, seen)
+    # esperar a que esté lejos y quieto: no tapa controles, y usar la app lo devuelve a su lugar
+    for i in range(300):
+        wait(1.5)
+        if 'away' in pet.get_attribute('class') and pet.get_attribute('data-action') not in ('caminar', 'correr', 'escalar', 'colgarse'): break
+    pg.wait_for_timeout(5000); assert pg.evaluate(OVERLAP) == [], pg.evaluate(OVERLAP); pg.screenshot(path=f'{SHOTS}/pet-lejos.png')
+    pg.get_by_label('Escribir movimiento').click(); expect(pet).not_to_have_class(__import__('re').compile('away')); pg.wait_for_timeout(900)
+    pg.evaluate('document.activeElement.blur()')
+    # el contacto restaura sin abrir el chat; un segundo toque lo abre
+    fab.click(force=True); expect(pet).to_have_attribute('data-state', 'INTERACTUANDO'); expect(dialog).to_have_count(0)
+    wait(5); expect(pet).to_have_attribute('data-state', 'NORMAL')
+    assert pet.get_attribute('class').split() == ['pet', 'lively'], pet.get_attribute('class')
+    pg.wait_for_timeout(900); assert abs(fab.bounding_box()['x'] - home['x']) < 3 and abs(fab.bounding_box()['y'] - home['y']) < 3, (fab.bounding_box(), home)
+    fab.click(force=True); wait(1); expect(dialog).to_be_visible()
+    # aprender
+    def ask(q):
+        pg.get_by_label('Pregunta al asistente').fill(q); pg.get_by_role('button', name='Preguntar').click(); wait(1); return dialog.locator('.theirs').last
+    expect(ask('aprendé que birra es bebidas')).to_contain_text('aprendí')
+    expect(ask('me llamo Abel')).to_contain_text('Mucho gusto, Abel')
+    expect(ask('¿qué aprendiste?')).to_contain_text('birra')
+    pg.get_by_role('button', name='Cerrar').click()
+    pg.get_by_label('Escribir movimiento').fill('gasté 3000 en birra en efectivo'); pg.keyboard.press('Enter'); wait(1)
+    expect(pg.locator('.record').last).to_contain_text('Bebidas')
+    pg.evaluate('document.activeElement.blur()')
+    # estadísticas: estudia
+    nav('Estadísticas'); wait(1); expect(pet).to_have_attribute('data-state', 'OBSERVANDO'); expect(pg.locator('.pet-say')).to_contain_text('estudiando')
+    # configuración: modo discreto y sin animaciones
+    nav('Configuración'); pg.get_by_text('Robot asistente (mascota)').click(); pg.get_by_label('Modo discreto').check(); wait(400)
+    assert pet.get_attribute('class').split() == ['pet'], pet.get_attribute('class')
+    pg.screenshot(path=f'{SHOTS}/pet-config.png')
+    pg.get_by_label('Modo discreto').uncheck(); pg.get_by_label('Frecuencia de actividades').select_option('mucha')
+    pg.evaluate('document.activeElement.blur()'); wait(90); assert 'legs' in pet.get_attribute('class').split()
+    pg.get_by_role('button', name='Restablecer apariencia').click(); wait(3); assert 'legs' not in pet.get_attribute('class').split()
+    # movimiento reducido: no se desplaza
+    pg = open_app(reduced_motion='reduce'); pet = pg.locator('.pet')
+    for i in range(120):
+        pg.clock.run_for(5000); assert 'away' not in pet.get_attribute('class')
+    assert not errors, errors
+    b.close()
+print('PRUEBA DE LA MASCOTA: OK')

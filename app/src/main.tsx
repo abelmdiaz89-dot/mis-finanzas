@@ -72,7 +72,7 @@ function App() {
       {tab === 'goals' && <Goals />}
       {tab === 'config' && <Settings />}
     </main>
-    <Assistant onGo={go} />
+    <Assistant onGo={go} tab={tab} />
     {editing && <TxEditor key={editing.id} tx={editing} cats={state.categories} onClose={() => setEditing(null)} />}
   </div>;
 }

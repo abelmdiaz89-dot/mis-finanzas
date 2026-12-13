@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.9.1, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.10.0, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -152,6 +152,13 @@ SECCIONES = [
    ('b', ['"¿Dónde están los candados?"', '"¿Cómo exporto a PDF?"', '"¿Cómo cargo una tarjeta?"', '"¿Cómo hago una copia de seguridad?"']),
    ('h', 'Anotar desde el robot'),
    ('p', 'Empezá con "anotá": "anotá 5000 de pan". También sirve "gasté 3000 en nafta". Contesta qué anotó y lo podés corregir en Inicio.'),
+   ('h', 'La mascota'),
+   ('p', 'El robot parpadea, mira y reacciona cuando anotás. Si no lo tocás, evoluciona de a poco: primero se aburre (cerca de 1 minuto), le salen brazos (cerca de 2), piernas, y después camina, juega, estudia, escala los bordes o se duerme.'),
+   ('b', ['Si ya le salieron brazos o piernas, o está lejos, un toque lo devuelve a su forma y lugar. Otro toque abre el asistente.', 'Si está en su forma original, un toque lo saluda y abre el asistente.', 'Cuando usás la app vuelve a su lugar para no tapar botones.', 'Festeja ahorros y metas cumplidas y se preocupa si se pasa un presupuesto.', 'Si interrumpís seguido una actividad, la hace menos.']),
+   ('h', 'Enseñarle'),
+   ('b', ['"Aprendé que birra es bebidas": la próxima vez clasifica solo.', '"Me llamo Abel": te saluda por tu nombre.', '"¿Qué aprendiste?": te cuenta tus hábitos (desde 5 gastos), las palabras enseñadas y el consumo de la casa.']),
+   ('h', 'Controlarlo'),
+   ('p', 'En Configuración > Robot asistente (mascota): animaciones, globos, desplazamiento, modo discreto, frecuencia, restablecer apariencia y olvidar lo aprendido. Con frecuencia "Mucha" evoluciona en la mitad del tiempo. Si el teléfono tiene activado "reducir movimiento", no se anima.'),
    ('h', 'Moverlo y limpiar'),
    ('b', ['Mantené apretado el robot y arrastralo donde no moleste; recuerda el lugar.', 'El icono de tacho, arriba, borra la conversación.', 'La ✕ cierra la ventana.', 'El icono de llave abre la ayuda para las claves.']),
    ('p', 'La respuesta indica abajo quién la dio: "App" o las reglas del teléfono, o el modelo usado. Lo que redacta un modelo puede tener errores. El robot usa lo que ve tu teléfono, nunca el detalle bloqueado de la otra persona.')]),

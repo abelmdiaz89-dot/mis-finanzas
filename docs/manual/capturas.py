@@ -32,7 +32,7 @@ with sync_playwright() as p:
     btn('Agregar compra'); f('Qué es').fill('Heladera'); f('Importe total').fill('600000'); f('Cantidad de cuotas').fill('6'); btn('Guardar'); shot('tarjetas')
     btn('Calendario'); btn('Agregar gasto fijo'); f('Qué es').fill('Alquiler'); f('Importe').fill('250000'); f('Día de vencimiento').fill('20'); btn('Guardar'); shot('calendario')
     nav('Configuración'); shot('config')
-    nav('Inicio'); pg.get_by_label('Abrir asistente').click()
+    nav('Inicio'); pg.get_by_label('Abrir asistente').click(force=True)
     for t in ['¿Cuánto me queda?', '¿Dónde están los candados?']:
         pg.get_by_label('Pregunta al asistente').fill(t); btn('Preguntar'); pg.wait_for_timeout(900)
     shot('robot')

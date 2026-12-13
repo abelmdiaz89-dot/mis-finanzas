@@ -1,23 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { ask, type Answer } from './ai';
 import { Sheet } from './ui';
-import { useDraggable } from './drag';
+import { Pet } from './Pet';
 import { KeyGuide, KeyIcon } from './KeyGuide';
 import type { Go } from '../../core/help';
 
-export function Robot() {
-  return <svg viewBox="0 0 48 48" aria-hidden="true">
-    <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round">
-      <rect x="12" y="16" width="24" height="19" rx="7" /><path d="M24 16v-5M7 23v6M41 23v6M19 30h10M21 40h6" />
-    </g>
-    <circle cx="24" cy="10" r="2.6" fill="#67e8f9" /><circle cx="19" cy="24" r="2.8" fill="#67e8f9" /><circle cx="29" cy="24" r="2.8" fill="#67e8f9" />
-  </svg>;
-}
-
 type Turn = { q: string; a?: Answer };
-const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cuánto me queda?', '¿Qué vence este mes?', '¿Qué tengo que comprar?', 'Consejos de compras', '¿Dónde están los candados?', 'Dame consejos para ahorrar'];
+const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cuánto me queda?', '¿Qué vence este mes?', '¿Qué tengo que comprar?', 'Consejos de compras', '¿Qué aprendiste?', '¿Dónde están los candados?', 'Dame consejos para ahorrar'];
 
-export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
+export function Assistant({ onGo, tab }: { onGo: (go: Go) => void; tab: string }) {
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -25,7 +16,6 @@ export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   const [text, setText] = useState('');
   const busy = turns.some(t => !t.a);
   const end = useRef<HTMLDivElement>(null);
-  const fab = useDraggable(() => setOpen(true));
   useEffect(() => { end.current?.scrollIntoView({ block: 'nearest' }); }, [turns, open]);
 
   const send = async (q: string) => {
@@ -38,7 +28,7 @@ export function Assistant({ onGo }: { onGo: (go: Go) => void }) {
   };
 
   return <>
-    <button className="fab" aria-label="Abrir asistente" {...fab}><Robot /></button>
+    <Pet tab={tab} onOpen={() => setOpen(true)} />
     {open && <Sheet title="Asistente" onClose={() => setOpen(false)} actions={<>
       <button aria-label="Cómo sacar la clave" onClick={() => setGuide(true)}><KeyIcon /></button>
       {turns.length > 0 &&

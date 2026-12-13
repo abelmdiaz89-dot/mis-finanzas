@@ -102,7 +102,8 @@ main, .app { position: relative; }
 .chat-tools .cart + .trash { margin-left: auto; }
 .trash { border: 0; background: none; color: var(--muted); min-height: 32px; padding: 4px 6px; display: flex; gap: 4px; align-items: center; font-size: 12px; }
 .trash svg { width: 18px; height: 18px; } .trash.armed { color: var(--bad); }
-.fab { position: fixed; right: 12px; bottom: calc(132px + var(--sab)); width: 48px; height: 48px; border-radius: 50%; padding: 4px; z-index: 4;
+.pet { position: fixed; right: 12px; bottom: calc(132px + var(--sab)); width: 48px; height: 48px; z-index: 4; pointer-events: none; }
+.fab { position: absolute; inset: 0; width: 48px; height: 48px; min-height: 0; border-radius: 50%; padding: 4px; pointer-events: auto;
   border: 2px solid #8b93f8; background: linear-gradient(135deg, #2f86e8, #6d4be8); box-shadow: 0 0 16px #4f7df066; }
 .fab svg { width: 100%; height: 100%; display: block; }
 .page { padding-bottom: 130px; }
@@ -112,7 +113,7 @@ main, .app { position: relative; }
 .big { font-size: 22px; } .check-box { width: auto; min-height: 0; }
 .lockline { display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--line); padding: 8px 0; }
 .lockline > span:nth-child(2) { flex: 1; display: flex; flex-direction: column; min-width: 0; } .lockline small { color: var(--muted); } .lockline em { font-style: normal; font-size: 13px; white-space: nowrap; }
-@media (min-width: 900px) { .fab { bottom: 84px; right: 24px; } }
+@media (min-width: 900px) { .pet { bottom: 84px; right: 24px; } }
 .fab { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin: 8px 0; text-align: center; }
 .cal small { color: var(--muted); } .cal button { padding: 2px 0; min-height: 42px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 13px; }
@@ -165,3 +166,61 @@ input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 9
 .actions-mini button { min-height: 30px; padding: 3px 11px; border-radius: 999px; font-size: 12px; }
 .mini .chip { min-height: 28px; padding: 2px 10px; font-size: 12px; }
 .shop > form.row .send { flex-shrink: 0; }
+
+/* La mascota. Solo se animan transformaciones (liviano para la batería). */
+.pet-move { position: absolute; inset: 0; transition: transform ease-in-out; }
+.pet-act { position: absolute; inset: 0; transition: transform .5s; }
+.limbs { position: absolute; left: -24px; top: -24px; width: 96px; height: 96px; overflow: visible; }
+.limb { transform: scale(0); opacity: 0; transition: transform 2.4s cubic-bezier(.3,1.4,.5,1), opacity .8s; }
+.pet.arms .limb.arm, .pet.legs .limb.leg { transform: scale(1); opacity: 1; }
+.pet[data-state="INTERACTUANDO"] .limb, .pet[data-state="REINICIANDO"] .limb { transition-duration: .6s; }
+.fab .head, .fab .look, .fab .eyes { transform-box: fill-box; transform-origin: center; transition: transform .35s; }
+.pet[data-face="dormido"] .eyes { transform: scaleY(.15); }
+.pet[data-face="bostezo"] .eyes, .pet[data-face="concentrado"] .eyes { transform: scaleY(.6); }
+.pet[data-face="sorpresa"] .eyes { transform: scale(1.2); }
+.pet[data-action="mirarIzq"] .look { transform: translateX(-2.5px); } .pet[data-action="mirarDer"] .look { transform: translateX(2.5px); }
+.pet[data-action="mirarAbajo"] .look, .pet[data-action="estudiar"] .look { transform: translateY(2.5px); }
+.pet[data-action="cabeza"] .head { transform: rotate(-10deg); } .pet[data-action="suspirar"] .head { transform: translateY(2px) rotate(6deg); }
+.pet[data-action="dormir"] .head { transform: rotate(12deg); }
+.pet[data-action="postura"] .pet-act { transform: rotate(-8deg); }
+.pet.lively .fab { animation: respirar 4.5s ease-in-out infinite; }
+.pet.lively:not([data-face="dormido"]) .eyes { animation: parpadeo 5.3s infinite; }
+.pet.lively[data-action="parpadear"] .eyes { animation: parpadeo-ya .45s 2; }
+.pet[data-action="explorar"] .look { animation: mirar-todo 3s ease-in-out; }
+.pet[data-action="saltar"] .pet-act, .pet[data-action="festejar"] .pet-act, .pet[data-action="saltito"] .pet-act { animation: salto .7s ease-out 3; }
+.pet[data-action="saltito"] .pet-act { animation-iteration-count: 1; }
+.pet[data-action="bailar"] .pet-act { animation: baile .8s ease-in-out infinite; }
+.pet[data-action="bostezar"] .pet-act, .pet[data-action="estirarse"] .pet-act { animation: estirar 2.8s ease-in-out; }
+.pet.arms[data-action="bostezar"] .arm.l, .pet.arms[data-action="estirarse"] .arm.l, .pet.arms[data-action="festejar"] .arm.l, .pet.arms[data-action="colgarse"] .arm.l { transition-duration: .6s; transform: rotate(140deg); }
+.pet.arms[data-action="bostezar"] .arm.r, .pet.arms[data-action="estirarse"] .arm.r, .pet.arms[data-action="festejar"] .arm.r, .pet.arms[data-action="colgarse"] .arm.r { transition-duration: .6s; transform: rotate(-140deg); }
+.pet.arms[data-action="saludar"] .arm.r { animation: saluda .4s ease-in-out 3 alternate; }
+.pet.legs[data-action="caminar"] .leg.l, .pet.legs[data-action="caminar"] .arm.r, .pet.legs[data-action="escalar"] .leg.l, .pet[data-action="escalar"] .arm.l { animation: paso .45s ease-in-out infinite alternate; }
+.pet.legs[data-action="caminar"] .leg.r, .pet.legs[data-action="caminar"] .arm.l, .pet.legs[data-action="escalar"] .leg.r, .pet[data-action="escalar"] .arm.r { animation: paso .45s ease-in-out infinite alternate-reverse; }
+.pet.legs[data-action="correr"] .leg.l { animation: paso .2s infinite alternate; } .pet.legs[data-action="correr"] .leg.r { animation: paso .2s infinite alternate-reverse; }
+.pet[data-action="correr"] .pet-act { transform: rotate(12deg); }
+.pet[data-action="colgarse"] .pet-act { animation: hamaca 1.6s ease-in-out infinite alternate; transform-origin: 50% -12px; }
+.pet.legs[data-action="sentarse"] .leg.l { transform: rotate(70deg); } .pet.legs[data-action="sentarse"] .leg.r { transform: rotate(-70deg); }
+.pet[data-action="sentarse"] .pet-act { transform: translateY(9px); }
+.pet.arms[data-action="estudiar"] .arm.l { transform: rotate(-45deg); } .pet.arms[data-action="estudiar"] .arm.r { transform: rotate(45deg); }
+.prop { position: absolute; pointer-events: none; }
+.ball { width: 11px; height: 11px; border-radius: 50%; background: #fbb315; left: -18px; top: 38px; animation: pelota .8s ease-in-out infinite alternate; }
+.book { left: 14px; top: 34px; font-size: 18px; }
+.zzz { right: -6px; top: -16px; color: #8b93f8; font-weight: 700; animation: flota 2.2s ease-in-out infinite; }
+.pet-say { position: absolute; bottom: 56px; width: max-content; max-width: min(200px, 56vw); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; font-size: 12px; line-height: 1.3; box-shadow: 0 4px 14px #0003; animation: aparece .25s ease-out; }
+.pet-say.to-left { right: 0; border-bottom-right-radius: 4px; } .pet-say.to-right { left: 0; border-bottom-left-radius: 4px; }
+@keyframes respirar { 50% { transform: scale(1.04); } }
+@keyframes parpadeo { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+@keyframes parpadeo-ya { 50% { transform: scaleY(.1); } }
+@keyframes mirar-todo { 25% { transform: translate(-2.5px, -1px); } 55% { transform: translate(2.5px, -1px); } 80% { transform: translateY(2px); } }
+@keyframes salto { 40% { transform: translateY(-16px); } 70% { transform: translateY(0) scale(1.08, .92); } }
+@keyframes baile { 25% { transform: rotate(-14deg) translateX(-4px); } 75% { transform: rotate(14deg) translateX(4px); } }
+@keyframes estirar { 50% { transform: scale(.94, 1.12); } }
+@keyframes saluda { from { transform: rotate(-110deg); } to { transform: rotate(-150deg); } }
+@keyframes paso { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
+@keyframes hamaca { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+@keyframes pelota { to { transform: translateY(-26px); } }
+@keyframes flota { 50% { transform: translate(4px, -7px); opacity: .5; } }
+@keyframes aparece { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .pet *, .pet-move, .pet-act { animation: none !important; transition: none !important; }
+}

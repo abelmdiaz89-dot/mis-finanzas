@@ -7,6 +7,7 @@ import type { AiSettings } from '../../core/assistant';
 import type { SyncState } from '../../core/sync';
 import type { ItemMeta } from '../../core/items';
 import type { Doc } from '../../core/shop-sync';
+import { PET_DEFAULTS, type PetPrefs } from '../../core/pet';
 import { purchaseTotal } from '../../core/shop';
 import type { Budget, Category, Currency, Goal, Tx } from '../../core/types';
 
@@ -29,6 +30,7 @@ export interface State {
   shared: Tx[];                           // movimientos de otras personas que los candados permiten ver
   itemMeta: ItemMeta;                     // versión sincronizada de objetivos, tarjetas, etc.
   groupSpent: { month: string; cats: Record<string, number> } | null;   // total del grupo por rubro
+  pet: PetPrefs & { name?: string };                                    // la mascota y lo que aprendió de ella
   shop: Doc[]; shopMeta: ItemMeta;                                      // compras inteligentes y stock
   shopPrefs: { shareDetail: boolean; shareTotals: boolean };
 }
@@ -36,7 +38,7 @@ export interface State {
 const fresh = (): State => ({
   txs: [], categories: defaultCategories(), learned: {}, budgets: [], goals: [], messages: [], rates: {}, theme: 'auto',
   money: {}, alerted: {}, ai: { mode: 'auto', online: 'gemini', manual: 'rules', localModel: 'qwen' }, sync: null, shared: [], itemMeta: {}, groupSpent: null, cards: [], plans: [], recurring: [],
-  shop: [], shopMeta: {}, shopPrefs: { shareDetail: false, shareTotals: true },
+  pet: PET_DEFAULTS, shop: [], shopMeta: {}, shopPrefs: { shareDetail: false, shareTotals: true },
 });
 
 export const today = () => {

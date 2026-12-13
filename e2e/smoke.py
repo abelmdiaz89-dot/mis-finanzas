@@ -81,7 +81,7 @@ with sync_playwright() as p:
     nav('Inicio'); say('gasté 20000 en ropa'); pg.get_by_role('button', name='Efectivo', exact=True).click(); expect(pg.locator('.alert')).to_contain_text('Te quedaste sin plata')
     pg.screenshot(path=f'{SHOTS}/6-alerta.png'); pg.locator('.alert').click()
     # robot disponible en otra sección, responde con las reglas
-    nav('Estadísticas'); pg.get_by_label('Abrir asistente').click()
+    nav('Estadísticas'); pg.get_by_label('Abrir asistente').click(force=True)
     pg.get_by_label('Pregunta al asistente').fill('¿cuánto me queda?'); pg.get_by_role('button', name='Preguntar').click()
     expect(pg.get_by_role('dialog')).to_contain_text("No queda plata")
     expect(pg.get_by_role('dialog')).to_contain_text('Reglas')
@@ -100,7 +100,7 @@ with sync_playwright() as p:
     nav('Configuración'); pg.get_by_label('Clave de API de Gemini').fill('clave-de-prueba')
     expect(pg.locator('.page')).to_contain_text('Ahora respondería: Gemini')
     def question(t):
-        pg.get_by_label('Abrir asistente').click(); pg.get_by_label('Pregunta al asistente').fill(t)
+        pg.get_by_label('Abrir asistente').click(force=True); pg.get_by_label('Pregunta al asistente').fill(t)
         pg.get_by_role('button', name='Preguntar').click()
     question('¿cuánto gasté este mes?')
     expect(pg.get_by_role('dialog')).to_contain_text('Respuesta simulada')
