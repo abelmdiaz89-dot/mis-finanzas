@@ -1,3 +1,4 @@
+import { chartBuckets } from './finance';
 import { cleanDescription, findCard, needsPayment, planFromDraft, typedPayment } from './payment';
 import { cardUsage, committed, dues, firstDueDate, onDay, planDues } from './agenda';
 import { answerWithRules, chooseProvider, parseModel, reply } from './assistant';
@@ -220,5 +221,15 @@ describe('medio de pago', () => {
     expect(typedPayment('en efectivo', cards)).toEqual({ payment: 'Efectivo', cardId: null });
     expect(typedPayment('con la naranja', cards)).toEqual({ payment: 'Crédito', cardId: 'n' });
     expect(typedPayment('gasté 500 en efectivo', cards)).toBeNull();
+  });
+});
+
+describe('gráficas según lo elegido', () => {
+  it('semana por día, mes por semana y período según el largo', () => {
+    expect(chartBuckets('week', '2026-12-07', '2026-12-13').list.map(b => b.label)).toEqual(['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom']);
+    expect(chartBuckets('month', '2026-12-01', '2026-12-31').list.map(b => b.full)).toEqual(['del 1/12 al 6/12', 'del 7/12 al 13/12', 'del 14/12 al 20/12', 'del 21/12 al 27/12', 'del 28/12 al 31/12']);
+    expect(chartBuckets('custom', '2026-12-01', '2026-12-13').list).toHaveLength(13);
+    expect(chartBuckets('custom', '2026-01-15', '2026-06-10').unit).toBe('mes');
+    expect(chartBuckets('custom', '2026-12-10', '2026-12-01').list).toEqual([]);
   });
 });

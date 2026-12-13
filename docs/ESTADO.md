@@ -33,3 +33,6 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Borrado definitivo de eliminados (migración 0005) con contraseña y doble confirmación.
 - "Agregar categoría nueva" arriba de la sección Categorías.
 - Probado con pruebas automáticas (servidor simulado y PostgreSQL local). Sin probar en teléfono real.
+
+## 0.8.1
+- Las gráficas de Estadísticas siguen lo elegido (semana: por día; mes: por semana + 6 meses; período: según largo). Migración 0005 aplicada en Supabase.

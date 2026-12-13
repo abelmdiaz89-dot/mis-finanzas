@@ -44,6 +44,12 @@ with sync_playwright() as p:
     expect(pg.locator('.tiles')).to_contain_text('82.500')   # 7500+5000+70000
     expect(pg.locator('.tiles')).to_contain_text('1.117.500')
     pg.screenshot(path=f'{SHOTS}/2-stats.png')
+    pg.get_by_role('button', name='Semana').click()
+    expect(pg.locator('.bars button')).to_have_count(7); expect(pg.locator('.page')).to_contain_text('día por día')
+    pg.screenshot(path=f'{SHOTS}/semana.png', full_page=True)
+    pg.get_by_role('button', name='Mes', exact=True).click()
+    expect(pg.locator('.page')).to_contain_text('semana por semana'); expect(pg.locator('.page')).to_contain_text('últimos 6 meses')
+    pg.screenshot(path=f'{SHOTS}/mes.png', full_page=True)
     pg.locator('.legend button').first.click(); expect(pg.locator('.list li')).to_have_count(1)
     nav('Objetivos')
     pg.get_by_role('button', name='Nuevo objetivo').click()

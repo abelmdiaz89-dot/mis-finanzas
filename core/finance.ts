@@ -50,6 +50,33 @@ export function periods(today: string, type: 'week' | 'month') {
   return { from, to: type === 'week' ? addDays(from, 6) : monthEnd(from), prevFrom, prevTo };
 }
 
+export interface Bucket { from: string; to: string; label: string; full: string }
+const MONTHS_SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const DAYS_SHORT = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb', 'dom'];
+const dm = (d: string) => `${+d.slice(8)}/${+d.slice(5, 7)}`;
+
+export const monthBucket = (d: string): Bucket => ({ from: monthStart(d), to: monthEnd(d),
+  label: MONTHS_SHORT[+d.slice(5, 7) - 1], full: `${MONTHS_SHORT[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}` });
+
+/** Tramos de las gráficas: semana -> día por día; mes -> semana por semana; período -> según su largo. */
+export function chartBuckets(mode: 'week' | 'month' | 'custom', from: string, to: string): { unit: 'día' | 'semana' | 'mes'; list: Bucket[] } {
+  const days = from && to && from <= to ? Math.round((Date.parse(to) - Date.parse(from)) / 864e5) + 1 : 0;
+  const unit = mode === 'week' || (mode === 'custom' && days <= 14) ? 'día' : mode === 'month' || days <= 92 ? 'semana' : 'mes';
+  const list: Bucket[] = [];
+  for (let d = from; days && d <= to && list.length < 240;) {
+    const end = unit === 'día' ? d : unit === 'semana' ? addDays(weekStart(d), 6) : monthEnd(d);
+    const last = end > to ? to : end;
+    if (unit === 'día') {
+      const name = DAYS_SHORT[(new Date(d + 'T12:00:00Z').getUTCDay() + 6) % 7];
+      list.push({ from: d, to: d, label: days <= 7 ? name : String(+d.slice(8)), full: `${name} ${dm(d)}` });
+    } else if (unit === 'semana') {
+      list.push({ from: d, to: last, label: dm(d), full: d === last ? dm(d) : `del ${dm(d)} al ${dm(last)}` });
+    } else list.push({ ...monthBucket(d), from: d, to: last });
+    d = addDays(last, 1);
+  }
+  return { unit, list: list.slice(-12 - (unit === 'mes' ? 0 : 8)) };
+}
+
 export const pctChange = (now: number, before: number) => (before > 0 ? ((now - before) / before) * 100 : null);
 
 export function budgetStatus(budgets: Budget[], txs: Tx[], today: string, group?: { month: string; cats: Record<string, number> }) {

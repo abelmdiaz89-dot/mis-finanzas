@@ -1,6 +1,6 @@
 import { cardStatement, cardUsage } from '../../core/agenda';
 import { useState } from 'react';
-import { active, addMonths, monthEnd, monthStart, pctChange, periods, recommendations, summarize } from '../../core/finance';
+import { addMonths, chartBuckets, monthBucket, monthEnd, monthStart, pctChange, periods, recommendations, summarize, type Bucket } from '../../core/finance';
 import { excelReport, pdfReport } from './reports';
 import { peekView } from './nav';
 import { Group } from './Group';
@@ -8,7 +8,6 @@ import { today, useStore } from './store';
 import { catName, money } from './ui';
 import type { Filter } from './Moves';
 
-const MONTH = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const compact = (v: number) => new Intl.NumberFormat('es-AR', { notation: 'compact', maximumFractionDigits: 1 }).format(v / 100);
 
 function Donut({ data, total }: { data: { value: number; color: string }[]; total: number }) {
@@ -36,6 +35,24 @@ function CardBalance({ balance }: { balance: number }) {
   </div>;
 }
 
+/** Barras de ingresos y gastos; se toca una para ver sus números. */
+function Bars({ title, list }: { title: string; list: Bucket[] }) {
+  const { state } = useStore();
+  const [pick, setPick] = useState<number | null>(null);
+  const data = list.map(b => ({ ...b, ...summarize(state.txs, b.from, b.to) }));
+  const top = Math.max(1, ...data.map(m => Math.max(m.income, m.expense)));
+  const current = data.findIndex(b => b.from <= today() && today() <= b.to);
+  const on = pick !== null && pick < data.length ? pick : current >= 0 ? current : data.length - 1;
+  const sel = data[on];
+  return <section><h3>{title}</h3>
+    <div className="keys"><span><i style={{ background: 'var(--s1)' }} />Ingresos</span><span><i style={{ background: 'var(--s2)' }} />Gastos</span></div>
+    <div className="bars">{data.map((m, i) => <button key={m.from} className={on === i ? 'on' : ''} onClick={() => setPick(i)} aria-label={`${m.full}: ingresos ${money(m.income)}, gastos ${money(m.expense)}`}>
+      <div><i style={{ height: `${(m.income / top) * 100}%`, background: 'var(--s1)' }} /><i style={{ height: `${(Math.max(0, m.expense) / top) * 100}%`, background: 'var(--s2)' }} /></div>
+      <span>{m.label}</span></button>)}</div>
+    {sel && <p className="muted">{sel.full}: ingresos {money(sel.income)} · gastos {money(sel.expense)}</p>}
+  </section>;
+}
+
 export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
   const { state } = useStore();
   const now = today();
@@ -43,7 +60,6 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
   const [mode, setMode] = useState<'week' | 'month' | 'custom'>('month');
   const [custom, setCustom] = useState({ from: monthStart(now), to: now });
   const [saved, setSaved] = useState('');
-  const [pick, setPick] = useState<number | null>(null);
   const p = periods(now, mode === 'week' ? 'week' : 'month');
   const range = mode === 'custom' ? custom : { from: p.from, to: p.to };
   const s = summarize(state.txs, range.from, range.to);
@@ -56,17 +72,16 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
   if (rest) shown.push({ id: null, name: 'Resto', value: rest, color: 'var(--muted)' });
   const total = shown.reduce((a, c) => a + c.value, 0);
 
-  const months = [5, 4, 3, 2, 1, 0].map(i => {
-    const m = addMonths(now, -i);
-    return { label: MONTH[+m.slice(5, 7) - 1], full: `${MONTH[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`, ...summarize(state.txs, m, monthEnd(m)) };
-  });
-  const top = Math.max(1, ...months.map(m => Math.max(m.income, m.expense)));
-  const first = active(state.txs).map(t => t.date).sort()[0];
-  const before = first ? summarize(state.txs, first, monthEnd(addMonths(now, -6))).balance : 0;
-  let run = before;
-  const cumulative = months.map(m => (run += m.balance));
-  const lo = Math.min(0, ...cumulative), hi = Math.max(1, ...cumulative);
+  const chart = chartBuckets(mode, range.from, range.to);
+  const months = [5, 4, 3, 2, 1, 0].map(i => monthBucket(addMonths(now, -i)));
+  // La línea llega hasta hoy: los días que faltan no se dibujan.
+  let run = 0;
+  const line = chart.list.filter(b => b.from <= now).map(b => (run += summarize(state.txs, b.from, b.to).balance));
+  const lo = Math.min(0, ...line), hi = Math.max(1, ...line);
   const y = (v: number) => 90 - ((v - lo) / (hi - lo)) * 80;
+  const x = (i: number) => (i + 0.5) * (300 / chart.list.length);
+  const span = mode === 'week' ? 'la semana' : mode === 'month' ? 'el mes' : 'el período';
+  const date = (d: string) => `${d.slice(8)}/${d.slice(5, 7)}`;
 
   const delta = (a: number, b?: number) => {
     if (b === undefined) return null;
@@ -74,7 +89,6 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
     return <small>{c === null ? 'sin período anterior' : `${c >= 0 ? '▲' : '▼'} ${Math.abs(c).toFixed(0)}% vs. anterior`}</small>;
   };
   const tips = recommendations(state.txs, now, id => catName(state.categories, id) || 'Otros');
-  const sel = months[pick ?? 5];
 
   const tabs = <div className="segmented">{([['me', 'Míos'], ['group', 'Nosotros']] as const).map(([k, l]) =>
     <button key={k} className={who === k ? 'on' : ''} onClick={() => setWho(k)}>{l}</button>)}</div>;
@@ -94,6 +108,7 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
       <input type="date" aria-label="Desde" value={custom.from} onChange={e => setCustom({ ...custom, from: e.target.value })} />
       <input type="date" aria-label="Hasta" value={custom.to} onChange={e => setCustom({ ...custom, to: e.target.value })} />
     </div>}
+    {mode !== 'custom' && <p className="muted">{mode === 'week' ? 'Esta semana' : 'Este mes'}: del {date(range.from)} al {date(range.to)}</p>}
     <div className="tiles">
       <div><span>Ingresos</span><strong>{money(s.income)}</strong>{delta(current.income, prev?.income)}</div>
       <div><span>Gastos</span><strong>{money(s.expense)}</strong>{delta(current.expense, prev?.expense)}</div>
@@ -113,23 +128,18 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
       </>}
     </section>
 
-    <section><h3>Ingresos y gastos, últimos 6 meses</h3>
-      <div className="keys"><span><i style={{ background: 'var(--s1)' }} />Ingresos</span><span><i style={{ background: 'var(--s2)' }} />Gastos</span></div>
-      <div className="bars">{months.map((m, i) => <button key={m.full} className={(pick ?? 5) === i ? 'on' : ''} onClick={() => setPick(i)} aria-label={`${m.full}: ingresos ${money(m.income)}, gastos ${money(m.expense)}`}>
-        <div><i style={{ height: `${(m.income / top) * 100}%`, background: 'var(--s1)' }} /><i style={{ height: `${(Math.max(0, m.expense) / top) * 100}%`, background: 'var(--s2)' }} /></div>
-        <span>{m.label}</span></button>)}</div>
-      <p className="muted">{sel.full}: ingresos {money(sel.income)} · gastos {money(sel.expense)}</p>
-    </section>
+    {chart.list.length > 0 && <Bars key={`${mode}${range.from}${range.to}`} title={`Ingresos y gastos, ${chart.unit} por ${chart.unit}`} list={chart.list} />}
+    {mode === 'month' && <Bars title="Comparación: últimos 6 meses" list={months} />}
 
-    <section><h3>Resultado acumulado</h3>
-      <svg viewBox="0 0 300 100" className="line" role="img" aria-label="Resultado acumulado por mes">
+    {line.length > 0 && <section><h3>Resultado acumulado en {span}</h3>
+      <svg viewBox="0 0 300 100" className="line" role="img" aria-label={`Resultado acumulado en ${span}`}>
         <line x1="0" x2="300" y1={y(0)} y2={y(0)} stroke="var(--line)" />
-        <polyline fill="none" stroke="var(--s1)" strokeWidth="2" points={cumulative.map((v, i) => `${25 + i * 50},${y(v)}`).join(' ')} />
-        {cumulative.map((v, i) => <circle key={i} cx={25 + i * 50} cy={y(v)} r="3.5" fill="var(--s1)"><title>{money(v)}</title></circle>)}
+        <polyline fill="none" stroke="var(--s1)" strokeWidth="2" points={line.map((v, i) => `${x(i)},${y(v)}`).join(' ')} />
+        {line.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r="3.5" fill="var(--s1)"><title>{money(v)}</title></circle>)}
       </svg>
-      <div className="axis">{months.map((m, i) => <span key={m.full}>{m.label}<br />{compact(cumulative[i])}</span>)}</div>
-      <p className="muted">Suma de ingresos menos gastos registrados. No es el saldo de tus cuentas.</p>
-    </section>
+      <div className="axis">{chart.list.map((b, i) => <span key={b.from}>{b.label}{chart.list.length <= 7 && i < line.length && <><br />{compact(line[i])}</>}</span>)}</div>
+      <p className="muted">Ingresos menos gastos anotados, sumados: {money(run)}. No es el saldo de tus cuentas.</p>
+    </section>}
 
     <section><h3>Recomendaciones</h3>
       {!tips.length && <p className="muted">Hacen falta más registros para comparar.</p>}

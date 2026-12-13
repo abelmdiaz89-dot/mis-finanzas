@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.8, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.8.1, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -56,7 +56,9 @@ SECCIONES = [
 
  ('Estadísticas e informes', [
    ('h', 'Ver tus números'),
-   ('l', ['Tocá Estadísticas y dejá elegido "Míos".', 'Elegí Semana, Mes o Período (con fechas Desde y Hasta).', 'Arriba ves Ingresos, Gastos, Resultado y lo Apartado como ahorro, comparado con el período anterior.', 'Bajá para ver gastos por categoría, los últimos 6 meses (tocá una barra para ver sus números), el resultado acumulado y las recomendaciones.']),
+   ('l', ['Tocá Estadísticas y dejá elegido "Míos".', 'Elegí Semana, Mes o Período (con fechas Desde y Hasta).', 'Arriba ves Ingresos, Gastos, Resultado y lo Apartado como ahorro, comparado con el período anterior.', 'Bajá para ver gastos por categoría, las barras de ingresos y gastos (tocá una para ver sus números), el resultado acumulado y las recomendaciones.']),
+   ('b', ['Semana: las barras muestran día por día, de lunes a domingo.', 'Mes: semana por semana, y debajo la comparación de los últimos 6 meses.', 'Período: por día, semana o mes, según cuántos días elijas.']),
+   ('p', 'Semana y Mes muestran lo mismo si todo lo anotado en el mes es de esta semana, o si todavía no anotaste nada.'),
    ('p', 'El "resultado acumulado" es la suma de ingresos menos gastos anotados. No es el saldo de tus cuentas.'),
    ('img', 'estadisticas'),
    ('h', 'Sacar un informe en PDF o Excel'),
