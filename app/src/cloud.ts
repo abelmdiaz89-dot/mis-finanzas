@@ -47,6 +47,11 @@ function backend(db: SupabaseClient): Backend {
         if (page.length < 1000) return all;
       }
     },
+    purged: async () => {
+      const r = await db.from('purged_txs').select('id').limit(10000);
+      if (r.error?.code === 'PGRST205' || r.error?.code === '42P01') return [];   // servidor todavía sin el borrado definitivo
+      return (check(r) as { id: string }[]).map(x => x.id);
+    },
     insertTx: async row => { check(await db.from('transactions').insert(row)); },
     updateTx: async (row, version) => {
       const { id, group_id: _g, user_id: _u, created_at: _c, ...change } = row;
@@ -178,6 +183,28 @@ export async function signOut() {
   update(() => ({ shared: [], groupSpent: null }));
 }
 
+async function verify(db: SupabaseClient, email: string, password: string) {
+  const r = await db.auth.signInWithPassword({ email, password });
+  if (r.error) throw new Error(/invalid/i.test(r.error.message) ? 'Contraseña incorrecta. No borré nada.' : r.error.message);
+}
+
+/** Borra PARA SIEMPRE mis movimientos eliminados (en la cuenta y en este teléfono). */
+export async function purgeDeleted(password: string): Promise<string> {
+  const db = supabase();
+  const session = db && (await db.auth.getSession()).data.session;
+  if (!db || !session) throw new Error('Iniciá sesión para borrar los eliminados.');
+  if (!navigator.onLine) throw new Error('Necesitás internet para borrar los eliminados.');
+  await verify(db, session.user.email!, password);
+  await running?.catch(() => {});
+  if (/pendiente/.test(await syncNow())) throw new Error('Quedan cambios sin subir. Probá de nuevo en un momento.');
+  const done = await db.rpc('purge_deleted');
+  if (done.error?.code === 'PGRST202') throw new Error('Falta activar esta función en el servidor. No borré nada.');
+  check(done);
+  update(s => ({ txs: s.txs.filter(t => !t.deletedAt) }));
+  await syncNow();
+  return 'Listo: los eliminados se borraron para siempre.';
+}
+
 /**
  * Restablecer: borra todo lo mío (en este teléfono y en la cuenta). No toca lo de la otra persona.
  * Con sesión iniciada pide la contraseña de la cuenta. Los movimientos quedan en "Ver eliminados".
@@ -192,8 +219,7 @@ export async function resetAll(password: string): Promise<string> {
     return 'Listo: este teléfono quedó en cero.';
   }
   if (!navigator.onLine) throw new Error('Necesitás internet para restablecer la cuenta.');
-  const check_ = await db.auth.signInWithPassword({ email: session.user.email!, password });
-  if (check_.error) throw new Error(/invalid/i.test(check_.error.message) ? 'Contraseña incorrecta. No borré nada.' : check_.error.message);
+  await verify(db, session.user.email!, password);
   await running?.catch(() => {});
   await syncNow();   // primero trae todo, para borrar también lo cargado en otro equipo
   const me = session.user.id, at = new Date().toISOString();

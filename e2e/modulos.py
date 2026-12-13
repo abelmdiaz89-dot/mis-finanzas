@@ -15,7 +15,7 @@ with sync_playwright() as p:
     btn = lambda n: pg.get_by_role('button', name=n, exact=True)
     field = lambda n: pg.get_by_role('dialog').get_by_label(n)
     def say(t): pg.get_by_label('Escribir movimiento').fill(t); pg.keyboard.press('Enter')
-    say('gasté 8000 en el super'); say('cobré 500000 de sueldo')
+    say('gasté 8000 en el super en efectivo'); say('cobré 500000 de sueldo')
     say('compré una campera 60000 en 3 cuotas')
     # tarjetas
     nav('Objetivos'); btn('Tarjetas').click(); btn('Agregar tarjeta').click()
@@ -59,7 +59,7 @@ with sync_playwright() as p:
     # robot: dólar, ayuda con botón para ir, y anotar
     def q(t): pg.get_by_label('Pregunta al asistente').fill(t); btn('Preguntar').click()
     q('¿a cuánto está el dólar?'); expect(pg.get_by_role('dialog')).to_contain_text('venta $ 1.655')
-    q('anotá 5000 de pan'); expect(pg.get_by_role('dialog')).to_contain_text('Anotado')
+    q('anotá 5000 de pan en efectivo'); expect(pg.get_by_role('dialog')).to_contain_text('Anotado')
     q('¿dónde están los candados?'); btn('Ir a los candados →').click()
     expect(pg.get_by_role('button', name='Nosotros')).to_have_class('on')
     pg.get_by_label('Abrir asistente').click(); q('donde pongo la clave de gemini'); btn('Ir al asistente →').click()

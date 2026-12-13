@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.7, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.8, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -28,6 +28,10 @@ SECCIONES = [
    ('h', 'Qué podés escribir'),
    ('b', ['Un gasto: "gasté 8000 en el super".', 'Varios juntos: "gasté 7000 en huevos y 5000 en verduras" (se guardan dos).', 'Un ingreso: "cobré 1.200.000 de sueldo".', 'En otra fecha: "ayer gasté 3000 en pan", "el lunes puse 20000 de nafta", "el 5/12 pagué 15000 de internet".', 'Con medio de pago: "pagué 25 mil de luz con débito", "con efectivo", "por transferencia".', 'En cuotas: "compré una campera 60000 en 3 cuotas".', 'Pendiente de pago: "tengo que pagar 30000 de luz".', 'En otra moneda: "pagué usd 20 de Netflix".', 'Ahorro: "guardé 50000". No cuenta como gasto.', 'Devolución: "me devolvieron 5000". Resta de los gastos.']),
    ('p', 'El importe va en números: 70000, 70.000, 70 mil, 70 lucas o 1,5 millones. No se reconoce si está escrito solo con letras ("setenta mil").'),
+   ('h', 'Cómo lo pagaste'),
+   ('p', 'Si no lo decís, la app pregunta: Efectivo, Débito, Transferencia o una tarjeta. El gasto no queda anotado hasta que elijas. También podés contestar escribiendo "efectivo" o "débito".'),
+   ('p', 'Para que no pregunte, decilo en el mensaje: "en efectivo", "con débito", "con la Visa". Si escribís varios gastos juntos, pregunta una sola vez.'),
+   ('img', 'medio'),
    ('h', 'Cuando la app te pregunta'),
    ('p', 'La app nunca inventa un importe. Si algo no está claro, pregunta: tocá una de las opciones o "Cancelar".'),
    ('b', ['"nafta 70": pregunta si son $ 70 o $ 70.000.', 'Varios números en una frase: pregunta cuál es el importe.', 'Transferencias a otra persona: pregunta si es gasto, ingreso o entre tus cuentas.', 'Sin número: volvé a escribir el mensaje con el importe.']),
@@ -87,9 +91,18 @@ SECCIONES = [
    ('img', 'calendario')]),
 
  ('Tarjetas de crédito', [
-   ('l', ['Tocá Objetivos > Tarjetas > "Agregar tarjeta".', 'Poné nombre, límite, día de cierre y día de vencimiento. Guardar.', 'En la tarjeta tocá "Agregar compra": qué es, importe total, cuotas y fecha. Si las cuotas tienen interés, poné el valor de cada una.', 'La app calcula el primer vencimiento, el saldo pendiente y lo disponible.', 'Cuando pagues una cuota, tocá Pagar.']),
-   ('p', 'Cada cuota cuenta como gasto cuando la marcás pagada. No anotes además la compra ni el pago del resumen en el chat.'),
-   ('p', 'Si ya habías anotado en el chat una compra en cuotas, aparece abajo: tocá "A (nombre de tarjeta)" para pasarla sin duplicar.'),
+   ('p', 'Lo que se paga en efectivo, débito o transferencia se descuenta en el momento. Lo que se compra con tarjeta queda en la cuenta de la tarjeta y se descuenta de tus ingresos cuando pagás el resumen.'),
+   ('h', 'Crear la tarjeta'),
+   ('l', ['Tocá Objetivos > Tarjetas > "Agregar tarjeta".', 'Poné nombre, límite, día de cierre y día de vencimiento. Guardar.']),
+   ('p', 'Se crea como "Solo mío". Si la pasás a "Compartido", la otra persona ve sus compras.'),
+   ('h', 'Cargar lo que ya debías'),
+   ('l', ['En la tarjeta tocá "Cargar deuda anterior".', 'Poné cuánto pagás por cuota, cuántas cuotas faltan y el próximo vencimiento. Si es el total del resumen, dejá 1 cuota.', 'Tocá Guardar.']),
+   ('h', 'Compras nuevas'),
+   ('b', ['En el chat: "gasté 30000 en ropa con la Visa" o "compré una campera 60000 en 3 cuotas".', 'O en la tarjeta, "Agregar compra" (ahí podés poner cuotas con interés).']),
+   ('h', 'Pagar'),
+   ('l', ['En la tarjeta tocá "Pagar resumen" y después "¿Seguro?": marca todo lo que vence en ese resumen.', 'Para una sola cuota, tocá "Pagar" en su renglón.']),
+   ('p', 'No anotes además el pago del resumen en el chat. En Estadísticas, "Tarjetas (este mes)" muestra lo que te queda después del próximo resumen.'),
+   ('p', 'Las compras con tarjeta que anotaste antes de crearla aparecen abajo: tocá "A (nombre de tarjeta)" para pasarlas.'),
    ('img', 'tarjetas')]),
 
  ('Préstamos y deudas', [
@@ -142,7 +155,10 @@ SECCIONES = [
    ('p', 'Solo quien lo creó puede cambiarlo. Los nombres de lo compartido (por ejemplo, una compra en cuotas) los ve la otra persona. Si los dos cargaron lo mismo, aparece dos veces: borren uno.')]),
 
  ('Categorías', [
-   ('l', ['Tocá Configuración > Categorías.', 'Abrí un rubro para ver sus subcategorías.', 'Para renombrar, escribí sobre el nombre y tocá afuera.', 'Con las flechas cambiás el orden; con ✕ (dos toques) se borra.', 'Para crear una, escribí el nombre, elegí "Como rubro principal" o "Dentro de…" y tocá Agregar.']),
+   ('h', 'Agregar una categoría'),
+   ('l', ['Tocá Configuración > "Categorías (agregar o cambiar)".', 'Arriba, en "Agregar categoría nueva", escribí el nombre.', 'Elegí "Como rubro principal" o "Dentro de…".', 'Tocá Agregar. Ya podés usar ese nombre en el chat.']),
+   ('h', 'Cambiar o borrar'),
+   ('l', ['Abrí un rubro para ver sus subcategorías.', 'Para renombrar, escribí sobre el nombre y tocá afuera.', 'Con las flechas cambiás el orden; con ✕ (dos toques) se borra.']),
    ('p', 'Al borrar una categoría, sus movimientos pasan a "Varios". No se pierden.')]),
 
  ('Configuración y panel de administración', [
@@ -157,7 +173,10 @@ SECCIONES = [
  ('Restablecer todo (empezar de cero)', [
    ('l', ['Guardá antes una copia de seguridad.', 'Tocá Configuración y bajá hasta "Restablecer todo".', 'Escribí la contraseña de tu cuenta.', 'Tocá "Borrar todo lo mío" y después "¿Seguro?".']),
    ('p', 'Deja en cero tus movimientos, chat, plata del mes, objetivos, presupuestos, tarjetas, préstamos y gastos fijos, en el teléfono y en la cuenta, y vuelve a cerrar los candados que habías aceptado. Lo tuyo que era compartido desaparece también del otro teléfono. No toca lo de la otra persona, las categorías, la cuenta ni las claves.'),
-   ('p', 'Los movimientos se pueden recuperar uno por uno en Movimientos > Ver eliminados; lo demás no. Sin sesión iniciada solo limpia ese teléfono y pide escribir BORRAR.')]),
+   ('p', 'Los movimientos se pueden recuperar uno por uno en Movimientos > Ver eliminados; lo demás no. Sin sesión iniciada solo limpia ese teléfono y pide escribir BORRAR.'),
+   ('h', 'Borrar también los eliminados'),
+   ('l', ['Al terminar de restablecer aparece la casilla "Borrar también los eliminados", sin marcar.', 'Tildala, volvé a escribir tu contraseña.', 'Tocá "Borrar para siempre" y después "¿Seguro?".']),
+   ('p', 'Borra para siempre todos tus movimientos eliminados, de la cuenta y del teléfono. No se pueden recuperar. No toca los de la otra persona. Si cerraste la ventana, repetí "Restablecer todo" y la casilla vuelve a aparecer. Las copias de seguridad que guardaste como archivo no cambian.')]),
  ('Si algo no funciona', [
    ('h', 'No veo los cambios nuevos'),
    ('p', 'Mirá la versión al final de Configuración. Android: instalá el APK nuevo. iPhone: cerrá la app del todo y abrila con internet.'),

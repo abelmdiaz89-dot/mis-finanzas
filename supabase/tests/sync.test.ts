@@ -141,4 +141,28 @@ describe.skipIf(!host)('sincronización entre dos personas', () => {
     expect((await cb.query("select count(*)::int n from public.shared_items where not shared")).rows[0].n).toBe(0);
     expect((await cb.query("update public.shared_items set shared = true, version = version + 1 where id = 'card1'")).rowCount).toBe(0);
   });
+
+  it('borrado definitivo: solo lo propio ya eliminado, y otro equipo no lo vuelve a subir', async () => {
+    const root = await admin();
+    const ca = await as(A), cb = await as(B);
+    const g: string = (await ca.query("select public.create_group('Purga') g")).rows[0].g;
+    const code = (await ca.query('select public.create_invite($1) c', [g])).rows[0].c;
+    await cb.query('select public.join_group($1)', [code]);
+    const cats = defaultCategories(), dead = 'aaaaaaaa-0000-4000-8000-000000000009', alive = 'aaaaaaaa-0000-4000-8000-00000000000a';
+    const backendP = (c: pg.Client): Backend => ({ ...backend(c), purged: async () => (await c.query('select id from public.purged_txs')).rows.map(r => r.id) });
+    const local = [tx(dead, { deletedAt: '2026-12-11T10:00:00.000Z', description: 'secreto' }), tx(alive, {})];
+    const first = await sync(backendP(ca), { categories: cats, txs: local }, { userId: A, groupId: g, meta: {}, names: {}, last: null });
+    await sync(backendP(cb), { categories: cats, txs: [tx('bbbbbbbb-0000-4000-8000-000000000009', { deletedAt: '2026-12-11T10:00:00.000Z' })] }, { userId: B, groupId: g, meta: {}, names: {}, last: null });
+
+    expect((await ca.query('select public.purge_deleted() n')).rows[0].n).toBeGreaterThanOrEqual(1);
+    const left = (await root.query('select id from public.transactions where group_id = $1 order by id', [g])).rows.map(r => r.id);
+    expect(left).toEqual([alive, 'bbbbbbbb-0000-4000-8000-000000000009']);        // lo de la otra persona no se toca
+    expect((await root.query('select 1 from public.audit_log where tx_id = $1', [dead])).rowCount).toBe(0);
+    expect((await cb.query('select 1 from public.purged_txs where id = $1', [dead])).rowCount).toBe(0);
+    await expect(insert(ca, 'purged_txs', { id: alive, user_id: A })).rejects.toThrow();
+    // otro equipo que todavía lo tenía
+    const second = await sync(backendP(ca), { categories: first.categories, txs: local }, first.state);
+    expect(second.txs.map(t => t.id)).toEqual([alive]);
+    expect((await root.query('select 1 from public.transactions where id = $1', [dead])).rowCount).toBe(0);
+  });
 });

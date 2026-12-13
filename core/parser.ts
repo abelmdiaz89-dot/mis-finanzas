@@ -163,7 +163,7 @@ const SPEND = /\b(gaste|gasto|pague|pago|compre|puse|cargue|abone|sali[oó])\b/;
 const PAYMENTS: [RegExp, string][] = [
   [/\b(en )?efectivo\b|\bcash\b/, 'Efectivo'],
   [/\b(con )?(la )?(tarjeta de )?debito\b/, 'Débito'],
-  [/\bcon (la )?(tarjeta( de credito)?|credito|visa|mastercard|naranja)\b|\ben \d+ cuotas\b/, 'Crédito'],
+  [/\bcon (la )?(tarjeta( de credito)?|credito|visa|mastercard|naranja)\b|\ben \d+ cuotas\b|\btarjeta de credito\b|\bcredito$/, 'Crédito'],
   [/\b(por|con) (transferencia|mercado pago|mp)\b/, 'Transferencia'],
 ];
 

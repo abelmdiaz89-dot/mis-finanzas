@@ -16,6 +16,7 @@ export interface Backend {
   transactions(groupId: string): Promise<Row[]>;                  // lo propio y lo que los candados permitan
   insertTx(row: Row): Promise<void>;
   updateTx(row: Row, expectedVersion: number): Promise<boolean>;  // false si otro cambió la fila
+  purged?(): Promise<string[]>;                                   // lo que borré para siempre
 }
 
 export interface SyncState {
@@ -95,7 +96,10 @@ export async function sync(backend: Backend, local: { txs: Tx[]; categories: Cat
   let conflicts = 0, skipped = 0;
   const done = (t: Tx) => { meta[t.id] = { v: t.version, u: t.updatedAt }; txs.push(t); };
 
+  const gone = new Set((await backend.purged?.()) ?? []);
+  for (const id of gone) delete meta[id];
   for (const t of local.txs) {
+    if (gone.has(t.id)) continue;                                  // no vuelve a subir desde otro equipo
     const r = mine.get(t.id);
     mine.delete(t.id);
     try {

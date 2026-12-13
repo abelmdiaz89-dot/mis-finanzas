@@ -77,6 +77,15 @@ export function committed(a: Agenda, txs: Tx[], today: string): number {
   return dues(a, txs, '2000-01-01', monthEnd(today)).filter(d => !d.paid).reduce((s, d) => s + d.amountMinor, 0);
 }
 
+/** Resumen a pagar de una tarjeta: lo impago hasta el próximo vencimiento (incluye atrasado). */
+export function cardStatement(card: Card, plans: Plan[], txs: Tx[]) {
+  const open = plans.filter(p => p.cardId === card.id).flatMap(p => planDues(p, txs)).filter(d => !d.paid)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (!open.length) return null;
+  const month = open[0].date.slice(0, 7), items = open.filter(d => d.date.slice(0, 7) <= month);
+  return { date: items[items.length - 1].date, items, amountMinor: items.reduce((s, d) => s + d.amountMinor, 0) };
+}
+
 export function cardUsage(card: Card, plans: Plan[], txs: Tx[]) {
   const pending = plans.filter(p => p.cardId === card.id).flatMap(p => planDues(p, txs)).filter(d => !d.paid)
     .reduce((s, d) => s + d.amountMinor, 0);
@@ -88,7 +97,7 @@ export function loanSummary(p: Plan, txs: Tx[]) {
   const total = p.installmentMinor * p.count;
   return {
     paid: p.count - left, left, pending: left * p.installmentMinor, total,
-    interest: Math.max(0, total - p.principalMinor),
+    interest: total - p.principalMinor > p.count ? total - p.principalMinor : 0,   // centavos de redondeo no son interés
     // Aproximación lineal: el banco puede amortizar distinto.
     capitalLeft: Math.round((p.principalMinor * left) / p.count),
   };

@@ -17,9 +17,11 @@ with sync_playwright() as p:
         box.fill(t); box.press('Enter')
     say('Cobré 1.200.000 de sueldo')
     say('Gasté 7000 en huevos, 5000 en verduras y 70000 en nafta')
+    expect(pg.locator('.ask')).to_contain_text('pagaste estos gastos'); pg.get_by_role('button', name='Efectivo', exact=True).click()
     expect(pg.locator('.record')).to_have_count(4)
     say('nafta 70')
     pg.get_by_role('button', name='$ 70.000', exact=True).click()
+    pg.get_by_role('button', name='Efectivo', exact=True).click()
     expect(pg.locator('.record')).to_have_count(5)
     say('gasté en ropa')
     expect(pg.locator('.record')).to_have_count(5)
@@ -61,7 +63,7 @@ with sync_playwright() as p:
     # sin conexión: la app abre y registra
     pg.evaluate('navigator.serviceWorker.ready.then(()=>1)'); pg.wait_for_timeout(800)
     ctx.set_offline(True); pg.reload()
-    say('gasté 1500 en peaje'); expect(pg.locator('.record')).to_have_count(5)
+    say('gasté 1500 en peaje'); pg.get_by_role('button', name='Efectivo', exact=True).click(); expect(pg.locator('.record')).to_have_count(5)
     ctx.set_offline(False)
     # menú: Inicio al medio
     expect(pg.locator('nav button').nth(2)).to_contain_text('Inicio')
@@ -70,7 +72,7 @@ with sync_playwright() as p:
     nav('Objetivos'); pg.get_by_label('Plata del mes').fill('100000'); pg.locator('form:has([aria-label="Plata del mes"]) button').click()
     expect(pg.locator('.alert')).to_contain_text('Queda')
     pg.locator('.alert').click()
-    nav('Inicio'); say('gasté 20000 en ropa'); expect(pg.locator('.alert')).to_contain_text('Te quedaste sin plata')
+    nav('Inicio'); say('gasté 20000 en ropa'); pg.get_by_role('button', name='Efectivo', exact=True).click(); expect(pg.locator('.alert')).to_contain_text('Te quedaste sin plata')
     pg.screenshot(path=f'{SHOTS}/6-alerta.png'); pg.locator('.alert').click()
     # robot disponible en otra sección, responde con las reglas
     nav('Estadísticas'); pg.get_by_label('Abrir asistente').click()

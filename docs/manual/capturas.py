@@ -13,7 +13,7 @@ with sync_playwright() as p:
     def shot(n): pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/{n}.jpg', type='jpeg', quality=72)
     shot_empty = lambda: pg.screenshot(path=f'{OUT}/inicio.jpg', type='jpeg', quality=72)
     pg.get_by_label('Escribir movimiento').wait_for(); shot_empty()
-    say('cobré 900.000 de sueldo'); say('gasté 7000 en huevos y 5000 en verduras'); say('le puse 70 mil de nafta'); shot('chat')
+    say('cobré 900.000 de sueldo'); say('gasté 7000 en huevos y 5000 en verduras'); shot('medio'); btn('Efectivo'); say('le puse 70 mil de nafta con débito'); shot('chat')
     say('nafta 70'); shot('pregunta'); btn('Cancelar')
     pg.locator('.record').first.click(); shot('editar'); pg.get_by_role('dialog').get_by_label('Cerrar').click()
     nav('Movimientos'); shot('movimientos')

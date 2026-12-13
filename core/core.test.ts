@@ -1,3 +1,4 @@
+import { cleanDescription, findCard, needsPayment, planFromDraft, typedPayment } from './payment';
 import { cardUsage, committed, dues, firstDueDate, onDay, planDues } from './agenda';
 import { answerWithRules, chooseProvider, parseModel, reply } from './assistant';
 import { describe, expect, it } from 'vitest';
@@ -193,5 +194,31 @@ describe('entender cualquier forma de preguntar', () => {
     const ready = { rules: true, local: false, gemini: true, zai: false };
     expect(chooseProvider(s, 'unknown', ready).provider).toBe('gemini');
     expect(chooseProvider(s, 'cellular', ready).provider).toBe('rules');
+  });
+});
+
+describe('medio de pago', () => {
+  const cards = [{ id: 'v', name: 'Visa Nación', limitMinor: 1e8, closeDay: 25, dueDay: 10 }, { id: 'n', name: 'Naranja', limitMinor: 1e8, closeDay: 20, dueDay: 5 }];
+  const one = (m: string) => { const r = parseMessage(m, { today: '2026-12-13', categories: defaultCategories() })[0]; if (r.type !== 'draft') throw new Error('sin borrador'); return r.draft; };
+  it('pregunta solo cuando no se dijo cómo se pagó', () => {
+    expect(needsPayment(one('gasté 5000 en pan'))).toBe(true);
+    expect(needsPayment(one('gasté 5000 en pan en efectivo'))).toBe(false);
+    expect(one('gasté 5000 en pan con débito').payment).toBe('Débito');
+    expect(one('gasté 5000 en pan con tarjeta').payment).toBe('Crédito');
+    expect(needsPayment(one('cobré 100000 de sueldo'))).toBe(false);
+  });
+  it('reconoce la tarjeta nombrada sin confundir la fruta', () => {
+    expect(findCard('compré una campera 60000 con la visa nación', cards)?.id).toBe('v');
+    expect(findCard('compré naranja 5000', cards)).toBeNull();
+    expect(cleanDescription('Campera con la Visa Nación', cards[0])).toBe('Campera');
+  });
+  it('arma las cuotas en la tarjeta', () => {
+    const p = planFromDraft(one('compré una campera 60000 en 3 cuotas'), cards[0], 'p', null, 'Ropa')!;
+    expect([p.count, p.installmentMinor, p.principalMinor, p.firstDue]).toEqual([3, 2000000, 6000000, '2027-01-10']);
+  });
+  it('acepta la respuesta escrita', () => {
+    expect(typedPayment('en efectivo', cards)).toEqual({ payment: 'Efectivo', cardId: null });
+    expect(typedPayment('con la naranja', cards)).toEqual({ payment: 'Crédito', cardId: 'n' });
+    expect(typedPayment('gasté 500 en efectivo', cards)).toBeNull();
   });
 });

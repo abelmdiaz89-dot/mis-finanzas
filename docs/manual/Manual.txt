@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.7, diciembre de 2026.
+ejemplo. Versión 0.8, diciembre de 2026.
 
 CONTENIDO
 
@@ -112,6 +112,15 @@ QUÉ PODÉS ESCRIBIR
 
 El importe va en números: 70000, 70.000, 70 mil, 70 lucas o 1,5 millones. No se
 reconoce si está escrito solo con letras ("setenta mil").
+
+CÓMO LO PAGASTE
+
+Si no lo decís, la app pregunta: Efectivo, Débito, Transferencia o una tarjeta.
+El gasto no queda anotado hasta que elijas. También podés contestar escribiendo
+"efectivo" o "débito".
+
+Para que no pregunte, decilo en el mensaje: "en efectivo", "con débito", "con la
+Visa". Si escribís varios gastos juntos, pregunta una sola vez.
 
 CUANDO LA APP TE PREGUNTA
 
@@ -253,18 +262,42 @@ notificaciones activadas).
 
 11. TARJETAS DE CRÉDITO
 
+Lo que se paga en efectivo, débito o transferencia se descuenta en el momento.
+Lo que se compra con tarjeta queda en la cuenta de la tarjeta y se descuenta de
+tus ingresos cuando pagás el resumen.
+
+CREAR LA TARJETA
+
 1) Tocá Objetivos > Tarjetas > "Agregar tarjeta".
 2) Poné nombre, límite, día de cierre y día de vencimiento. Guardar.
-3) En la tarjeta tocá "Agregar compra": qué es, importe total, cuotas y fecha.
-   Si las cuotas tienen interés, poné el valor de cada una.
-4) La app calcula el primer vencimiento, el saldo pendiente y lo disponible.
-5) Cuando pagues una cuota, tocá Pagar.
 
-Cada cuota cuenta como gasto cuando la marcás pagada. No anotes además la compra
-ni el pago del resumen en el chat.
+Se crea como "Solo mío". Si la pasás a "Compartido", la otra persona ve sus
+compras.
 
-Si ya habías anotado en el chat una compra en cuotas, aparece abajo: tocá "A
-(nombre de tarjeta)" para pasarla sin duplicar.
+CARGAR LO QUE YA DEBÍAS
+
+1) En la tarjeta tocá "Cargar deuda anterior".
+2) Poné cuánto pagás por cuota, cuántas cuotas faltan y el próximo vencimiento.
+   Si es el total del resumen, dejá 1 cuota.
+3) Tocá Guardar.
+
+COMPRAS NUEVAS
+
+- En el chat: "gasté 30000 en ropa con la Visa" o "compré una campera 60000 en 3
+  cuotas".
+- O en la tarjeta, "Agregar compra" (ahí podés poner cuotas con interés).
+
+PAGAR
+
+1) En la tarjeta tocá "Pagar resumen" y después "¿Seguro?": marca todo lo que
+   vence en ese resumen.
+2) Para una sola cuota, tocá "Pagar" en su renglón.
+
+No anotes además el pago del resumen en el chat. En Estadísticas, "Tarjetas
+(este mes)" muestra lo que te queda después del próximo resumen.
+
+Las compras con tarjeta que anotaste antes de crearla aparecen abajo: tocá "A
+(nombre de tarjeta)" para pasarlas.
 
 12. PRÉSTAMOS Y DEUDAS
 
@@ -424,12 +457,18 @@ aparece dos veces: borren uno.
 
 18. CATEGORÍAS
 
-1) Tocá Configuración > Categorías.
-2) Abrí un rubro para ver sus subcategorías.
-3) Para renombrar, escribí sobre el nombre y tocá afuera.
-4) Con las flechas cambiás el orden; con ✕ (dos toques) se borra.
-5) Para crear una, escribí el nombre, elegí "Como rubro principal" o "Dentro
-   de…" y tocá Agregar.
+AGREGAR UNA CATEGORÍA
+
+1) Tocá Configuración > "Categorías (agregar o cambiar)".
+2) Arriba, en "Agregar categoría nueva", escribí el nombre.
+3) Elegí "Como rubro principal" o "Dentro de…".
+4) Tocá Agregar. Ya podés usar ese nombre en el chat.
+
+CAMBIAR O BORRAR
+
+1) Abrí un rubro para ver sus subcategorías.
+2) Para renombrar, escribí sobre el nombre y tocá afuera.
+3) Con las flechas cambiás el orden; con ✕ (dos toques) se borra.
 
 Al borrar una categoría, sus movimientos pasan a "Varios". No se pierden.
 
@@ -475,6 +514,18 @@ cuenta ni las claves.
 Los movimientos se pueden recuperar uno por uno en Movimientos > Ver eliminados;
 lo demás no. Sin sesión iniciada solo limpia ese teléfono y pide escribir
 BORRAR.
+
+BORRAR TAMBIÉN LOS ELIMINADOS
+
+1) Al terminar de restablecer aparece la casilla "Borrar también los
+   eliminados", sin marcar.
+2) Tildala, volvé a escribir tu contraseña.
+3) Tocá "Borrar para siempre" y después "¿Seguro?".
+
+Borra para siempre todos tus movimientos eliminados, de la cuenta y del
+teléfono. No se pueden recuperar. No toca los de la otra persona. Si cerraste la
+ventana, repetí "Restablecer todo" y la casilla vuelve a aparecer. Las copias de
+seguridad que guardaste como archivo no cambian.
 
 22. SI ALGO NO FUNCIONA
 

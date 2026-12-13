@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { cardUsage, firstDueDate, loanSummary, planDues, type Card, type Plan } from '../../core/agenda';
+import { cardStatement, cardUsage, firstDueDate, loanSummary, planDues, type Card, type Plan } from '../../core/agenda';
 import { Share } from './Share';
 import { payDue, removeTx, today, uid, update, useStore } from './store';
 import { Confirm, Field, Sheet, catName, money, shortDate, toMinor } from './ui';
@@ -21,11 +21,36 @@ function CardForm({ onClose }: { onClose: () => void }) {
     <Field label="Límite"><input inputMode="decimal" value={f.limit} onChange={set('limit')} /></Field>
     <Field label="Día de cierre"><input inputMode="numeric" value={f.close} onChange={set('close')} /></Field>
     <Field label="Día de vencimiento"><input inputMode="numeric" value={f.due} onChange={set('due')} /></Field>
+    <p className="muted">Se crea como "Solo mío". Si la compartís, la otra persona ve sus compras.</p>
     {error && <p className="error">{error}</p>}
     <button className="primary" onClick={() => {
       const limit = toMinor(f.limit), close = Number(f.close), due = Number(f.due);
       if (!f.name.trim() || !limit || !(close >= 1 && close <= 31) || !(due >= 1 && due <= 31)) return setError('Completá nombre, límite y días entre 1 y 31.');
-      update(s => ({ cards: [...s.cards, { id: uid(), name: f.name.trim(), limitMinor: limit, closeDay: close, dueDay: due }] }));
+      update(s => ({ cards: [...s.cards, { id: uid(), name: f.name.trim(), limitMinor: limit, closeDay: close, dueDay: due, private: true }] }));
+      onClose();
+    }}>Guardar</button>
+  </Sheet>;
+}
+
+/** Deuda que la tarjeta ya tenía antes de usar la app: solo lo que falta pagar. */
+function DebtForm({ card, onClose }: { card: Card; onClose: () => void }) {
+  const [f, setF] = useState({ name: 'Saldo anterior', fee: '', count: '1', date: firstDueDate(today(), card.closeDay, card.dueDay), cat: 'varios' });
+  const [error, setError] = useState('');
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
+  return <Sheet title={`Deuda anterior de ${card.name}`} onClose={onClose}>
+    <p className="muted">Para lo que ya debías. Si es el total del resumen, dejá 1 cuota.</p>
+    <Field label="Qué es"><input value={f.name} onChange={set('name')} /></Field>
+    <Field label="Cuánto pagás por cuota"><input inputMode="decimal" value={f.fee} onChange={set('fee')} /></Field>
+    <Field label="Cuotas que te faltan"><input inputMode="numeric" value={f.count} onChange={set('count')} /></Field>
+    <Field label="Próximo vencimiento"><input type="date" value={f.date} onChange={set('date')} /></Field>
+    <CategorySelect value={f.cat} onChange={v => setF({ ...f, cat: v })} />
+    {error && <p className="error">{error}</p>}
+    <button className="primary" onClick={() => {
+      const fee = toMinor(f.fee), count = Number(f.count);
+      if (!f.name.trim() || !fee || !f.date || !Number.isInteger(count) || count < 1 || count > 360) return setError('Revisá importe, cuotas y fecha.');
+      const plan: Plan = { id: uid(), type: 'card', cardId: card.id, name: f.name.trim(), categoryId: f.cat, installmentMinor: fee, count,
+        firstDue: f.date, principalMinor: fee * count, paid: {}, skipped: 0 };
+      update(s => ({ plans: [...s.plans, plan] }));
       onClose();
     }}>Guardar</button>
   </Sheet>;
@@ -72,7 +97,8 @@ export function Cards() {
   const { state } = useStore();
   const [newCard, setNewCard] = useState(false);
   const [form, setForm] = useState<{ card: Card | null; from?: string } | null>(null);
-  const pendingInChat = state.txs.filter(t => !t.deletedAt && t.kind === 'expense' && (t.installments ?? 0) > 1);
+  const [debt, setDebt] = useState<Card | null>(null);
+  const pendingInChat = state.txs.filter(t => !t.deletedAt && t.kind === 'expense' && t.status === 'done' && (t.payment === 'Crédito' || (t.installments ?? 0) > 1));
   const planLine = (p: Plan) => {
     const s = loanSummary(p, state.txs), next = planDues(p, state.txs).find(d => !d.paid);
     return <div key={p.id} className="lockline">
@@ -87,13 +113,17 @@ export function Cards() {
     <h3>Tarjetas de crédito</h3>
     {state.cards.map(c => {
       const u = cardUsage(c, state.plans, state.txs);
+      const st = cardStatement(c, state.plans, state.txs);
       return <div key={c.id} className="card">
         <div className="row between"><b>{c.name}</b>
           <Share item={c} onChange={priv => update(s => ({ cards: s.cards.map(x => x.id === c.id ? { ...x, private: priv } : x) }))} /></div>
         <p>Disponible {money(u.available)} de {money(c.limitMinor)} · cierra el {c.closeDay}, vence el {c.dueDay}</p>
         <p>Saldo pendiente: {money(u.pending)}</p>
+        {st && <div className="row between wrap"><span>A pagar el {shortDate(st.date)}: <b>{money(st.amountMinor)}</b></span>
+          <Confirm label="Pagar resumen" onYes={() => st.items.forEach(payDue)} /></div>}
         {state.plans.filter(p => p.cardId === c.id).map(planLine)}
         <div className="row wrap"><button onClick={() => setForm({ card: c })}>Agregar compra</button>
+          <button onClick={() => setDebt(c)}>Cargar deuda anterior</button>
           <Confirm label="Eliminar tarjeta" onYes={() => update(s => ({ cards: s.cards.filter(x => x.id !== c.id), plans: s.plans.filter(p => p.cardId !== c.id) }))} /></div>
       </div>;
     })}
@@ -104,11 +134,12 @@ export function Cards() {
       <button onClick={() => setForm({ card: null })}>Agregar préstamo</button></div>
 
     {pendingInChat.length > 0 && state.cards.length > 0 && <>
-      <h3>Compras en cuotas anotadas en el chat</h3>
-      <p className="muted">Hoy cuentan enteras en el mes. Pasalas a una tarjeta para que cuente cada cuota.</p>
-      {pendingInChat.map(t => <div key={t.id} className="lockline"><span><b>{t.description}</b><small>{money(t.amountMinor)} en {t.installments} cuotas</small></span>
+      <h3>Compras con tarjeta sin asignar</h3>
+      <p className="muted">Hoy cuentan enteras como gasto. Pasalas a una tarjeta para que se descuenten al pagar.</p>
+      {pendingInChat.map(t => <div key={t.id} className="lockline"><span><b>{t.description || catName(state.categories, t.subcategoryId)}</b><small>{money(t.amountMinor)} en {t.installments ?? 1} cuota(s)</small></span>
         {state.cards.map(c => <button key={c.id} className="chip" onClick={() => setForm({ card: c, from: t.id })}>A {c.name}</button>)}</div>)}
     </>}
+    {debt && <DebtForm card={debt} onClose={() => setDebt(null)} />}
     {newCard && <CardForm onClose={() => setNewCard(false)} />}
     {form && <PlanForm card={form.card} from={form.from} onClose={() => setForm(null)} />}
   </>;

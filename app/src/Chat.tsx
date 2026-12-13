@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { parseMessage } from '../../core/parser';
 import { KIND_LABEL, type Tx } from '../../core/types';
-import { answer, send, today, update, useStore } from './store';
-import { Trash, catName, money, shortDate, sign } from './ui';
+import { answer, answerTypedPayment, choosePay, removePlan, send, today, update, useStore } from './store';
+import { planDues } from '../../core/agenda';
+import { Confirm, Trash, catName, money, shortDate, sign } from './ui';
 
 const EXAMPLES = ['Gasté 7000 en huevos y 5000 en verduras', 'Cobré 1.200.000 de sueldo', 'Le puse 70 mil de nafta'];
 
@@ -15,7 +16,7 @@ export function Chat({ onEdit }: { onEdit: (t: Tx) => void }) {
   const submit = () => {
     const m = text.trim();
     if (!m) return;
-    send(m, parseMessage(m, { today: today(), categories: state.categories, learned: state.learned }));
+    if (!answerTypedPayment(m)) send(m, parseMessage(m, { today: today(), categories: state.categories, learned: state.learned }));
     setText('');
   };
 
@@ -35,6 +36,34 @@ export function Chat({ onEdit }: { onEdit: (t: Tx) => void }) {
               {r.options.map(o => <button key={o.label} className="chip" onClick={() => answer(m.id, r.id, o.draft)}>{o.label}</button>)}
               <button className="chip" onClick={() => answer(m.id, r.id, null)}>Cancelar</button></div>}
           </div>;
+          if (r.type === 'pay') {
+            const total = r.drafts.reduce((a, d) => a + d.amountMinor, 0), many = r.drafts.length > 1;
+            const what = r.drafts.map(d => `${money(d.amountMinor, d.currency)} ${d.description || catName(state.categories, d.subcategoryId)}`).join(' · ');
+            return <div key={r.id} className="bubble theirs ask">
+              <p>{r.only === 'card' ? '¿Con qué tarjeta' : '¿Cómo'} {r.only === 'card' ? (many ? 'fueron' : 'fue') : (many ? 'pagaste estos gastos' : 'lo pagaste')}?</p>
+              <p className="muted">{what}{many ? ` (${money(total)})` : ''}</p>
+              <p className="muted">Todavía no está anotado: elegí una opción.</p>
+              <div className="options">
+                {r.only !== 'card' && ['Efectivo', 'Débito', 'Transferencia'].map(p => <button key={p} className="chip" onClick={() => choosePay(m.id, r.id, { payment: p, cardId: null })}>{p}</button>)}
+                {state.cards.map(c => <button key={c.id} className="chip" onClick={() => choosePay(m.id, r.id, { payment: 'Crédito', cardId: c.id })}>💳 {c.name}</button>)}
+                {!state.cards.length && <button className="chip" onClick={() => choosePay(m.id, r.id, { payment: 'Crédito', cardId: null })}>Tarjeta de crédito</button>}
+                <button className="chip" onClick={() => choosePay(m.id, r.id, null)}>Cancelar</button></div>
+            </div>;
+          }
+          if (r.type === 'plan') {
+            const p = state.plans.find(x => x.id === r.planId);
+            if (!p) return <div key={r.planId} className="bubble theirs muted">Compra con tarjeta eliminada</div>;
+            const next = planDues(p, state.txs).find(d => !d.paid);
+            return <div key={p.id} className="bubble theirs record planrec">
+              <span className="check">💳 Anotado en {state.cards.find(c => c.id === p.cardId)?.name ?? 'la tarjeta'}</span>
+              <strong>{money(p.principalMinor)}</strong>
+              <span>{[catName(state.categories, p.categoryId), p.name].join(' · ')}</span>
+              <span className="muted">{p.count > 1 ? `${p.count} cuotas de ${money(p.installmentMinor)}` : '1 pago'}{next ? ` · vence ${shortDate(next.date)}` : ' · pagado'}</span>
+              <span className="muted">Se descuenta cuando pagás el resumen.</span>
+              {r.notes.map(n => <span key={n} className="note">{n}</span>)}
+              <Confirm label="Eliminar" onYes={() => removePlan(p.id)} />
+            </div>;
+          }
           const t = state.txs.find(x => x.id === r.txId);
           if (!t) return null;
           if (t.deletedAt) return <div key={t.id} className="bubble theirs muted">Registro eliminado</div>;

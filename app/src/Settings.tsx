@@ -34,6 +34,7 @@ function Categories() {
   const { state } = useStore();
   const [name, setName] = useState('');
   const [parent, setParent] = useState('');
+  const [added, setAdded] = useState('');
   const tops = state.categories.filter(c => !c.parentId);
   const rename = (id: string, v: string) => v.trim() && update(s => ({ categories: s.categories.map(c => (c.id === id ? { ...c, name: v.trim() } : c)) }));
   const move = (c: Category, dir: -1 | 1) => update(s => {
@@ -61,22 +62,24 @@ function Categories() {
     {c.id !== 'otros' && c.id !== 'varios' ? <Confirm label="✕" onYes={() => remove(c)} /> : <span className="spacer" />}
   </div>;
 
-  return <details><summary>Categorías</summary>
-    {tops.map(t => <details key={t.id} className="sub"><summary>{t.name}</summary>
-      {line(t)}<div className="indent">{state.categories.filter(c => c.parentId === t.id).map(line)}</div></details>)}
-    <form className="card" onSubmit={e => {
+  return <details><summary>Categorías (agregar o cambiar)</summary>
+    <form className="card addcat" onSubmit={e => {
       e.preventDefault();
       if (!name.trim()) return;
       update(s => ({ categories: [...s.categories, ...(parent
         ? [{ id: uid(), name: name.trim(), parentId: parent, keywords: [] }]
         : ((id: string) => [{ id, name: name.trim(), parentId: null }, { id: uid(), name: 'General', parentId: id, keywords: [name.trim()] }])(uid()))] }));
-      setName('');
+      setName(''); setAdded(name.trim());
     }}>
+      <b>➕ Agregar categoría nueva</b>
       <input value={name} onChange={e => setName(e.target.value)} placeholder="Nueva categoría" aria-label="Nueva categoría" />
       <select value={parent} onChange={e => setParent(e.target.value)} aria-label="Dentro de">
         <option value="">Como rubro principal</option>{tops.map(t => <option key={t.id} value={t.id}>Dentro de {t.name}</option>)}</select>
       <button>Agregar</button>
+      {added && <p role="status">Agregada: {added}</p>}
     </form>
+    {tops.map(t => <details key={t.id} className="sub"><summary>{t.name}</summary>
+      {line(t)}<div className="indent">{state.categories.filter(c => c.parentId === t.id).map(line)}</div></details>)}
   </details>;
 }
 

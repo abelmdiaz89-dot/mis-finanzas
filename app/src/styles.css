@@ -126,3 +126,9 @@ main, .app { position: relative; }
 
 .iconbtn { width: 34px; height: 34px; padding: 0; display: inline-grid; place-items: center; border-radius: 50%; flex: none; }
 a.chip { display: inline-block; text-decoration: none; margin-top: 8px; }
+
+.check-line { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
+.check-line input { width: 22px; height: 22px; flex: none; }
+.planrec { cursor: default; }
+.planrec .danger { align-self: flex-start; margin-top: 6px; }
+.addcat { display: grid; gap: 8px; }

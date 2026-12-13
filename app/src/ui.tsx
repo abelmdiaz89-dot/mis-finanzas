@@ -77,7 +77,7 @@ export function TxEditor({ tx, cats, onClose }: { tx: Tx; cats: Category[]; onCl
     <Field label="Descripción"><input value={t.description} onChange={e => setT({ ...t, description: e.target.value })} /></Field>
     <Field label="Fecha"><input type="date" value={t.date} onChange={e => setT({ ...t, date: e.target.value })} /></Field>
     <Field label="Medio de pago"><select value={t.payment ?? ''} onChange={e => setT({ ...t, payment: e.target.value || null })}>
-      {['', 'Efectivo', 'Débito', 'Crédito', 'Transferencia'].map(p => <option key={p} value={p}>{p || 'Sin informar'}</option>)}</select></Field>
+      {['', 'Efectivo', 'Débito', 'Crédito', 'Transferencia', 'Resumen de tarjeta'].map(p => <option key={p} value={p}>{p || 'Sin informar'}</option>)}</select></Field>
     <Field label="Estado"><select value={t.status} onChange={e => setT({ ...t, status: e.target.value as Tx['status'] })}>
       <option value="done">Realizado</option><option value="pending">Pendiente</option></select></Field>
     {error && <p className="error">{error}</p>}

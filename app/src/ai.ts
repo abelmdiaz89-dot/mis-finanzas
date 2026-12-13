@@ -88,7 +88,8 @@ function record(question: string): Answer | null {
   const results = parseMessage(text, { today: today(), categories: s.categories, learned: s.learned });
   const drafts = results.flatMap(r => (r.type === 'draft' ? [r.draft] : []));
   if (!drafts.length || drafts.length !== results.length) return { text: 'Para anotarlo necesito el importe claro. Escribilo en Inicio y te pregunto lo que falte.', source: 'App', go: { tab: 'inicio', label: 'Ir a Inicio' } };
-  send(text, results);
+  const open = send(text, results);
+  if (open) return { text: 'Me falta saber cómo lo pagaste. Elegilo en Inicio (hasta entonces no queda anotado). La próxima podés decirme, por ejemplo, "en efectivo" o "con débito".', source: 'App', go: { tab: 'inicio', label: 'Elegir en Inicio' } };
   return { text: `Anotado:\n${drafts.map(d => `• ${money(d.amountMinor, d.currency)} ${catName(s.categories, d.subcategoryId) || d.description}`).join('\n')}`, source: 'App', go: { tab: 'inicio', label: 'Ver o corregir' } };
 }
 

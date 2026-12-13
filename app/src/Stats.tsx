@@ -1,3 +1,4 @@
+import { cardStatement, cardUsage } from '../../core/agenda';
 import { useState } from 'react';
 import { active, addMonths, monthEnd, monthStart, pctChange, periods, recommendations, summarize } from '../../core/finance';
 import { excelReport, pdfReport } from './reports';
@@ -19,6 +20,20 @@ function Donut({ data, total }: { data: { value: number; color: string }[]; tota
         strokeDasharray={`${Math.max(len - 0.6, 0.2)} ${100 - Math.max(len - 0.6, 0.2)}`} strokeDashoffset={off} />;
     })}
   </svg>;
+}
+
+/** Lo que queda de los ingresos del mes una vez pagadas las tarjetas. */
+function CardBalance({ balance }: { balance: number }) {
+  const { state } = useStore();
+  if (!state.cards.length) return null;
+  const debt = state.cards.reduce((a, c) => a + cardUsage(c, state.plans, state.txs).pending, 0);
+  const next = state.cards.reduce((a, c) => a + (cardStatement(c, state.plans, state.txs)?.amountMinor ?? 0), 0);
+  return <div className="card">
+    <b>Tarjetas (este mes)</b>
+    <p>Ingresos menos lo ya pagado: <b>{money(balance)}</b></p>
+    <p>Próximo resumen: {money(next)} · deuda total: {money(debt)}</p>
+    <p>Te quedaría después del resumen: <b>{money(balance - next)}</b></p>
+  </div>;
 }
 
 export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
@@ -85,6 +100,7 @@ export function Stats({ openMoves }: { openMoves: (f: Filter) => void }) {
       <div><span>Resultado</span><strong>{money(s.balance)}</strong></div>
       <div><span>Apartado como ahorro</span><strong>{money(s.saved)}</strong></div>
     </div>
+    <CardBalance balance={summarize(state.txs, monthStart(today()), today()).balance} />
     {s.missingFx > 0 && <p className="error">{s.missingFx} movimiento(s) en moneda extranjera sin cotización no están sumados.</p>}
 
     <section><h3>Gastos por categoría</h3>

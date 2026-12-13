@@ -8,7 +8,7 @@ SHOTS = sys.argv[2] if len(sys.argv) > 2 else '/tmp'
 ME, OTHER, GROUP = '11111111-1111-4111-8111-111111111111', '22222222-2222-4222-8222-222222222222', '99999999-9999-4999-8999-999999999999'
 b64 = lambda o: base64.urlsafe_b64encode(json.dumps(o).encode()).decode().rstrip('=')
 jwt = lambda role: f"{b64({'alg': 'HS256', 'typ': 'JWT'})}.{b64({'role': role, 'sub': ME, 'exp': 4102444800})}.firma"
-tables = {'categories': [], 'transactions': [], 'unlock_consents': [], 'shared_items': []}
+tables = {'categories': [], 'transactions': [], 'unlock_consents': [], 'shared_items': [], 'purged_txs': []}
 group = []
 
 def fake(route):
@@ -23,6 +23,11 @@ def fake(route):
     if name == 'rpc/create_group': group.extend([ME, OTHER]); return reply(GROUP)
     if name == 'rpc/group_totals': return reply([{'dimension': 'user', 'key': ME, 'kind': 'expense', 'total_base': 500000, 'missing_fx': 0},
                                                  {'dimension': 'user', 'key': OTHER, 'kind': 'expense', 'total_base': 1500000, 'missing_fx': 0}])
+    if name == 'rpc/purge_deleted':
+        dead = [r for r in tables['transactions'] if r['deleted_at']]
+        tables['purged_txs'].extend({'id': r['id']} for r in dead)
+        tables['transactions'][:] = [r for r in tables['transactions'] if not r['deleted_at']]
+        return reply(len(dead))
     if name == 'profiles': return reply([], 201)
     if name == 'groups': return reply([{'name': 'Casa'}])
     if name == 'group_members':
@@ -48,7 +53,7 @@ with sync_playwright() as p:
     ctx.route('https://demo.supabase.co/**', fake); ctx.route('**/dolarapi.com/**', lambda r: r.abort())
     pg.goto(URL)
     nav = lambda n: pg.locator('nav').get_by_role('button', name=n).click()
-    pg.get_by_label('Escribir movimiento').fill('gasté 5000 en el super'); pg.keyboard.press('Enter')
+    pg.get_by_label('Escribir movimiento').fill('gasté 5000 en el super con débito'); pg.keyboard.press('Enter')
     nav('Configuración'); pg.get_by_text('Cuenta y sincronización').wait_for()
     pg.get_by_text('Servidor (ya configurado)').click()
     pg.get_by_label('URL del proyecto').fill('https://demo.supabase.co')
@@ -75,7 +80,17 @@ with sync_playwright() as p:
     expect(sheet).to_contain_text('quedó en cero', timeout=15000)
     assert all(r['deleted_at'] for r in tables['transactions'] if r['user_id'] == tables['shared_items'][0]['owner_id']), tables['transactions']
     assert all(r['deleted'] for r in tables['shared_items']), tables['shared_items']
-    pg.screenshot(path=f'{SHOTS}/reset.png'); sheet.get_by_label('Cerrar').click()
+    box = sheet.get_by_label('Borrar también los eliminados')
+    assert not box.is_checked() and sheet.get_by_label('Volvé a escribir').count() == 0, 'la casilla arranca sin marcar'
+    pg.screenshot(path=f'{SHOTS}/reset.png')
+    box.check(); sheet.get_by_label('Volvé a escribir').fill('clave-de-prueba-123')
+    sheet.get_by_role('button', name='Borrar para siempre').click()
+    assert len(tables['transactions']) == 1, 'con un solo toque no borra'
+    sheet.get_by_role('button', name='¿Seguro?').click()
+    expect(sheet).to_contain_text('se borraron para siempre', timeout=15000)
+    assert not tables['transactions'] and len(tables['purged_txs']) == 1, tables
+    pg.screenshot(path=f'{SHOTS}/purga.png'); sheet.get_by_label('Cerrar').click()
+    nav('Movimientos'); pg.get_by_role('button', name='Ver eliminados').click()
     nav('Movimientos'); expect(pg.locator('.page')).to_contain_text('No hay movimientos')
     nav('Estadísticas'); pg.get_by_role('button', name='Nosotros').click()
     expect(pg.locator('.page')).to_contain_text('20.000')

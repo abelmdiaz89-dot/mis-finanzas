@@ -26,3 +26,10 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Android: la app respeta la barra de estado y los botones del teléfono. Sin probar en el dispositivo.
 - "Restablecer todo" con contraseña de la cuenta. Probado con servidor simulado.
 - Corregida la fecha de la cotización (mostraba el día siguiente de noche).
+
+## 0.8.0
+- Pregunta el medio de pago si no se dice; compras con tarjeta van a la cuenta de la tarjeta; deuda anterior; pagar resumen; saldo en Estadísticas.
+- Tarjetas nuevas nacen "Solo mío".
+- Borrado definitivo de eliminados (migración 0005) con contraseña y doble confirmación.
+- "Agregar categoría nueva" arriba de la sección Categorías.
+- Probado con pruebas automáticas (servidor simulado y PostgreSQL local). Sin probar en teléfono real.
