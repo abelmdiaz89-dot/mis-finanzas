@@ -5,7 +5,7 @@ export interface Topic { keys: RegExp; title: string; text: string; go?: Go }
 // Orden: de lo más específico a lo más general (gana el primero que coincide).
 export const TOPICS: Topic[] = [
   { keys: /carrito|supermercado|compras inteligentes|despensa|stock|relevar|lista de compras/, title: 'Compras inteligentes',
-    text: 'Botón del carrito, arriba a la izquierda en Inicio. Compra: elegí el comercio y escribí "yerba 4 x 5000". Despensa: lo que queda y "Relevar stock". Qué comprar: cuánto llevar para 15 a 120 días y la lista. Precios e Historial.', go: { tab: 'inicio', view: 'shop', label: 'Ir a Compras' } },
+    text: 'Botón del carrito, arriba a la izquierda en Inicio. Compra: escribí dónde estás (queda guardado) y abajo "yerba 4 x 5000". Despensa: lo que queda y "Relevar stock". Qué comprar: cuánto llevar para 15 a 120 días y la lista. Precios e Historial. Qué ve la otra persona se elige en Estadísticas > Nosotros.', go: { tab: 'inicio', view: 'shop', label: 'Ir a Compras' } },
   { keys: /solo mio|comparti(r|do) (un |el |la )?(objetivo|tarjeta|prestamo|gasto)|sincroniz/, title: 'Compartir',
     text: 'Objetivos, presupuestos, tarjetas, préstamos y gastos fijos se sincronizan entre los dos. En cada objetivo, tarjeta, préstamo o gasto fijo, el botón "Compartido / Solo mío" decide si la otra persona lo ve.', go: { tab: 'goals', label: 'Ir a Objetivos' } },
   { keys: /candado|desbloque|bloque|nosotros|detalle del otro|compartid/, title: 'Candados',

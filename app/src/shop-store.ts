@@ -3,6 +3,7 @@ import { firstDueDate, type Plan } from '../../core/agenda';
 import { guessCategory, productKey, purchaseTotal, STORES, type Item, type Line, type ListEntry, type Payment, type Purchase, type StockEvent, type StockPhrase, type Summary } from '../../core/shop';
 import { analyze, byCategory, priceRecords } from '../../core/shop';
 import type { Doc, DocKind } from '../../core/shop-sync';
+import { strip } from '../../core/parser';
 import type { Tx } from '../../core/types';
 import { getState, today, txFromDraft, uid, update, type State } from './store';
 
@@ -27,9 +28,20 @@ const put = (shop: Doc[], doc: Doc) => (shop.some(d => d.id === doc.id) ? shop.m
 const setShop = (fn: (shop: Doc[], s: State) => Doc[]) => update(s => ({ shop: fn(s.shop, s) }));
 const now = () => new Date().toISOString();
 
-export function addStore(name: string) {
-  const n = name.trim().slice(0, 40);
-  if (n && !stores(getState()).some(x => x.toLowerCase() === n.toLowerCase())) setShop(shop => [...shop, { id: `store:${uid()}`, kind: 'store', data: { name: n } }]);
+/** Los comercios que escribieron: quedan guardados para la próxima. */
+export const savedStores = (s: State) => of<{ name: string }>(s, 'store').map(d => ({ id: d.id, name: d.data.name })).sort((a, b) => a.name.localeCompare(b.name, 'es'));
+export const removeStore = (id: string) => setShop(shop => shop.filter(d => d.id !== id));
+
+/** Guarda el comercio (si es nuevo) y devuelve su nombre bien escrito. */
+export function addStore(name: string): string {
+  const typed = name.trim().slice(0, 40);
+  if (!typed) return '';
+  const same = (x: string) => strip(x) === strip(typed);
+  const old = savedStores(getState()).find(x => same(x.name));
+  if (old) return old.name;
+  const n = STORES.find(same) ?? typed[0].toUpperCase() + typed.slice(1);
+  setShop(shop => [...shop, { id: `store:${uid()}`, kind: 'store', private: false, data: { name: n } }]);
+  return n;
 }
 
 export function newDraft(store: string): string {

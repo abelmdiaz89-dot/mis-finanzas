@@ -1,5 +1,5 @@
 // Compras inteligentes: la compra en curso, la despensa, qué comprar, los precios y el historial.
-import { useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { analyzeProduct, BASIS_LABEL, comparePrices, daysBetween, fmtQty, guessCategory, itemTotal, METHODS, parseLine, PERIODS, priceRecords, productKey,
   purchaseCount, purchaseTotal, byCategory, recommend, shopAlerts, splitLines, type Item, type Payment, type Product, type Purchase } from '../../core/shop';
 import { checkPassword, syncNow } from './cloud';
@@ -16,10 +16,19 @@ const Tag = ({ basis }: { basis: Product['basis'] }) => <span className={`tag ${
 
 export function Shop({ onBack }: { onBack: () => void }) {
   const [tab, setTab] = useState<ShopTab>(() => (TABS.find(([k]) => peekView() === `shop:${k}`)?.[0] ?? 'compra'));
-  return <div className="page shop">
+  const { state } = useStore();
+  const list = ss.drafts(state);
+  const [active, setActive] = useState<string | null>(list.length === 1 ? list[0].id : null);
+  const draft = list.find(d => d.id === active);
+  const head = <>
     <div className="row"><button className="plain" aria-label="Volver" onClick={onBack}>←</button><h2>Compras inteligentes</h2></div>
     <div className="segmented tight">{TABS.map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-    {tab === 'compra' && <Cart />}
+  </>;
+  // Con una compra abierta la pantalla es como un chat: productos arriba, barra para escribir abajo.
+  if (tab === 'compra' && draft) return <Draft key={draft.id} head={head} id={draft.id} p={draft.data} onLeave={() => setActive(null)} />;
+  return <div className="page shop">
+    {head}
+    {tab === 'compra' && <Cart open={setActive} />}
     {tab === 'despensa' && <Pantry />}
     {tab === 'sugerencias' && <Suggestions />}
     {tab === 'precios' && <Prices />}
@@ -36,45 +45,33 @@ function known(state: State) {
   return last;
 }
 
-function Cart() {
+function Cart({ open }: { open: (id: string) => void }) {
   const { state } = useStore();
   const list = ss.drafts(state);
-  const [active, setActive] = useState<string | null>(list.length === 1 ? list[0].id : null);
   const [name, setName] = useState('');
-  const draft = list.find(d => d.id === active);
-  if (draft) return <Draft id={draft.id} p={draft.data} onLeave={() => setActive(null)} />;
+  const saved = ss.savedStores(state);
+  const start = (store: string) => { const n = ss.addStore(store); if (n) { setName(''); open(ss.newDraft(n)); } };
   return <>
     {list.length > 0 && <section><h3>Compras sin terminar</h3>
       <ul className="list">{list.map(d => <li key={d.id} className="row between">
-        <button className="item" onClick={() => setActive(d.id)}><span><b>{d.data.store}</b><small>{shortDate(d.data.date)} · {d.data.items.length} renglón(es)</small></span><strong>{money(purchaseTotal(d.data))}</strong></button>
+        <button className="item" onClick={() => open(d.id)}><span><b>{d.data.store}</b><small>{shortDate(d.data.date)} · {d.data.items.length} renglón(es)</small></span><strong>{money(purchaseTotal(d.data))}</strong></button>
         <Confirm label="✕" onYes={() => ss.discardDraft(d.id)} /></li>)}</ul></section>}
-    <section><h3>¿Dónde estás comprando?</h3>
-      <div className="options">{ss.stores(state).map(n => <button key={n} className="chip" onClick={() => setActive(ss.newDraft(n))}>{n}</button>)}</div>
-      <form className="row" onSubmit={e => { e.preventDefault(); if (name.trim()) { ss.addStore(name); setActive(ss.newDraft(name.trim())); setName(''); } }}>
-        <input value={name} onChange={e => setName(e.target.value)} placeholder="Otro comercio" aria-label="Nombre del comercio" />
-        <button>Agregar</button></form>
-    </section>
-    <Privacy />
+    <form className="row" onSubmit={e => { e.preventDefault(); start(name); }}>
+      <input value={name} onChange={e => setName(e.target.value)} placeholder="¿Dónde estás comprando?" aria-label="Nombre del comercio" enterKeyHint="go" />
+      <button type="submit" className="send" aria-label="Empezar compra">➤</button></form>
+    {saved.length > 0 && <div className="options mini">{saved.map(x => <button key={x.id} className="chip" onClick={() => start(x.name)}>{x.name}</button>)}</div>}
   </>;
 }
 
-function Privacy() {
-  const { state } = useStore();
-  return <details><summary>Qué ve la otra persona</summary>
-    <label className="check-line"><input type="checkbox" checked={state.shopPrefs.shareTotals} onChange={e => ss.setPrefs({ shareTotals: e.target.checked })} />
-      <span>Mis totales por comercio y rubro</span></label>
-    <label className="check-line"><input type="checkbox" checked={state.shopPrefs.shareDetail} onChange={e => ss.setPrefs({ shareDetail: e.target.checked })} />
-      <span>El detalle de mis compras (productos, precios y pago)</span></label>
-    <p className="muted">La despensa y la lista son del hogar: las ven los dos (sin precios). Al confirmar una compra podés no sumarla a la despensa.</p>
-  </details>;
-}
-
-function Draft({ id, p, onLeave }: { id: string; p: Purchase; onLeave: () => void }) {
+function Draft({ head, id, p, onLeave }: { head: ReactNode; id: string; p: Purchase; onLeave: () => void }) {
   const { state } = useStore();
   const [text, setText] = useState('');
   const [edit, setEdit] = useState<Item | null>(null);
   const [closing, setClosing] = useState(false);
+  const [info, setInfo] = useState(false);
   const [error, setError] = useState('');
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }); }, [p.items.length]);
   const total = purchaseTotal(p);
   const lines = splitLines(text).map(t => parseLine(t, today()));
   const good = lines.flatMap(l => (l ? [l] : []));
@@ -84,6 +81,7 @@ function Draft({ id, p, onLeave }: { id: string; p: Purchase; onLeave: () => voi
   const suggestions = [...names].filter(([k, i]) => (typed ? k.includes(typed) && k !== typed : !inCart.has(k) && i.store === p.store)).slice(0, 8);
   const pending = ss.listEntries(state).filter(d => !d.data.done && !inCart.has(d.data.key));
   const add = () => {
+    if (!text.trim()) return;
     if (!good.length) { setError('No entendí el producto. Probá: yerba 4 x 5000'); return; }
     ss.addItems(id, good);
     setText(lines.length > good.length ? splitLines(text).filter((_, i) => !lines[i]).join(', ') : '');
@@ -92,35 +90,50 @@ function Draft({ id, p, onLeave }: { id: string; p: Purchase; onLeave: () => voi
   const setQty = (i: Item, qty: number) => ss.editDraft(id, d => ({ ...d, items: d.items.map(x => (x.id !== i.id ? x
     : { ...x, qty, totalMinor: x.unitPriceMinor === null ? null : Math.round(x.unitPriceMinor * qty) })) }));
   const cats = Object.entries(byCategory(p.items)).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
-  return <>
-    <div className="total"><div><b>{p.store}</b><small>{shortDate(p.date)} · {fmtQty(purchaseCount(p))} producto(s)</small></div><strong>{money(total)}</strong></div>
-    <form className="row" onSubmit={e => { e.preventDefault(); add(); }}>
+  return <div className="chat shop">
+    <div className="shop-head">{head}
+      <div className="total">
+        <button type="button" className="plain store-icon" aria-label={`Comercio: ${p.store}`} aria-expanded={info} onClick={() => setInfo(!info)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10h18M10 20v-5h4v5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        {info && <small>{p.store} · {shortDate(p.date)} · {fmtQty(purchaseCount(p))} producto(s)</small>}
+        <strong>{money(total)}</strong>
+      </div>
+    </div>
+    <div className="bubbles">
+      <ul className="list">{p.items.map(i => <li key={i.id} className="row">
+        <button className="item" onClick={() => setEdit(i)}><span><b>{i.name}</b>
+          <small>{i.unitPriceMinor === null ? 'sin precio' : `${money(i.unitPriceMinor)} ${i.measure === 'kg' ? 'el kg' : 'c/u'}`}{i.note ? ` · ${i.note}` : ''}</small></span>
+          <strong>{money(itemTotal(i))}</strong></button>
+        <span className="stepper"><button aria-label={`Menos ${i.name}`} disabled={i.qty <= 1} onClick={() => setQty(i, Math.max(1, i.qty - 1))}>−</button>
+          <b>{fmtQty(i.qty, i.measure)}</b><button aria-label={`Más ${i.name}`} onClick={() => setQty(i, i.qty + 1)}>+</button></span></li>)}</ul>
+      {pending.length > 0 && <details className="sub"><summary>Te falta de la lista ({pending.length})</summary><div className="options">{pending.map(d => <button key={d.id} className="chip"
+        onClick={() => { const last = names.get(d.data.key); setText(`${d.data.name} ${fromMinor(Math.round(d.data.qty * 100))}${last?.unitPriceMinor ? ` x ${fromMinor(last.unitPriceMinor)}` : ''}`); }}>
+        {d.data.name} ({fmtQty(d.data.qty)})</button>)}</div></details>}
+      {cats.length > 1 && <p className="muted">{cats.map(([c, v]) => `${c} ${Math.round((v / total) * 100)}%`).join(' · ')}</p>}
+      <div ref={end} />
+    </div>
+    <div className="buybar">
+      {suggestions.length > 0 && <div className="suggest">{suggestions.map(([k, i]) => <button key={k} className="chip"
+        onClick={() => setText(`${i.name} 1${i.unitPriceMinor ? ` x ${fromMinor(i.unitPriceMinor)}` : ''}`)}>
+        {i.name}{i.unitPriceMinor ? ` · ${money(i.unitPriceMinor)}` : ''}</button>)}</div>}
+      {good.length > 0 && <p className="muted">{good.map(l => `${fmtQty(l.qty, l.measure)} ${l.name}${l.totalMinor === null ? ' (sin precio)' : ` = ${money(l.totalMinor)}`}`).join(' · ')}</p>}
+      {error && <p className="error">{error}</p>}
+      <div className="actions-mini">
+        <Confirm label="Descartar" onYes={() => { ss.discardDraft(id); onLeave(); }} />
+        <button aria-label="Guardar borrador" onClick={onLeave}>Guardar</button>
+        <button className="primary" aria-label="Finalizar compra" disabled={!p.items.length} onClick={() => setClosing(true)}>Finalizar</button>
+      </div>
+    </div>
+    <form className="composer" onSubmit={e => { e.preventDefault(); add(); }}>
       <input value={text} onChange={e => setText(e.target.value)} placeholder="Ej.: yerba 4 x 5000" aria-label="Agregar producto" enterKeyHint="send" />
       <button type="submit" className="send" aria-label="Agregar">➤</button>
     </form>
-    {good.length > 0 && <p className="muted">{good.map(l => `${fmtQty(l.qty, l.measure)} ${l.name}${l.totalMinor === null ? ' (sin precio)' : ` = ${money(l.totalMinor)}`}`).join(' · ')}</p>}
-    {error && <p className="error">{error}</p>}
-    {suggestions.length > 0 && <div className="options">{suggestions.map(([k, i]) => <button key={k} className="chip"
-      onClick={() => setText(`${i.name} 1${i.unitPriceMinor ? ` x ${fromMinor(i.unitPriceMinor)}` : ''}`)}>
-      {i.name}{i.unitPriceMinor ? ` · ${money(i.unitPriceMinor)}` : ''}</button>)}</div>}
-    <ul className="list">{[...p.items].reverse().map(i => <li key={i.id} className="row">
-      <button className="item" onClick={() => setEdit(i)}><span><b>{i.name}</b>
-        <small>{i.unitPriceMinor === null ? 'sin precio' : `${money(i.unitPriceMinor)} ${i.measure === 'kg' ? 'el kg' : 'c/u'}`}{i.note ? ` · ${i.note}` : ''}</small></span>
-        <strong>{money(itemTotal(i))}</strong></button>
-      <span className="stepper"><button aria-label={`Menos ${i.name}`} disabled={i.qty <= 1} onClick={() => setQty(i, Math.max(1, i.qty - 1))}>−</button>
-        <b>{fmtQty(i.qty, i.measure)}</b><button aria-label={`Más ${i.name}`} onClick={() => setQty(i, i.qty + 1)}>+</button></span></li>)}</ul>
-    {pending.length > 0 && <section><h3>Te falta de la lista</h3><div className="options">{pending.map(d => <button key={d.id} className="chip"
-      onClick={() => { const last = names.get(d.data.key); setText(`${d.data.name} ${fromMinor(Math.round(d.data.qty * 100))}${last?.unitPriceMinor ? ` x ${fromMinor(last.unitPriceMinor)}` : ''}`); }}>
-      {d.data.name} ({fmtQty(d.data.qty)})</button>)}</div></section>}
-    {cats.length > 1 && <p className="muted">{cats.map(([c, v]) => `${c} ${Math.round((v / total) * 100)}%`).join(' · ')}</p>}
-    <div className="row between"><Confirm label="Descartar" onYes={() => { ss.discardDraft(id); onLeave(); }} />
-      <button onClick={onLeave}>Guardar borrador</button>
-      <button className="primary" disabled={!p.items.length} onClick={() => setClosing(true)}>Finalizar compra</button></div>
     {edit && <ItemSheet item={edit} onClose={() => setEdit(null)}
       onSave={next => ss.editDraft(id, d => ({ ...d, items: d.items.map(x => (x.id === next.id ? next : x)) }))}
       onDelete={() => ss.editDraft(id, d => ({ ...d, items: d.items.filter(x => x.id !== edit.id) }))} />}
     {closing && <Close id={id} p={p} onClose={() => setClosing(false)} onDone={() => { setClosing(false); onLeave(); void syncNow().catch(() => {}); }} />}
-  </>;
+  </div>;
 }
 
 function ItemSheet({ item, onClose, onSave, onDelete }: { item: Item; onClose: () => void; onSave: (i: Item) => void; onDelete: () => void }) {
@@ -185,7 +198,7 @@ function Close({ id, p, onClose, onDone }: { id: string; p: Purchase; onClose: (
   };
   return <Sheet title="Confirmar compra" onClose={onClose}>
     <p className="big">Total: <b>{money(total)}</b></p>
-    <Field label="Comercio"><select value={store} onChange={e => setStore(e.target.value)}>{[...new Set([store, ...ss.stores(state)])].map(n => <option key={n}>{n}</option>)}</select></Field>
+    <Field label="Comercio"><select value={store} onChange={e => setStore(e.target.value)}>{[...new Set([store, ...ss.savedStores(state).map(x => x.name), 'Otros'])].map(n => <option key={n}>{n}</option>)}</select></Field>
     <Field label="Fecha"><input type="date" value={date} onChange={e => setDate(e.target.value)} /></Field>
     {total > 0 && candidates.length > 0 && <Field label="¿Ya anotaste este gasto en Inicio?"><select value={linked} onChange={e => setLinked(e.target.value)}>
       <option value="">No, anotalo ahora</option>

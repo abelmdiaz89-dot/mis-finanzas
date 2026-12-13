@@ -4,6 +4,7 @@ import { Admin } from './Admin';
 import { saveFile } from './save';
 import { AccountSettings } from './Account';
 import { Reset } from './Reset';
+import { removeStore, savedStores } from './shop-store';
 import { AiSettings } from './AiSettings';
 import { PREVIEW } from './env';
 import { KIND_LABEL, type Category } from '../../core/types';
@@ -83,6 +84,15 @@ function Categories() {
   </details>;
 }
 
+function Stores() {
+  const { state } = useStore();
+  const list = savedStores(state);
+  return <details><summary>Comercios guardados</summary>
+    {!list.length && <p className="muted">Se guardan solos cuando los escribís en Compras.</p>}
+    <ul className="list">{list.map(x => <li key={x.id} className="row between"><span>{x.name}</span><Confirm label="Quitar" onYes={() => removeStore(x.id)} /></li>)}</ul>
+  </details>;
+}
+
 export function Settings() {
   const { state } = useStore();
   const [info, setInfo] = useState('');
@@ -112,6 +122,7 @@ export function Settings() {
     <AiSettings />
     <AccountSettings />
     <Categories />
+    <Stores />
     <button onClick={() => setAdmin(true)}>Panel de administración</button>
 
     <h3>Tus datos</h3>

@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.9.0, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.9.1, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -41,7 +41,8 @@ SECCIONES = [
  ('Compras inteligentes', [
    ('p', 'El carrito arriba a la izquierda, en Inicio, abre las compras del súper, la despensa del hogar y las recomendaciones. La flecha de arriba vuelve al chat.'),
    ('h', 'Cargar una compra'),
-   ('l', ['Tocá el carrito y elegí el comercio (o escribí otro y tocá Agregar).', 'Escribí cada producto como en un chat: "yerba 4 x 5000", "5 edulcorante 2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total 12000".', 'El precio es por unidad. Si es el total del renglón, poné "total" delante.', 'Con + y − cambiás la cantidad. Tocando el producto editás precio, categoría, observaciones y vencimiento.', 'Tocá "Finalizar compra", elegí cómo pagaste y confirmá.']),
+   ('l', ['Tocá el carrito, escribí dónde estás comprando y tocá la flecha. El comercio queda guardado: la próxima lo tocás.', 'Escribí cada producto en la barra de abajo, como en WhatsApp: "yerba 4 x 5000", "5 edulcorante 2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total 12000".', 'El precio es por unidad. Si es el total del renglón, poné "total" delante.', 'Con + y − cambiás la cantidad. Tocando el producto editás precio, categoría, observaciones y vencimiento.', 'Arriba de la barra: Descartar, Guardar (deja el borrador) y Finalizar. Al finalizar elegí cómo pagaste y confirmá.']),
+   ('p', 'Arriba queda el total; el ícono del local muestra comercio, fecha y cantidad. Para quitar un comercio: Configuración > Comercios guardados.'),
    ('p', 'El borrador se guarda solo: podés cerrar la app y seguir después. Los productos ya comprados aparecen como sugerencias con su último precio.'),
    ('img', 'compra'),
    ('h', 'Cómo se anota el gasto'),
@@ -62,7 +63,8 @@ SECCIONES = [
    ('h', 'Precios e historial'),
    ('b', ['Precios: compara comercios por unidad, kilo o litro, muestra subas, el mejor precio visto y la evolución. Para comparar envases distintos, escribí el contenido ("yerba 500g").', 'Historial: cada compra con su detalle. "Corregir" la reabre; "Eliminar" quita también su gasto y su stock.', 'En "Ver eliminadas" podés recuperarlas, o tildarlas y borrarlas para siempre con tu contraseña.', 'En Estadísticas, "Compras del súper" muestra el gasto por comercio, categoría y producto, las cantidades y el consumo.']),
    ('h', 'Qué ve la otra persona'),
-   ('b', ['La despensa y la lista son del hogar: las ven los dos, sin precios.', 'Los totales por comercio y rubro se comparten (se puede apagar).', 'El detalle de tus compras es solo tuyo, salvo que lo actives en "Qué ve la otra persona".', 'La comparación de precios usa tus compras y las que te compartan.']),
+   ('p', 'Se elige en Estadísticas > Nosotros, junto a los candados, en "Mis compras".'),
+   ('b', ['La despensa y la lista son del hogar: las ven los dos, sin precios.', 'Los totales por comercio y rubro se comparten (se puede apagar).', 'El detalle de tus compras es solo tuyo, salvo que actives "Mostrar el detalle".', 'La comparación de precios usa tus compras y las que te compartan.']),
    ('h', 'Preguntale al robot'),
    ('b', ['"¿Qué tengo que comprar para 4 meses?"', '"Armame la lista para un mes"', '"¿Cuánto queda de yerba?" o "¿cuánto dura el papel higiénico?"', '"¿Dónde está más barata la yerba?"', '"Consejos de compras" o "¿qué aprendiste de nuestro consumo?"'])]),
 

@@ -44,3 +44,8 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Probado: casos 1 a 7 del pedido (pruebas unitarias, navegador y PostgreSQL real para la privacidad). Sin probar en los teléfonos ni entre los dos equipos.
 - No incluido: código de barras, foto del ticket, OCR y voz propia (se puede dictar con el micrófono del teclado).
 - La estacionalidad no se calcula: hace falta al menos un año de datos.
+
+## 0.9.1
+
+- Compra: sin lista de comercios precargada (se guardan los escritos), total con ícono de local, barra para escribir abajo, botones chicos arriba de la barra.
+- Privacidad de compras en Estadísticas > Nosotros; comercios guardados en Configuración.

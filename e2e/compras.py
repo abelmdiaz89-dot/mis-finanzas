@@ -21,8 +21,10 @@ with sync_playwright() as p:
         btn('Finalizar compra').click()
         if method: dialog.get_by_label('Medio de pago').select_option(method)
         btn('Confirmar').click(); expect(dialog).to_have_count(0)
+    def start(store):
+        pg.get_by_label('Nombre del comercio').fill(store); pg.keyboard.press('Enter')
     def buy(store, lines, method=None):
-        pg.locator('.shop section', has_text='¿Dónde estás comprando?').get_by_role('button', name=store, exact=True).click()
+        start(store)
         for l in lines: add(l)
         finish(method)
 
@@ -34,10 +36,14 @@ with sync_playwright() as p:
     cart.click()
 
     # PRUEBA 1: compra inicial, con pago combinado
-    btn('Gómez Pardo').click()
+    expect(pg.locator('.shop')).not_to_contain_text('Chango Más')          # sin lista precargada
+    start('gómez pardo')
     for l in ('yerba 4 x 5000', 'edulcorante 5 x 2500', 'papel higiénico 3 x 6000'): add(l)
     expect(pg.locator('.total')).to_contain_text('50.500')
     pg.screenshot(path=f'{SHOTS}/compra.png')
+    assert pg.get_by_label('Agregar producto').bounding_box()['y'] > 620, 'la barra va abajo'
+    assert btn('Finalizar compra').bounding_box()['y'] < pg.get_by_label('Agregar producto').bounding_box()['y']
+    expect(pg.locator('.total')).not_to_contain_text('Gómez'); btn('Comercio: Gómez Pardo').click(); expect(pg.locator('.total')).to_contain_text('12 producto')
     pg.wait_for_timeout(500); pg.reload()                                   # el borrador sobrevive
     btn('Compras inteligentes').click(); expect(pg.locator('.total')).to_contain_text('50.500')
     btn('Finalizar compra').click(); btn('+ Pago combinado').click()
@@ -85,7 +91,7 @@ with sync_playwright() as p:
 
     # un gasto ya anotado en Inicio se vincula en lugar de duplicarse
     nav('Inicio'); pg.get_by_label('Escribir movimiento').fill('gasté 7000 en el super en efectivo'); pg.keyboard.press('Enter')
-    btn('Compras inteligentes').click(); pg.locator('.shop').get_by_role('button', name='Makro', exact=True).click(); add('arroz 1kg 2 x 3500')
+    btn('Compras inteligentes').click(); start('Makro'); add('arroz 1kg 2 x 3500')
     btn('Finalizar compra').click(); dialog.get_by_label('¿Ya anotaste este gasto en Inicio?').select_option(index=1)
     expect(dialog).to_contain_text('No se anota otro gasto'); btn('Confirmar').click()
     nav('Estadísticas'); btn('Período').click(); pg.get_by_label('Desde').fill('2026-01-01'); expect(pg.locator('.tiles')).to_contain_text('67.100')
@@ -98,6 +104,15 @@ with sync_playwright() as p:
     dialog.get_by_role('checkbox').check(); dialog.get_by_label('Escribí BORRAR').fill('BORRAR')
     btn('Borrar 1 para siempre').click(); btn('¿Seguro?').click(); expect(dialog).to_contain_text('Borradas para siempre')
     btn('Cerrar').click()
+
+    # los comercios quedan guardados, y se quitan en Configuración; la privacidad va con los candados
+    tab('Compra'); expect(pg.locator('.shop .mini')).to_contain_text('Gómez Pardo'); pg.screenshot(path=f'{SHOTS}/comercios.png')
+    nav('Configuración'); pg.get_by_text('Comercios guardados').click()
+    pg.locator('li', has_text='Makro').get_by_role('button', name='Quitar').click(); btn('¿Seguro?').click()
+    expect(pg.locator('li', has_text='Makro')).to_have_count(0)
+    nav('Estadísticas'); btn('Nosotros').click(); expect(pg.get_by_label('Mostrar mis totales por comercio y rubro')).to_be_checked()
+    expect(pg.get_by_label('Mostrar el detalle (productos, precios y pago)')).not_to_be_checked(); pg.screenshot(path=f'{SHOTS}/privacidad.png')
+    nav('Inicio')
 
     # el robot responde con los datos
     btn('Abrir asistente').click()

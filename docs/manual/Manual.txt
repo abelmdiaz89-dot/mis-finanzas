@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.9.0, diciembre de 2026.
+ejemplo. Versión 0.9.1, diciembre de 2026.
 
 CONTENIDO
 
@@ -143,13 +143,19 @@ despensa del hogar y las recomendaciones. La flecha de arriba vuelve al chat.
 
 CARGAR UNA COMPRA
 
-1) Tocá el carrito y elegí el comercio (o escribí otro y tocá Agregar).
-2) Escribí cada producto como en un chat: "yerba 4 x 5000", "5 edulcorante
-   2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total 12000".
+1) Tocá el carrito, escribí dónde estás comprando y tocá la flecha. El comercio
+   queda guardado: la próxima lo tocás.
+2) Escribí cada producto en la barra de abajo, como en WhatsApp: "yerba 4 x
+   5000", "5 edulcorante 2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total
+   12000".
 3) El precio es por unidad. Si es el total del renglón, poné "total" delante.
 4) Con + y − cambiás la cantidad. Tocando el producto editás precio, categoría,
    observaciones y vencimiento.
-5) Tocá "Finalizar compra", elegí cómo pagaste y confirmá.
+5) Arriba de la barra: Descartar, Guardar (deja el borrador) y Finalizar. Al
+   finalizar elegí cómo pagaste y confirmá.
+
+Arriba queda el total; el ícono del local muestra comercio, fecha y cantidad.
+Para quitar un comercio: Configuración > Comercios guardados.
 
 El borrador se guarda solo: podés cerrar la app y seguir después. Los productos
 ya comprados aparecen como sugerencias con su último precio.
@@ -220,10 +226,12 @@ PRECIOS E HISTORIAL
 
 QUÉ VE LA OTRA PERSONA
 
+Se elige en Estadísticas > Nosotros, junto a los candados, en "Mis compras".
+
 - La despensa y la lista son del hogar: las ven los dos, sin precios.
 - Los totales por comercio y rubro se comparten (se puede apagar).
-- El detalle de tus compras es solo tuyo, salvo que lo actives en "Qué ve la
-  otra persona".
+- El detalle de tus compras es solo tuyo, salvo que actives "Mostrar el
+  detalle".
 - La comparación de precios usa tus compras y las que te compartan.
 
 PREGUNTALE AL ROBOT

@@ -78,18 +78,18 @@ with sync_playwright() as p:
     tables['shop_items'] += [row('sum:x', 'summary', {'purchaseId': 'x', 'store': 'Libertad', 'date': month, 'totalMinor': 777700, 'cats': {'Limpieza': 777700}}),
                              row('ev:x:1', 'event', {'key': 'lavandina', 'name': 'Lavandina', 'type': 'compra', 'qty': 2, 'date': month, 'at': month})]
     nav('Inicio'); pg.get_by_role('button', name='Compras inteligentes').click()
-    pg.locator('.shop').get_by_role('button', name='Makro', exact=True).click()
+    pg.get_by_label('Nombre del comercio').fill('Makro'); pg.keyboard.press('Enter')
     pg.get_by_label('Agregar producto').fill('yerba 2 x 5000'); pg.keyboard.press('Enter')
     pg.get_by_role('button', name='Finalizar compra').click(); pg.get_by_role('dialog').get_by_role('button', name='Confirmar').click()
     pg.wait_for_timeout(4500)
     mine = [r for r in tables['shop_items'] if r['owner_id'] != OTHER]
-    assert sorted((r['kind'], r['shared']) for r in mine) == [('event', True), ('purchase', False), ('summary', True)], mine
+    assert sorted((r['kind'], r['shared']) for r in mine) == [('event', True), ('purchase', False), ('store', True), ('summary', True)], mine
     pg.locator('.segmented.tight').get_by_role('button', name='Despensa').click()
     expect(pg.locator('.shop')).to_contain_text('Lavandina'); expect(pg.locator('.shop')).to_contain_text('Yerba')
     nav('Estadísticas'); pg.get_by_role('button', name='Nosotros').click()
     expect(pg.locator('.page')).to_contain_text('Compras de los dos'); expect(pg.locator('.page')).to_contain_text('Libertad')
     pg.screenshot(path=f'{SHOTS}/compras-nosotros.png')
-    assert len(tables['shop_items']) == 5 and len(tables['transactions']) == 2, tables['shop_items']
+    assert len(tables['shop_items']) == 6 and len(tables['transactions']) == 2, tables['shop_items']
     # restablecer: con contraseña, borra lo mío en el servidor
     nav('Configuración'); pg.get_by_role('button', name='Restablecer todo').click()
     sheet = pg.get_by_role('dialog', name='Restablecer todo')

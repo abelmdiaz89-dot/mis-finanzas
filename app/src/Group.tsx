@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { account, supabase, syncNow, type Account } from './cloud';
 import { PREVIEW } from './env';
+import { ShopPrivacy } from './ShopPrivacy';
 import { today, useStore } from './store';
 import { catName, money, shortDate } from './ui';
 import { uuidFor } from '../../core/sync';
@@ -31,7 +32,7 @@ export function Group({ period }: { period: 'week' | 'month' }) {
   }, [period, state.categories.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { void load(); }, [load]);
 
-  if (!data) return <p className="muted">{msg}</p>;
+  if (!data) return <><p className="muted">{msg}</p><ShopPrivacy /></>;
   const { acc, totals, consents, names } = data;
   const net = (dim: 'category' | 'user', key: string) => totals.filter(t => t.dimension === dim && t.key === key)
     .reduce((a, t) => a + (t.kind === 'expense' ? Number(t.total_base) : t.kind === 'refund' ? -Number(t.total_base) : 0), 0);
@@ -74,6 +75,7 @@ export function Group({ period }: { period: 'week' | 'month' }) {
       })}
       {acc.members.length < 2 && <p className="muted">Invitá a la otra persona para usar los candados.</p>}
     </section>
+    <ShopPrivacy />
     {state.shared.length > 0 && <section><h3>Detalle abierto del otro</h3>
       <ul className="list">{[...state.shared].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 100).map(t => <li key={t.id} className="row between">
         <span>{t.description || catName(state.categories, t.subcategoryId)}<br /><small className="muted">{shortDate(t.date)} · {acc.members.length === 2 ? acc.members.find(m => m.id !== acc.userId)?.name : 'otra persona'} · {catName(state.categories, t.categoryId)}</small></span>
