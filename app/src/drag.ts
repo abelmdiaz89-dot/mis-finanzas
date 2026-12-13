@@ -19,7 +19,7 @@ export function useDraggable(onTap: () => void) {
     return () => window.removeEventListener('resize', f);
   }, []);
   const style: CSSProperties = pos
-    ? { left: clamp(pos.x) * (window.innerWidth - SIZE), top: clamp(pos.y) * (window.innerHeight - SIZE), right: 'auto', bottom: 'auto' } : {};
+    ? { left: clamp(pos.x) * (window.innerWidth - SIZE), top: `clamp(var(--sat), ${clamp(pos.y) * (window.innerHeight - SIZE)}px, calc(100dvh - ${SIZE}px - var(--sab)))`, right: 'auto', bottom: 'auto' } : {};
   return {
     style,
     onPointerDown: (e: PointerEvent<HTMLButtonElement>) => {

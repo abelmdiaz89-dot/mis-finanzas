@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.6, diciembre de 2026.
+ejemplo. Versión 0.7, diciembre de 2026.
 
 CONTENIDO
 
@@ -25,7 +25,8 @@ CONTENIDO
 18. Categorías
 19. Configuración y panel de administración
 20. Copias de seguridad
-21. Si algo no funciona
+21. Restablecer todo (empezar de cero)
+22. Si algo no funciona
 
 1. EMPEZAR EN 5 MINUTOS
 
@@ -458,7 +459,24 @@ Restaurar reemplaza los datos actuales. La copia no incluye claves de IA, datos
 de la cuenta ni datos de la otra persona. "Exportar a Excel (CSV)" baja todos
 tus movimientos en una planilla.
 
-21. SI ALGO NO FUNCIONA
+21. RESTABLECER TODO (EMPEZAR DE CERO)
+
+1) Guardá antes una copia de seguridad.
+2) Tocá Configuración y bajá hasta "Restablecer todo".
+3) Escribí la contraseña de tu cuenta.
+4) Tocá "Borrar todo lo mío" y después "¿Seguro?".
+
+Deja en cero tus movimientos, chat, plata del mes, objetivos, presupuestos,
+tarjetas, préstamos y gastos fijos, en el teléfono y en la cuenta, y vuelve a
+cerrar los candados que habías aceptado. Lo tuyo que era compartido desaparece
+también del otro teléfono. No toca lo de la otra persona, las categorías, la
+cuenta ni las claves.
+
+Los movimientos se pueden recuperar uno por uno en Movimientos > Ver eliminados;
+lo demás no. Sin sesión iniciada solo limpia ese teléfono y pide escribir
+BORRAR.
+
+22. SI ALGO NO FUNCIONA
 
 NO VEO LOS CAMBIOS NUEVOS
 

@@ -92,10 +92,13 @@ function record(question: string): Answer | null {
   return { text: `Anotado:\n${drafts.map(d => `• ${money(d.amountMinor, d.currency)} ${catName(s.categories, d.subcategoryId) || d.description}`).join('\n')}`, source: 'App', go: { tab: 'inicio', label: 'Ver o corregir' } };
 }
 
+/** La fecha se guarda en UTC: de noche, en Argentina, ya figura el día siguiente. */
+const localDay = (iso: string) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+
 async function quotes(question: string): Promise<Data['rates']> {
   if (asksRate(question) && !PREVIEW) await refreshRates().catch(() => 0);
   const r = getState().rates;
-  const q = (x: typeof r.USD): Quote | undefined => x && { sell: x.value, buy: x.buy, at: x.at.slice(0, 10), from: x.source === 'manual' ? 'cargado a mano' : x.from ?? 'oficial' };
+  const q = (x: typeof r.USD): Quote | undefined => x && { sell: x.value, buy: x.buy, at: localDay(x.at), from: x.source === 'manual' ? 'cargado a mano' : x.from ?? 'oficial' };
   let blue: Quote | undefined;
   if (asksRate(question) && !PREVIEW) {
     try {

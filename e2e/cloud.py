@@ -34,6 +34,11 @@ def fake(route):
         body = req.post_data_json; new = body if isinstance(body, list) else [body]
         ids = {r.get('id') for r in rows}
         rows.extend(r for r in new if 'id' not in r or r['id'] not in ids); return reply([], 201)
+    if req.method == 'PATCH':
+        where = {k: v[3:] for k, v in (x.split('=', 1) for x in u.query.split('&')) if v.startswith('eq.')}
+        hit = [r for r in rows if all(str(r.get(k)) == v for k, v in where.items())]
+        for r in hit: r.update(req.post_data_json)
+        return reply([{'id': r['id']} for r in hit])
     if req.method == 'DELETE': rows.clear(); return reply([])
     return reply([])
 
@@ -62,6 +67,16 @@ with sync_playwright() as p:
     assert [r['kind'] for r in tables['shared_items']] == ['goal'] and tables['shared_items'][0]['shared'], tables['shared_items']
     pg.get_by_role('button', name='Dejar de compartir').click(); expect(pg.get_by_role('button', name='Compartir con el grupo')).to_be_visible()
     pg.screenshot(path=f'{SHOTS}/compartir.png')
+    # restablecer: con contraseña, borra lo mío en el servidor
+    nav('Configuración'); pg.get_by_role('button', name='Restablecer todo').click()
+    sheet = pg.get_by_role('dialog', name='Restablecer todo')
+    sheet.get_by_label('Contraseña de tu cuenta').fill('clave-de-prueba-123')
+    sheet.get_by_role('button', name='Borrar todo lo mío').click(); sheet.get_by_role('button', name='¿Seguro?').click()
+    expect(sheet).to_contain_text('quedó en cero', timeout=15000)
+    assert all(r['deleted_at'] for r in tables['transactions'] if r['user_id'] == tables['shared_items'][0]['owner_id']), tables['transactions']
+    assert all(r['deleted'] for r in tables['shared_items']), tables['shared_items']
+    pg.screenshot(path=f'{SHOTS}/reset.png'); sheet.get_by_label('Cerrar').click()
+    nav('Movimientos'); expect(pg.locator('.page')).to_contain_text('No hay movimientos')
     nav('Estadísticas'); pg.get_by_role('button', name='Nosotros').click()
     expect(pg.locator('.page')).to_contain_text('20.000')
     line = pg.locator('.lockline', has_text='Alimentación')

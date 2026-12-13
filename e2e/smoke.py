@@ -30,6 +30,7 @@ with sync_playwright() as p:
     dlg.get_by_label('Importe').fill('7500'); dlg.get_by_role('button', name='Guardar').click()
     expect(pg.locator('.record').nth(1)).to_contain_text('7.500')
     # persistencia
+    pg.wait_for_timeout(500)   # deja terminar el guardado antes de recargar
     pg.reload(); expect(pg.locator('.record')).to_have_count(5)
     # eliminar (dos toques)
     pg.locator('.record').last.click()

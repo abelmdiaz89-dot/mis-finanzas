@@ -20,3 +20,9 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 ## 0.6
 
 - Icono de llave con los pasos y enlaces para sacar las claves de Gemini y Z.ai, y botón "Probar". Sin probar contra los servicios reales.
+
+## 0.7
+
+- Android: la app respeta la barra de estado y los botones del teléfono. Sin probar en el dispositivo.
+- "Restablecer todo" con contraseña de la cuenta. Probado con servidor simulado.
+- Corregida la fecha de la cotización (mostraba el día siguiente de noche).

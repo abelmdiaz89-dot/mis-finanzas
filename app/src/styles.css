@@ -13,6 +13,11 @@
   --bg:#0e1110; --surface:#181c1b; --text:#ecefed; --muted:#9aa29e; --line:#2a302e; --accent:#63c2a6; --on-accent:#06221a; --mine:#1d3a31; --bad:#ff8a80;
   --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; color-scheme: dark;
 }
+/* Espacio de la barra de estado y de los botones del teléfono. En Android lo informa Capacitor; en iPhone, env(). */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -21,9 +26,9 @@ button, .button, summary { cursor: pointer; }
 input, select { width: 100%; font-size: 16px; }
 h2 { font-size: 18px; margin: 0; } h3 { font-size: 15px; margin: 14px 0 6px; }
 p { margin: 4px 0; }
-.app { display: flex; flex-direction: column; height: 100%; }
+.app { display: flex; flex-direction: column; height: 100%; padding-top: var(--sat); }
 main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-nav { order: 2; display: flex; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom); }
+nav { order: 2; display: flex; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: var(--sab); }
 nav button { flex: 1; min-width: 0; border: 0; background: none; border-radius: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 2px; font-size: 10.5px; color: var(--muted); }
 nav button span { font-size: 18px; }
 nav button.on { color: var(--accent); font-weight: 600; }
@@ -79,7 +84,7 @@ i { display: inline-block; } .legend i, .keys i { width: 10px; height: 10px; bor
 .card { display: flex; flex-direction: column; gap: 8px; }
 .field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 8px; } .field > span { font-size: 12px; color: var(--muted); }
 .overlay { position: fixed; inset: 0; background: #0007; display: flex; align-items: flex-end; justify-content: center; z-index: 5; }
-.sheet { background: var(--bg); width: 100%; max-width: 520px; max-height: 92%; overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px; }
+.sheet { background: var(--bg); width: 100%; max-width: 520px; max-height: calc(100% - var(--sat) - 12px); overflow-y: auto; border-radius: 20px 20px 0 0; padding: 16px 16px calc(24px + var(--sab)); }
 .sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .sheet .row { justify-content: space-between; }
 .catline { display: flex; gap: 4px; margin: 4px 0; } .catline button { padding: 4px 10px; } .spacer { width: 40px; flex-shrink: 0; }
@@ -92,10 +97,10 @@ i { display: inline-block; } .legend i, .keys i { width: 10px; height: 10px; bor
   .overlay { align-items: center; } .sheet { border-radius: 20px; }
 }
 main, .app { position: relative; }
-.chat-tools { display: flex; justify-content: flex-end; padding: 4px 10px 0; }
+.chat-tools { display: flex; justify-content: flex-end; padding: 10px 10px 0; }
 .trash { border: 0; background: none; color: var(--muted); min-height: 32px; padding: 4px 6px; display: flex; gap: 4px; align-items: center; font-size: 12px; }
 .trash svg { width: 18px; height: 18px; } .trash.armed { color: var(--bad); }
-.fab { position: fixed; right: 12px; bottom: calc(132px + env(safe-area-inset-bottom)); width: 48px; height: 48px; border-radius: 50%; padding: 4px; z-index: 4;
+.fab { position: fixed; right: 12px; bottom: calc(132px + var(--sab)); width: 48px; height: 48px; border-radius: 50%; padding: 4px; z-index: 4;
   border: 2px solid #8b93f8; background: linear-gradient(135deg, #2f86e8, #6d4be8); box-shadow: 0 0 16px #4f7df066; }
 .fab svg { width: 100%; height: 100%; display: block; }
 .page { padding-bottom: 130px; }

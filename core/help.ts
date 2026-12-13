@@ -22,6 +22,8 @@ export const TOPICS: Topic[] = [
     text: 'En Objetivos, sección "Presupuestos del mes": elegí la categoría, poné el límite y tocá "Fijar límite".', go: { tab: 'goals', view: 'goals', label: 'Ir a Objetivos' } },
   { keys: /objetivo|meta|ahorro/, title: 'Objetivos',
     text: 'En Objetivos tocá "Nuevo objetivo". Para sumar plata escribí el importe y tocá "Aportar".', go: { tab: 'goals', view: 'goals', label: 'Ir a Objetivos' } },
+  { keys: /restablec|reset|resete|borrar todo|borro todo|de cero|formatear/, title: 'Restablecer todo',
+    text: 'En Configuración, abajo de "Tus datos": "Restablecer todo". Pide la contraseña de tu cuenta y deja en cero solo lo tuyo.', go: { tab: 'config', label: 'Ir a Configuración' } },
   { keys: /copia|respaldo|backup|restaurar/, title: 'Copia de seguridad',
     text: 'En Configuración > Tus datos: "Guardar copia de seguridad" y "Restaurar copia".', go: { tab: 'config', label: 'Ir a Configuración' } },
   { keys: /invit|codigo|grupo|cuenta|contrasena|sesion|sincroniz/, title: 'Cuenta y sincronización',

@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.6, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.7, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -154,6 +154,10 @@ SECCIONES = [
    ('l', ['Tocá Configuración y bajá a "Tus datos".', 'Tocá "Guardar copia de seguridad".', 'Guardá el archivo fuera del teléfono (Drive, correo).', 'Para recuperar tocá "Restaurar copia" y elegí el archivo.']),
    ('p', 'Restaurar reemplaza los datos actuales. La copia no incluye claves de IA, datos de la cuenta ni datos de la otra persona. "Exportar a Excel (CSV)" baja todos tus movimientos en una planilla.')]),
 
+ ('Restablecer todo (empezar de cero)', [
+   ('l', ['Guardá antes una copia de seguridad.', 'Tocá Configuración y bajá hasta "Restablecer todo".', 'Escribí la contraseña de tu cuenta.', 'Tocá "Borrar todo lo mío" y después "¿Seguro?".']),
+   ('p', 'Deja en cero tus movimientos, chat, plata del mes, objetivos, presupuestos, tarjetas, préstamos y gastos fijos, en el teléfono y en la cuenta, y vuelve a cerrar los candados que habías aceptado. Lo tuyo que era compartido desaparece también del otro teléfono. No toca lo de la otra persona, las categorías, la cuenta ni las claves.'),
+   ('p', 'Los movimientos se pueden recuperar uno por uno en Movimientos > Ver eliminados; lo demás no. Sin sesión iniciada solo limpia ese teléfono y pide escribir BORRAR.')]),
  ('Si algo no funciona', [
    ('h', 'No veo los cambios nuevos'),
    ('p', 'Mirá la versión al final de Configuración. Android: instalá el APK nuevo. iPhone: cerrá la app del todo y abrila con internet.'),

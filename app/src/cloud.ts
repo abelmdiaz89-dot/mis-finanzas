@@ -177,3 +177,35 @@ export async function signOut() {
   await supabase()?.auth.signOut();
   update(() => ({ shared: [], groupSpent: null }));
 }
+
+/**
+ * Restablecer: borra todo lo mío (en este teléfono y en la cuenta). No toca lo de la otra persona.
+ * Con sesión iniciada pide la contraseña de la cuenta. Los movimientos quedan en "Ver eliminados".
+ */
+export async function resetAll(password: string): Promise<string> {
+  const db = supabase();
+  const session = db && (await db.auth.getSession()).data.session;
+  const wiped = { messages: [], money: {}, alerted: {}, learned: {} };
+  if (!db || !session) {
+    if (password.trim().toUpperCase() !== 'BORRAR') throw new Error('Escribí BORRAR para confirmar.');
+    update(() => ({ ...wiped, txs: [], goals: [], budgets: [], cards: [], plans: [], recurring: [], shared: [], itemMeta: {}, sync: null, groupSpent: null }));
+    return 'Listo: este teléfono quedó en cero.';
+  }
+  if (!navigator.onLine) throw new Error('Necesitás internet para restablecer la cuenta.');
+  const check_ = await db.auth.signInWithPassword({ email: session.user.email!, password });
+  if (check_.error) throw new Error(/invalid/i.test(check_.error.message) ? 'Contraseña incorrecta. No borré nada.' : check_.error.message);
+  await running?.catch(() => {});
+  await syncNow();   // primero trae todo, para borrar también lo cargado en otro equipo
+  const me = session.user.id, at = new Date().toISOString();
+  const others = <T extends { owner?: string }>(list: T[]) => list.filter(x => x.owner && x.owner !== me);
+  update(s => ({
+    ...wiped,
+    txs: s.txs.map(t => (t.deletedAt ? t : { ...t, deletedAt: at, updatedAt: at, version: t.version + 1 })),
+    goals: others(s.goals), budgets: others(s.budgets), cards: others(s.cards), plans: others(s.plans), recurring: others(s.recurring),
+  }));
+  await running?.catch(() => {});
+  const result = await syncNow();
+  const group = getState().sync?.groupId;
+  if (group) check(await db.from('unlock_consents').delete().eq('group_id', group).eq('user_id', me));   // candados cerrados
+  return /pendiente|falló/.test(result) ? `Borrado en este teléfono. ${result} Se completa solo con conexión.` : 'Listo: todo lo tuyo quedó en cero.';
+}

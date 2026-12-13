@@ -3,6 +3,7 @@ import { version as VERSION } from '../../package.json';
 import { Admin } from './Admin';
 import { saveFile } from './save';
 import { AccountSettings } from './Account';
+import { Reset } from './Reset';
 import { AiSettings } from './AiSettings';
 import { PREVIEW } from './env';
 import { KIND_LABEL, type Category } from '../../core/types';
@@ -127,6 +128,7 @@ export function Settings() {
       }} /></label>
     </div>
     <p role="status">{info}</p>
+    <Reset />
     <p className="muted">Restaurar reemplaza los datos actuales. La copia no incluye claves de IA, datos de la cuenta ni movimientos de otras personas.</p>
     <p className="muted">Versión {VERSION}</p>
   </div>;
