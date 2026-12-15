@@ -75,3 +75,7 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 
 - Se vuelve a la pantalla de compra de 0.12.0 (se quitó la lista dentro de la compra).
 - La lista de Qué comprar se completa con lo que se carga en la compra: tilda, cantidad y precio, o agrega lo nuevo (con carrito). Se deshace al quitar el producto o descartar.
+
+## 0.12.3
+
+- Qué comprar: el período es un botón que despliega las opciones; las recomendaciones quedan plegadas y se ve la lista de compras.

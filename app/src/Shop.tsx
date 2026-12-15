@@ -359,16 +359,21 @@ function Suggestions() {
   const [custom, setCustom] = useState('');
   const [item, setItem] = useState('');
   const [msg, setMsg] = useState('');
+  const [picking, setPicking] = useState(false);
   const all = ss.products(state);
   const advice = all.map(p => recommend(p, days)).sort((a, b) => Number(a.buy === null) - Number(b.buy === null) || (b.buy ?? 0) - (a.buy ?? 0));
   const toBuy = advice.filter(a => a.buy);
   const list = ss.listEntries(state);
   const alerts = shopAlerts(all, today());
   return <>
-    <div className="options">{PERIODS.map(d => <button key={d} className={days === d && !custom ? 'chip on' : 'chip'} onClick={() => { setDays(d); setCustom(''); }}>{d} días</button>)}
-      <input className="small" inputMode="numeric" placeholder="Otro" aria-label="Días" value={custom} onChange={e => { setCustom(e.target.value); const n = Math.round(Number(e.target.value)); if (n > 0 && n <= 730) setDays(n); }} /></div>
+    <div className="period">
+      <button type="button" className="chip on" aria-haspopup="true" aria-expanded={picking} aria-label={`Período: ${days} días`} onClick={() => setPicking(!picking)}>{days} días <span aria-hidden="true">{picking ? '▴' : '▾'}</span></button>
+      {picking && <div className="options">{PERIODS.map(d => <button key={d} className={days === d && !custom ? 'chip on' : 'chip'} onClick={() => { setDays(d); setCustom(''); setPicking(false); }}>{d} días</button>)}
+        <input className="small" inputMode="numeric" placeholder="Otro" aria-label="Días" value={custom} onChange={e => { setCustom(e.target.value); const n = Math.round(Number(e.target.value)); if (n > 0 && n <= 730) setDays(n); }}
+          onKeyDown={e => { if (e.key === 'Enter') setPicking(false); }} /></div>}
+    </div>
     {alerts.length > 0 && <section><h3>Avisos</h3>{alerts.slice(0, 6).map(a => <p key={a} className="tip">{a}</p>)}</section>}
-    <section><h3>Para los próximos {days} días</h3>
+    <details className="sub advice"><summary><b>Para los próximos {days} días</b>{toBuy.length > 0 && <small className="muted"> · {toBuy.length} para comprar</small>}</summary>
       {!advice.length && <p className="muted">Cargá una compra para empezar.</p>}
       {toBuy.length > 0 && <button className="chip" onClick={() => { toBuy.forEach(a => ss.addToList(a.product.name, a.buy!)); setMsg('Lista armada.'); }}>Armar la lista con esto</button>}
       <p role="status" className="muted">{msg}</p>
@@ -376,7 +381,7 @@ function Suggestions() {
         <div className="row between"><b>{a.product.name}</b><strong>{a.buy === null ? '—' : a.buy === 0 ? 'No comprar' : fmtQty(a.buy, a.product.measure)}</strong></div>
         <p className="muted">{a.text}</p><Tag basis={a.basis} />
       </div>)}
-    </section>
+    </details>
     <section><h3>Lista de compras</h3>
       <form className="row" onSubmit={e => { e.preventDefault(); splitLines(item).forEach(t => { const l = parseLine(t, today()); if (l) ss.addToList(l.name, l.qty); }); setItem(''); }}>
         <input value={item} onChange={e => setItem(e.target.value)} placeholder="Ej.: 2 leche" aria-label="Agregar a la lista" /><button>Agregar</button></form>

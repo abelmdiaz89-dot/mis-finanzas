@@ -89,7 +89,8 @@ i { display: inline-block; } .legend i, .keys i { width: 10px; height: 10px; bor
 .sheet header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
 .sheet .row { justify-content: space-between; }
 .catline { display: flex; gap: 4px; margin: 4px 0; } .catline button { padding: 4px 10px; } .spacer { width: 40px; flex-shrink: 0; }
-.indent { padding-left: 14px; } details.sub { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.indent { padding-left: 14px; } .period { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; } details.advice > summary { padding: 10px 2px; }
+details.sub { padding: 6px 0; border-bottom: 1px solid var(--line); }
 @media (min-width: 900px) {
   .app { flex-direction: row; }
   nav { order: 0; flex-direction: column; width: 190px; border-top: 0; border-right: 1px solid var(--line); padding: 14px 8px; gap: 4px; }

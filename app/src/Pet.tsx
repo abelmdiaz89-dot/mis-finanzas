@@ -59,9 +59,9 @@ export function Robot({ face = 'normal' }: { face?: Face }) {
 // ---------- zonas libres ----------
 const BLOCK = 'button,input,select,textarea,a,summary,label,nav,form,canvas,svg,img,.sheet,.bars,.tile,.record,.bubble,.meter,.cal,.alert';
 function freeAt(x: number, y: number, self: Element): boolean {
-  const box = { l: x - 12, r: x + 60, t: y - 4, b: y + 68 };              // cuerpo con brazos y piernas
+  const box = { l: x - 20, r: x + 68, t: y - 12, b: y + 76 };              // cuerpo con brazos y piernas
   if (box.l < -12 || box.r > window.innerWidth + 12 || box.t < 0 || box.b > window.innerHeight) return false;
-  for (let px = box.l + 4; px <= box.r - 4; px += 16) for (let py = box.t + 4; py <= box.b - 4; py += 16) {
+  for (let px = box.l + 4; px <= box.r - 4; px += 12) for (let py = box.t + 4; py <= box.b - 4; py += 12) {
     const el = document.elementsFromPoint(Math.min(window.innerWidth - 1, Math.max(1, px)), py).find(e => !self.contains(e));
     if (!el) continue;
     if (el.closest(BLOCK)) return false;

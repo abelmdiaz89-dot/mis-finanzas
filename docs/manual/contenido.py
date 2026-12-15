@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.12.2, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.12.3, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -56,7 +56,7 @@ SECCIONES = [
    ('l', ['En Despensa tocá "Relevar stock antes de comprar".', 'Elegí para cuántos días querés comprar.', 'En cada producto escribí cuánto queda o marcá Agotado, Disponible, No recuerdo o No lo compré.', 'Leé la sugerencia que aparece debajo y tocá "Guardar relevamiento".']),
    ('img', 'relevar'),
    ('h', 'Qué comprar y lista'),
-   ('p', 'En "Qué comprar" elegí 15, 30, 60, 90, 120 días u otro número. Cada recomendación explica por qué y dice en qué se basa:'),
+   ('p', 'En "Qué comprar" tocá el botón de arriba (muestra los días elegidos) y elegí 15, 30, 60, 90, 120 días u otro número. Las recomendaciones están plegadas: tocá "Para los próximos N días" para verlas; por defecto queda a la vista solo la lista de compras. Cada recomendación explica por qué y dice en qué se basa:'),
    ('b', ['Con datos: sale de relevamientos.', 'Estimación: sale de pocas mediciones; tomala como orientación.', 'Información insuficiente: no hay cómo calcularlo, así que no inventa una cantidad.']),
    ('p', '"Armar la lista con esto" pasa las cantidades a la lista de compras, que ven los dos. Se tilda sola cuando confirmás una compra con ese producto.'),
    ('img', 'quecomprar'),

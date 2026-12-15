@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.12.2, diciembre de 2026.
+ejemplo. Versión 0.12.3, diciembre de 2026.
 
 CONTENIDO
 
@@ -202,8 +202,10 @@ RELEVAR ANTES DE COMPRAR
 
 QUÉ COMPRAR Y LISTA
 
-En "Qué comprar" elegí 15, 30, 60, 90, 120 días u otro número. Cada
-recomendación explica por qué y dice en qué se basa:
+En "Qué comprar" tocá el botón de arriba (muestra los días elegidos) y elegí 15,
+30, 60, 90, 120 días u otro número. Las recomendaciones están plegadas: tocá
+"Para los próximos N días" para verlas; por defecto queda a la vista solo la
+lista de compras. Cada recomendación explica por qué y dice en qué se basa:
 
 - Con datos: sale de relevamientos.
 - Estimación: sale de pocas mediciones; tomala como orientación.

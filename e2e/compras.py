@@ -71,8 +71,9 @@ with sync_playwright() as p:
     btn('Guardar relevamiento (3)').click()
 
     # PRUEBA 4: qué comprar para otros cuatro meses
-    tab('Qué comprar'); btn('120 días').click()
+    tab('Qué comprar'); btn('Período: 30 días').click(); btn('120 días').click(); expect(pg.locator('.shop')).not_to_contain_text('15 días')   # el selector se cierra y las recomendaciones están plegadas
     tip = lambda n: pg.locator('.shop .tip', has_text=n).last
+    expect(pg.locator('details.advice')).not_to_have_attribute('open', ''); pg.locator('details.advice summary').click()
     expect(tip('Yerba').locator('strong')).to_have_text('3')
     expect(tip('Edulcorante').locator('strong')).to_have_text('1')
     expect(tip('Papel higiénico').locator('strong')).to_have_text('3')
