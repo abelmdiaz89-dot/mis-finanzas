@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.12.0, diciembre de 2026.
+ejemplo. Versión 0.12.1, diciembre de 2026.
 
 CONTENIDO
 
@@ -140,6 +140,15 @@ Si escribís un plan ("voy a gastar 5000") no se registra nada.
 
 El carrito arriba a la izquierda, en Inicio, abre las compras del súper, la
 despensa del hogar y las recomendaciones. La flecha de arriba vuelve al chat.
+
+LA LISTA DE COMPRAS
+
+Anotá lo que falta en "Qué comprar > Lista de compras" (por ejemplo "2 leche").
+Ahí se tilda y se tacha. Cuando estás en el súper, abrí "Compra", elegí el
+comercio y la lista aparece adentro: escribí el precio de cada producto (te
+sugiere el último que pagaste) y tocá ✓. El producto se tacha, pasa a la compra
+con su precio y se suma al total de arriba. Lo que no está en la lista lo
+agregás escribiendo abajo, como siempre.
 
 CARGAR UNA COMPRA
 

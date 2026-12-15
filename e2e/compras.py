@@ -79,6 +79,13 @@ with sync_playwright() as p:
     expect(tip('Yerba')).to_contain_text('3 compras (7)')
     btn('Armar la lista con esto').click(); expect(pg.locator('.shop')).to_contain_text('Yerba × 3')
     pg.screenshot(path=f'{SHOTS}/que-comprar.png', full_page=True)
+    # la lista dentro de la compra: precio por producto, se tacha y suma al total
+    tab('Compra'); start('Día'); sec = pg.locator('.sub', has_text='Lista de compras'); expect(sec).to_contain_text('Yerba × 3')
+    pg.get_by_label('Precio de Yerba').fill('2000'); pg.get_by_label('Comprado: Yerba').click()
+    expect(sec.locator('.done', has_text='Yerba')).to_be_visible(); expect(pg.locator('.shop-head .total')).to_contain_text('6.000')
+    pg.get_by_label('Precio de Edulcorante').fill('1000'); pg.get_by_label('Comprado: Edulcorante').click(); expect(pg.locator('.shop-head .total')).to_contain_text('7.000')
+    pg.screenshot(path=f'{SHOTS}/compra-lista.png'); btn('Descartar').click(); btn('¿Seguro?').click()
+    nav('Inicio'); btn('Compras inteligentes').click(); tab('Qué comprar')
     tab('Precios'); expect(pg.locator('.shop')).to_contain_text('Más barato: Carrefour'); pg.screenshot(path=f'{SHOTS}/precios.png')
 
     # PRUEBAS 5 y 7: en las estadísticas, una sola vez

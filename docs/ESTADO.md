@@ -70,3 +70,7 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Nuevo: malabares, aplausos, aburrirse, enojarse solo, caminata sobre el piso; pedidos por botones y chat (core/pet.ts order).
 - Evoluciona antes: brazos 45 s, piernas 60 s.
 - Sin probar en teléfonos reales ni Safari.
+
+## 0.12.1
+
+- La lista de compras aparece dentro de la compra: precio por producto, ✓ tacha y suma al total.
