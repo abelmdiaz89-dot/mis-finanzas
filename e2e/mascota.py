@@ -32,8 +32,8 @@ with sync_playwright() as p:
     expect(pg.locator('.pet-say')).to_contain_text('5.000')
     pg.evaluate('document.activeElement.blur()')
     # evolución
-    wait(110); expect(pet).to_have_class(__import__('re').compile(r'\barms\b')); assert 'legs' not in pet.get_attribute('class').split()
-    wait(35); assert 'legs' in pet.get_attribute('class').split(); wait(3)
+    wait(48); expect(pet).to_have_class(__import__('re').compile(r'\barms\b')); assert 'legs' not in pet.get_attribute('class').split()
+    wait(15); assert 'legs' in pet.get_attribute('class').split(); wait(3)
     pg.screenshot(path=f'{SHOTS}/pet-evolucion.png')
     seen, moved = set(), 0
     for i in range(400):
@@ -77,6 +77,20 @@ with sync_playwright() as p:
     pg.get_by_label('Modo discreto').uncheck(); pg.get_by_label('Frecuencia de actividades').select_option('mucha')
     pg.evaluate('document.activeElement.blur()'); wait(90); assert 'legs' in pet.get_attribute('class').split()
     pg.get_by_role('button', name='Restablecer apariencia').click(); wait(3); assert 'legs' not in pet.get_attribute('class').split()
+    # pedidos: desde el chat y con los botones; los brazos salen del cuello y el círculo desaparece
+    pg = open_app(); pet = pg.locator('.pet'); fab = pg.get_by_role('button', name='Abrir asistente'); dialog = pg.get_by_role('dialog')
+    def circle(): return pg.evaluate("getComputedStyle(document.querySelector('.fab'), '::before').opacity")
+    assert circle() == '1'
+    for chip, action, shot in [('🤹 Malabares', 'malabares', 'malabares'), ('😠 Enojate', 'enojarse', 'enojado'), ('🥱 Aburrite', 'aburrirse', 'aburrido'), ('💃 Bailá', 'bailar', 'baila')]:
+        fab.click(force=True); wait(1)
+        if not dialog.count(): wait(6); fab.click(force=True); wait(1)   # estaba transformado: el primer toque lo restaura
+        pg.get_by_role('button', name=chip).click(); wait(2.5)
+        expect(dialog).to_have_count(0); expect(pet).to_have_attribute('data-action', action)
+        assert 'arms' in pet.get_attribute('class').split()
+        pg.wait_for_timeout(1300); assert circle() == '0'; pg.screenshot(path=f'{SHOTS}/pet-{shot}.png'); wait(12)
+    fab.click(force=True); wait(6); assert 'arms' not in pet.get_attribute('class').split(); pg.wait_for_timeout(900); assert circle() == '1'
+    fab.click(force=True); wait(1); pg.get_by_label('Pregunta al asistente').fill('caminá'); pg.get_by_role('button', name='Preguntar').click(); wait(0.5)
+    expect(dialog).to_have_count(0); expect(pet).to_have_attribute('data-action', 'caminar'); pg.wait_for_timeout(600); pg.screenshot(path=f'{SHOTS}/pet-camina.png')
     # sacudir, soltar y lanzar
     pg = open_app(); pet = pg.locator('.pet'); fab = pg.get_by_role('button', name='Abrir asistente'); m = pg.mouse
     expect(pg.get_by_label('Limpiar chat')).to_be_visible(); expect(pg.get_by_label('Limpiar chat')).to_be_disabled()

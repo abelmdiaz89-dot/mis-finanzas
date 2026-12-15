@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.11.0, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.12.0, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -153,8 +153,10 @@ SECCIONES = [
    ('h', 'Anotar desde el robot'),
    ('p', 'Empezá con "anotá": "anotá 5000 de pan". También sirve "gasté 3000 en nafta". Contesta qué anotó y lo podés corregir en Inicio.'),
    ('h', 'La mascota'),
-   ('p', 'El robot parpadea, mira y reacciona cuando anotás. Si no lo tocás, evoluciona de a poco: primero se aburre (cerca de 1 minuto), le salen brazos (cerca de 2), piernas, y después camina, juega, estudia, escala los bordes o se duerme.'),
+   ('p', 'El robot parpadea, mira y reacciona cuando anotás. Si no lo tocás, evoluciona de a poco: primero mira y se aburre; cerca de los 45 segundos se le va el círculo y le salen cuerpo y brazos desde el cuello, después las piernas, y entonces camina, hace malabares, baila, aplaude, juega, estudia, se enoja o se duerme.'),
    ('b', ['Si ya le salieron brazos o piernas, o está lejos, un toque lo devuelve a su forma y lugar. Otro toque abre el asistente.', 'Si está en su forma original, un toque lo saluda y abre el asistente.', 'Cuando usás la app vuelve a su lugar para no tapar botones.', 'Festeja ahorros y metas cumplidas y se preocupa si se pasa un presupuesto.', 'Si interrumpís seguido una actividad, la hace menos.']),
+   ('h', 'Pedirle cosas'),
+   ('p', 'Abrí el asistente y tocá uno de los botones de abajo (Caminá, Malabares, Bailá, Jugá, Divertite, Aburrite, Enojate, Dormí), o escribilo: "hacé malabares", "caminá", "enojate". La ventana se cierra para que lo veas. Un toque lo devuelve a su forma original.'),
    ('h', 'Jugar con él'),
    ('b', ['Agitalo un poco sin soltarlo: se divierte.', 'Agitalo más fuerte: se marea.', 'Si lo mareás otra vez enseguida, se enoja.', 'Lanzalo y soltalo en movimiento: vuela, rebota y queda abajo.', 'Si lo soltás despacio, queda donde lo dejaste.']),
    ('h', 'Enseñarle'),

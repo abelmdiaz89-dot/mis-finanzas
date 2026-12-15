@@ -63,3 +63,10 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Compras: la barra del comercio va abajo.
 - El tacho del chat y del asistente se ve siempre (apagado si no hay nada).
 - Sin probar en Safari/iPhone ni en teléfonos reales (no hay WebKit en el entorno).
+
+## 0.12.0
+
+- Robot rediseñado (misma identidad: antena y ojos celestes). Al evolucionar desaparece el círculo; brazos desde el cuello, con cuerpo y pies.
+- Nuevo: malabares, aplausos, aburrirse, enojarse solo, caminata sobre el piso; pedidos por botones y chat (core/pet.ts order).
+- Evoluciona antes: brazos 45 s, piernas 60 s.
+- Sin probar en teléfonos reales ni Safari.

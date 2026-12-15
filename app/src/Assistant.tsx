@@ -3,13 +3,23 @@ import { ask, type Answer } from './ai';
 import { Sheet } from './ui';
 import { Pet } from './Pet';
 import { KeyGuide, KeyIcon } from './KeyGuide';
+import { order, type Action } from '../../core/pet';
+import { useStore } from './store';
 import type { Go } from '../../core/help';
 
+const TRICKS: [string, Action][] = [['🚶 Caminá', 'caminar'], ['🤹 Malabares', 'malabares'], ['💃 Bailá', 'bailar'], ['⚽ Jugá', 'jugar'], ['😂 Divertite', 'divertirse'], ['🥱 Aburrite', 'aburrirse'], ['😠 Enojate', 'enojarse'], ['😴 Dormí', 'dormir']];
 type Turn = { q: string; a?: Answer };
 const IDEAS = ['¿Cómo vamos este mes?', '¿A cuánto está el dólar?', '¿Cuánto me queda?', '¿Qué vence este mes?', '¿Qué tengo que comprar?', 'Consejos de compras', '¿Qué aprendiste?', '¿Dónde están los candados?', 'Dame consejos para ahorrar'];
 
 export function Assistant({ onGo, tab }: { onGo: (go: Go) => void; tab: string }) {
   const [open, setOpen] = useState(false);
+  const { state } = useStore();
+  const lively = state.pet.animations && !state.pet.discreet;
+  // Se cierra la ventana para verlo en acción.
+  const perform = (action: Action) => {
+    setOpen(false); setText('');
+    setTimeout(() => window.dispatchEvent(new CustomEvent('pet-do', { detail: action })), 80);
+  };
   const [guide, setGuide] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const epoch = useRef(0);   // una respuesta que llega después de borrar se descarta
@@ -20,7 +30,10 @@ export function Assistant({ onGo, tab }: { onGo: (go: Go) => void; tab: string }
 
   const send = async (q: string) => {
     if (!q.trim() || busy) return;
+    const trick = order(q);
+    if (trick && lively) return perform(trick);
     setText('');
+    if (trick) return setTurns(t => [...t, { q, a: { text: 'Tengo las animaciones apagadas. Activalas en Configuración > Robot asistente (mascota).', source: 'App' } }]);
     const at = epoch.current, previous = turns.slice(-3).map(t => t.q);
     setTurns(t => [...t, { q }]);
     const a = await ask(q, previous).catch((): Answer => ({ text: 'No pude responder.', source: 'error' }));
@@ -48,6 +61,7 @@ export function Assistant({ onGo, tab }: { onGo: (go: Go) => void; tab: string }
         </div>)}
         <div ref={end} />
       </div>
+      {lively && <div className="tricks" role="group" aria-label="Pedile al robot">{TRICKS.map(([label, a]) => <button key={a} className="chip" onClick={() => perform(a)}>{label}</button>)}</div>}
       <form className="row" onSubmit={e => { e.preventDefault(); void send(text); }}>
         <input value={text} onChange={e => setText(e.target.value)} placeholder="Preguntá o anotá un gasto" aria-label="Pregunta al asistente" />
         <button className="send" aria-label="Preguntar" disabled={busy}>➤</button>

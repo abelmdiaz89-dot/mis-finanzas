@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { budgetStatus, goalPlan, recommendations } from '../../core/finance';
 import { habits } from '../../core/habits';
-import { ACTIONS, changed, factor, newPet, react, restore, settle, start, tick, touch, type Context, type Face, type Pet as PetModel } from '../../core/pet';
+import { ACTIONS, changed, factor, newPet, react, restore, settle, STAGES, start, tick, touch, type Action, type Context, type Face, type Pet as PetModel } from '../../core/pet';
 import { shopAlerts } from '../../core/shop';
 import { reversals, shaken, step, THROW, velocity, type Body, type Sample } from '../../core/toss';
 import { useDraggable } from './drag';
@@ -11,38 +11,50 @@ import { today, update, useStore } from './store';
 import { catName, money } from './ui';
 
 const MOUTH: Record<Face, string> = {
-  normal: 'M19 30h10', sonrisa: 'M19 29q5 4 10 0', sorpresa: 'M24 28a2 2 0 1 0 .01 0', bostezo: 'M24 27c-4 0-4 6 0 6s4-6 0-6',
-  preocupado: 'M19 31q5-4 10 0', enojado: 'M19 31q5-3 10 0', dormido: 'M21 30h6', concentrado: 'M21 30h6',
-  risa: 'M18 28h12q-6 9-12 0', mareado: 'M18 31q3-3 6 0t6 0',
+  normal: 'M20.5 27.5q3.5 2.6 7 0', sonrisa: 'M19.5 27q4.5 4.5 9 0', sorpresa: 'M24 27.2a1.7 1.7 0 1 0 .01 0', bostezo: 'M24 26c-3 0-3 5 0 5s3-5 0-5',
+  preocupado: 'M20 29.6q4-3.6 8 0', enojado: 'M20 29.6q4-3 8 0', dormido: 'M21.5 28.5h5', concentrado: 'M21.5 28.5h5',
+  risa: 'M19.5 27h9q-4.5 6.5-9 0z', mareado: 'M19.5 28.5q2.25-2.6 4.5 0t4.5 0', aburrido: 'M20.5 29h7',
 };
-const BROWS: Partial<Record<Face, string>> = { enojado: 'M16 19l6 2M32 19l-6 2', preocupado: 'M16 21l6-2M32 21l-6-2' };
+const BROWS: Partial<Record<Face, string>> = { enojado: 'M15.5 18.6l6 2.2M32.5 18.6l-6 2.2', preocupado: 'M15.5 20.6l6-2.2M32.5 20.6l-6-2.2' };
+
+// El mismo robot (cabeza, antena, ojos celestes). El cuello, el cuerpo y las extremidades aparecen al evolucionar.
+const Limb = ({ x, y, side, kind }: { x: number; y: number; side: 'l' | 'r'; kind: 'arm' | 'leg' }) => {
+  const s = side === 'l' ? -1 : 1;
+  const d = kind === 'arm' ? `M0 0C${s * 8} 0 ${s * 13} 4 ${s * 16} 11` : `M0 0q${s * 0.5} 6 ${s * 2.5} 11`;
+  return <g transform={`translate(${x} ${y})`}><g className={`limb ${kind} ${side}`} fill="none" strokeLinecap="round">
+    <path d={d} stroke="#6d5be8" strokeWidth={kind === 'arm' ? 4.6 : 5} /><path d={d} stroke="#a9b1ff" strokeWidth="1.8" />
+    {kind === 'arm' ? <circle cx={s * 16} cy="12" r="3.4" fill="#f5f6ff" stroke="#6d5be8" strokeWidth="1.6" />
+      : <ellipse cx={s * 3.8} cy="13" rx="4.6" ry="2.8" fill="#f5f6ff" stroke="#6d5be8" strokeWidth="1.6" />}
+  </g></g>;
+};
 
 export function Robot({ face = 'normal' }: { face?: Face }) {
   return <svg viewBox="0 0 48 48" aria-hidden="true">
-    <g className="neck" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round"><path d="M21 40h6" /></g>
-    <g className="head">
-      <g fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round">
-        <rect x="12" y="16" width="24" height="19" rx="7" /><path d="M24 16v-5M7 23v6M41 23v6" /><path className="mouth" d={MOUTH[face]} />
-        {BROWS[face] && <path d={BROWS[face]} strokeWidth="1.8" />}
+    <g className="figure">
+      <Limb kind="leg" side="l" x={20.5} y={51} /><Limb kind="leg" side="r" x={27.5} y={51} />
+      <g className="body">
+        <rect x="21" y="34" width="6" height="6" rx="1.5" fill="#6d5be8" />
+        <rect x="16" y="38.5" width="16" height="14.5" rx="6.5" fill="#f5f6ff" stroke="#6d5be8" strokeWidth="1.8" />
+        <circle className="heart" cx="24" cy="46" r="2.3" fill="#22d3ee" />
       </g>
-      <circle cx="24" cy="10" r="2.6" fill="#67e8f9" />
-      <g className="look">{face === 'mareado'
-        ? [19, 29].map(x => <path key={x} className="spiral" d={`M${x} 24a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0`} fill="none" stroke="#67e8f9" strokeWidth="1.4" strokeLinecap="round" />)
-        : <g className="eyes"><circle cx="19" cy="24" r="2.8" fill="#67e8f9" /><circle cx="29" cy="24" r="2.8" fill="#67e8f9" /></g>}</g>
+      <Limb kind="arm" side="l" x={22} y={38.5} /><Limb kind="arm" side="r" x={26} y={38.5} />
+      <g className="head">
+        <path d="M24 13V9" stroke="#f5f6ff" strokeWidth="2.2" strokeLinecap="round" />
+        <circle className="tip" cx="24" cy="7.8" r="2.7" fill="#67e8f9" stroke="#6d5be8" strokeWidth="1" />
+        <g fill="#a9b1ff" stroke="#6d5be8" strokeWidth="1.2"><rect x="6.5" y="19.5" width="5" height="10" rx="2.5" /><rect x="36.5" y="19.5" width="5" height="10" rx="2.5" /></g>
+        <rect x="9.5" y="12.5" width="29" height="23.5" rx="11" fill="#f5f6ff" stroke="#6d5be8" strokeWidth="1.6" />
+        <rect className="visor" x="12.8" y="16.5" width="22.4" height="16" rx="7.5" fill="#1c2158" />
+        <path className="mouth" d={MOUTH[face]} fill={face === 'risa' ? '#67e8f9' : 'none'} stroke="#67e8f9" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        {BROWS[face] && <path d={BROWS[face]} stroke="#67e8f9" strokeWidth="1.5" strokeLinecap="round" />}
+        <g fill="#ff8fc0" opacity=".85"><circle cx="15.4" cy="28.2" r="1.3" /><circle cx="32.6" cy="28.2" r="1.3" /></g>
+        <g className="look">{face === 'mareado'
+          ? [19, 29].map(x => <path key={x} className="spiral" d={`M${x} 23a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0`} fill="none" stroke="#67e8f9" strokeWidth="1.3" strokeLinecap="round" />)
+          : <g className="eyes">{[19, 29].map(x => <g key={x}><circle className="iris" cx={x} cy="22.8" r="3" fill="#67e8f9" /><circle cx={x + 1} cy="21.8" r="1" fill="#fff" /></g>)}</g>}</g>
+      </g>
+      <g className="balls">{['#fbb315', '#22c1a1', '#f0638a'].map(c => <circle key={c} r="3.6" fill={c} stroke="#fff" strokeWidth=".8" />)}</g>
     </g>
   </svg>;
 }
-
-const Limb = ({ x, y, side, kind }: { x: number; y: number; side: 'l' | 'r'; kind: 'arm' | 'leg' }) => {
-  const s = side === 'l' ? -1 : 1;
-  const d = kind === 'arm' ? `M0 0q${s * 11} 2 ${s * 11} 13` : `M0 -2q${s * 1} 9 ${s * 3} 17`;
-  const end = kind === 'arm' ? [s * 11, 14] : [s * 4, 16];
-  return <g transform={`translate(${x} ${y})`}><g className={`limb ${kind} ${side}`}>
-    <path d={d} stroke="#8b93f8" strokeWidth="6.5" /><path d={d} stroke="#4f6fe8" strokeWidth="3.4" />
-    {kind === 'arm' ? <circle cx={end[0]} cy={end[1]} r="3.4" fill="#67e8f9" stroke="#4f6fe8" strokeWidth="1" />
-      : <path d={`M${end[0] - 2} ${end[1]}h${s > 0 ? 7 : 4}M${end[0] - (s > 0 ? 2 : 5)} ${end[1]}h3`} stroke="#67e8f9" strokeWidth="4" />}
-  </g></g>;
-};
 
 // ---------- zonas libres ----------
 const BLOCK = 'button,input,select,textarea,a,summary,label,nav,form,canvas,svg,img,.sheet,.bars,.tile,.record,.bubble,.meter,.cal,.alert';
@@ -73,8 +85,14 @@ function spot(kind: string, self: Element, rng = Math.random): { x: number; y: n
 
 const LINES: Partial<Record<string, string>> = {
   bostezar: 'Necesito descansar un poquito.', esperar: '¿Todavía estamos trabajando?', suspirar: 'Me estoy aburriendo…', estudiar: 'Estoy estudiando tus finanzas.',
-  divertirse: '¡Jajaja, otra vez!', marearse: 'Uy… todo me da vueltas 😵‍💫', volar: '¡Yujuuu!', brazos: '¡Mirá, me salieron brazos!', piernas: '¡Y ahora piernas!', dormir: 'Zzz…', enojarse: '¡Ey, tranqui!', jugar: '¡Qué divertido!', colgarse: '¡Mirame acá arriba!',
+  divertirse: '¡Jajaja, otra vez!', marearse: 'Uy… todo me da vueltas 😵‍💫', volar: '¡Yujuuu!', malabares: '¡Mirá estos malabares!', aplaudir: '¡Bravo! 👏', aburrirse: 'Qué aburrimiento…', impacientarse: '¡Hace rato que no me das bola! 😤', bailar: '🎵 La la la…', caminar: 'Voy a estirar las piernas.', brazos: '¡Mirá, me salieron brazos!', piernas: '¡Y ahora piernas!', dormir: 'Zzz…', enojarse: '¡Ey, tranqui!', jugar: '¡Qué divertido!', colgarse: '¡Mirame acá arriba!',
 };
+/** Caminata: sobre la misma línea de su lugar (el "piso"), hasta el punto libre más lejano que encuentre. */
+function stroll(self: Element, from: number, homeTop: number): { x: number; y: number } | null {
+  const free = Array.from({ length: 24 }, () => 14 + Math.random() * (window.innerWidth - 76)).filter(x => freeAt(x, homeTop - 18, self));
+  const x = free.sort((a, b) => Math.abs(b - from) - Math.abs(a - from))[0];
+  return x === undefined || Math.abs(x - from) < 60 ? null : { x, y: homeTop };
+}
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
 export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
@@ -93,6 +111,8 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
   const felt = useRef('');                 // lo que ya sintió en este agarre
   const dizzy = useRef<number[]>([]);      // mareos recientes
   const flight = useRef(0);
+  const show = useRef(0);                  // haciendo algo que le pidieron: hasta cuándo
+  const [dir, setDir] = useState<'l' | 'r'>('r');
   const [bump, setBump] = useState(false);
 
   const speak = useCallback((text: string, always = false) => {
@@ -119,10 +139,13 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
     let model = next;
     const self = root.current;
     if (next.history.at(-1) !== undefined && ACTIONS[next.action].travel && next.until !== prev.until && self) {
-      const to = spot(next.action, self);
-      if (!to) model = start(next, 'explorar', Date.now());
+      const home = self.getBoundingClientRect(), o = live.current.offset;
+      const still = !live.current.prefs.move || reduced();
+      const walking = next.action === 'caminar' || next.action === 'correr';
+      const to = still ? null : (walking && stroll(self, home.left + o.x, home.top)) || spot(next.action, self);
+      if (!to) { if (Date.now() >= show.current) model = start(next, 'explorar', Date.now()); }
       else {
-        const home = self.getBoundingClientRect(), o = live.current.offset;
+        setDir(to.x < home.left + o.x ? 'l' : 'r');
         const distance = Math.hypot(to.x - home.left - o.x, to.y - home.top - o.y);
         setOffset({ x: to.x - home.left, y: to.y - home.top, secs: Math.min(ACTIONS[next.action].secs - 0.3, Math.max(0.8, distance / (next.action === 'correr' ? 220 : 80))) });
       }
@@ -132,14 +155,14 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
     setPet(model);
     if (model.action !== prev.action) {
       const line = LINES[model.action] ?? (model.action === 'explorar' ? insight() : model.action === 'saludar' && live.current.prefs.name ? `¡Hola, ${live.current.prefs.name}!` : '');
-      if (line) speak(line, ['brazos', 'piernas', 'enojarse', 'saludar', 'divertirse', 'marearse', 'volar'].includes(model.action));
+      if (line) speak(line, Date.now() < show.current || ['brazos', 'piernas', 'enojarse', 'saludar', 'divertirse', 'marearse', 'volar'].includes(model.action));
     }
   }, [goHome, speak]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // reloj: liviano, y detenido con la app en segundo plano
   useEffect(() => {
     const id = setInterval(() => {
-      if (document.hidden || held.current) return;
+      if (document.hidden || held.current || Date.now() < show.current) return;
       const now = Date.now(), p = live.current.prefs;
       const busy = !!document.querySelector('.sheet') || !!document.activeElement?.matches('input,textarea,select') || now - lastUse.current < 8000;
       if (busy) goHome();
@@ -153,16 +176,26 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
     let typed = 0;
     const used = (e: Event) => {
       if (root.current?.contains(e.target as Node)) return;
-      lastUse.current = Date.now(); goHome(); setSay('');
+      lastUse.current = Date.now();
+      if (Date.now() < show.current) return;       // terminá lo que le pidieron
+      goHome(); setSay('');
       apply(settle(live.current.pet, Date.now()));
       if (e.type === 'input' && Date.now() - typed > 4000) { typed = Date.now(); apply(react(live.current.pet, 'escribiendo', Date.now())); }
     };
     const events = ['pointerdown', 'keydown', 'input', 'wheel', 'touchmove'] as const;
     events.forEach(n => document.addEventListener(n, used, true));
-    const reset = () => { goHome(); setSay(''); apply(restore(Date.now())); };
+    const reset = () => { show.current = 0; goHome(); setSay(''); apply(restore(Date.now())); };
+    const perform = (e: Event) => {
+      const action = (e as CustomEvent<Action>).detail, now = Date.now(), p = live.current.prefs;
+      if (!p.animations || p.discreet || held.current) return;
+      show.current = now + ACTIONS[action].secs * 1000;
+      // Después sigue por su cuenta, con la forma completa, hasta que lo toquen.
+      apply(start({ ...live.current.pet, arms: true, legs: true, idleSince: now - STAGES.free * factor(p) * 1000 }, action, now));
+    };
+    window.addEventListener('pet-do', perform);
     window.addEventListener('pet-reset', reset);
     window.addEventListener('resize', reset);
-    return () => { events.forEach(n => document.removeEventListener(n, used, true)); window.removeEventListener('pet-reset', reset); window.removeEventListener('resize', reset); };
+    return () => { events.forEach(n => document.removeEventListener(n, used, true)); window.removeEventListener('pet-do', perform); window.removeEventListener('pet-reset', reset); window.removeEventListener('resize', reset); };
   }, [apply, goHome]);
 
   const event = useCallback((c: Context, text: string) => {
@@ -209,7 +242,7 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
 
   const grab = () => {
     setOffset({ x: 0, y: 0, secs: 0 }); lastUse.current = Date.now(); clearTimeout(open.current); setSay('');
-    held.current = true; path.current = []; felt.current = '';
+    held.current = true; path.current = []; felt.current = ''; show.current = 0;
   };
   const move = (x: number, y: number, t: number) => {
     path.current = [...path.current.filter(s => t - s.t < 1600), { x, y, t }];
@@ -251,6 +284,7 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
     const away = changed(p) || !!live.current.offset.x || !!live.current.offset.y;
     lastUse.current = now; clearTimeout(open.current); setSay('');
     if (caught.current) { caught.current = false; return; }
+    show.current = 0;
     // Lo que se interrumpe seguido, lo hace menos.
     if (away && ['caminar', 'correr', 'escalar', 'colgarse', 'saltar', 'jugar', 'bailar'].includes(p.action)) {
       update(s => ({ pet: { ...s.pet, dislikes: { ...s.pet.dislikes, [p.action]: Math.min(10, (s.pet.dislikes[p.action] ?? 0) + 1) } } }));
@@ -274,13 +308,9 @@ export function Pet({ onOpen, tab }: { onOpen: () => void; tab: string }) {
   };
   return <div ref={root} className={`pet${pet.arms ? ' arms' : ''}${pet.legs ? ' legs' : ''}${lively ? ' lively' : ''}${offset.x || offset.y ? ' away' : ''}${bump ? ' bump' : ''}`}
     onAnimationEnd={e => { if (e.animationName === 'rebote') setBump(false); }}
-    style={style} data-state={pet.state} data-action={lively ? pet.action : 'quieto'} data-face={pet.face}>
+    style={style} data-state={pet.state} data-action={lively ? pet.action : 'quieto'} data-face={pet.face} data-dir={dir}>
     <div className="pet-move" style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, transitionDuration: `${offset.secs}s` }}>
       <div className="pet-act">
-        <svg className="limbs" viewBox="-24 -24 96 96" aria-hidden="true" fill="none" strokeLinecap="round">
-          <Limb kind="leg" side="l" x={17} y={45} /><Limb kind="leg" side="r" x={31} y={45} />
-          <Limb kind="arm" side="l" x={4} y={30} /><Limb kind="arm" side="r" x={44} y={30} />
-        </svg>
         <button className="fab" aria-label="Abrir asistente" onPointerDown={down} {...handlers}><Robot face={pet.face} /></button>
         {pet.action === 'marearse' && <span className="prop stars" aria-hidden>💫</span>}
         {pet.action === 'jugar' && <span className="prop ball" aria-hidden />}

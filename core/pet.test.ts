@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { lesson, habits } from './habits';
 import { classify } from './parser';
 import { defaultCategories } from './categories';
-import { ACTIONS, changed, newPet, PET_DEFAULTS, pick, react, settle, start, STAGES, tick, touch, type Action, type Pet, type PetState } from './pet';
+import { ACTIONS, changed, newPet, order, PET_DEFAULTS, pick, react, settle, start, STAGES, tick, touch, type Action, type Pet, type PetState } from './pet';
 
 let seed = 1;
 const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -68,6 +68,16 @@ describe('contacto', () => {
     const t = touch(p, 0, rng);
     expect(react(t, 'gasto', 10)).toBe(t);
     expect(settle(start(p, 'caminar', 0), 10).action).toBe('observar');
+  });
+});
+
+describe('pedidos', () => {
+  it('entiende órdenes cortas y no las confunde con gastos o preguntas', () => {
+    expect(order('Hacé malabares')).toBe('malabares');
+    expect(order('che robot, caminá un poco')).toBe('caminar');
+    expect(order('¡Enojate!')).toBe('enojarse');
+    expect(order('aburrite porfa')).toBe('aburrirse');
+    for (const t of ['gasté 500 en juguetes', 'jugo 800', '¿cómo vamos?', 'baile 3000']) expect(order(t), t).toBeNull();
   });
 });
 

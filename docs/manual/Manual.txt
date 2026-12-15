@@ -1,7 +1,7 @@
 ﻿MIS FINANZAS — MANUAL DE USO
 
 Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de
-ejemplo. Versión 0.11.0, diciembre de 2026.
+ejemplo. Versión 0.12.0, diciembre de 2026.
 
 CONTENIDO
 
@@ -469,8 +469,9 @@ Contesta qué anotó y lo podés corregir en Inicio.
 LA MASCOTA
 
 El robot parpadea, mira y reacciona cuando anotás. Si no lo tocás, evoluciona de
-a poco: primero se aburre (cerca de 1 minuto), le salen brazos (cerca de 2),
-piernas, y después camina, juega, estudia, escala los bordes o se duerme.
+a poco: primero mira y se aburre; cerca de los 45 segundos se le va el círculo y
+le salen cuerpo y brazos desde el cuello, después las piernas, y entonces
+camina, hace malabares, baila, aplaude, juega, estudia, se enoja o se duerme.
 
 - Si ya le salieron brazos o piernas, o está lejos, un toque lo devuelve a su
   forma y lugar. Otro toque abre el asistente.
@@ -478,6 +479,13 @@ piernas, y después camina, juega, estudia, escala los bordes o se duerme.
 - Cuando usás la app vuelve a su lugar para no tapar botones.
 - Festeja ahorros y metas cumplidas y se preocupa si se pasa un presupuesto.
 - Si interrumpís seguido una actividad, la hace menos.
+
+PEDIRLE COSAS
+
+Abrí el asistente y tocá uno de los botones de abajo (Caminá, Malabares, Bailá,
+Jugá, Divertite, Aburrite, Enojate, Dormí), o escribilo: "hacé malabares",
+"caminá", "enojate". La ventana se cierra para que lo veas. Un toque lo devuelve
+a su forma original.
 
 JUGAR CON ÉL
 

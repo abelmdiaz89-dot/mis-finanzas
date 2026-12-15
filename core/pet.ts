@@ -1,10 +1,10 @@
 // La mascota: máquina de estados. No toca la pantalla ni las finanzas; solo decide qué hace y cuándo.
 export type PetState = 'NORMAL' | 'OBSERVANDO' | 'ABURRIDO' | 'DESARROLLANDO_EXTREMIDADES' | 'CAMINANDO' | 'JUGANDO' | 'ESTUDIANDO'
   | 'ESCALANDO' | 'DESCANSANDO' | 'DURMIENDO' | 'MAREADO' | 'ENOJADO' | 'INTERACTUANDO' | 'REINICIANDO';
-export type Face = 'normal' | 'sonrisa' | 'sorpresa' | 'bostezo' | 'preocupado' | 'enojado' | 'dormido' | 'concentrado' | 'risa' | 'mareado';
+export type Face = 'normal' | 'sonrisa' | 'sorpresa' | 'bostezo' | 'preocupado' | 'enojado' | 'dormido' | 'concentrado' | 'risa' | 'mareado' | 'aburrido';
 export type Action = 'quieto' | 'parpadear' | 'mirarIzq' | 'mirarDer' | 'mirarAbajo' | 'cabeza' | 'explorar' | 'postura' | 'bostezar' | 'suspirar' | 'esperar'
   | 'brazos' | 'piernas' | 'caminar' | 'correr' | 'sentarse' | 'estirarse' | 'saltar' | 'jugar' | 'escalar' | 'colgarse' | 'estudiar' | 'bailar'
-  | 'dormir' | 'despertar' | 'saludar' | 'sonreir' | 'sorprender' | 'saltito' | 'mirar' | 'festejar' | 'preocuparse' | 'enojarse' | 'observar' | 'volver' | 'divertirse' | 'marearse' | 'volar';
+  | 'dormir' | 'despertar' | 'saludar' | 'sonreir' | 'sorprender' | 'saltito' | 'mirar' | 'festejar' | 'preocuparse' | 'enojarse' | 'observar' | 'volver' | 'divertirse' | 'marearse' | 'volar' | 'malabares' | 'aplaudir' | 'aburrirse' | 'impacientarse';
 export interface PetPrefs { animations: boolean; talk: boolean; move: boolean; frequency: 'poca' | 'normal' | 'mucha'; discreet: boolean; dislikes: Record<string, number> }
 export const PET_DEFAULTS: PetPrefs = { animations: true, talk: true, move: true, frequency: 'normal', discreet: false, dislikes: {} };
 export interface Pet {
@@ -21,7 +21,7 @@ export interface World { now: number; space: boolean; still: boolean; rng: () =>
 export const newPet = (now: number): Pet => ({ state: 'NORMAL', action: 'quieto', face: 'normal', arms: false, legs: false, idleSince: now, until: now + 4000, history: [], taps: [] });
 
 /** Segundos sin tocarlo para cada etapa. */
-export const STAGES = { calm: 15, bored: 60, arms: 100, legs: 135, free: 165 };
+export const STAGES = { calm: 8, bored: 25, arms: 45, legs: 60, free: 75 };
 export const factor = (p: PetPrefs) => (p.frequency === 'poca' ? 2 : p.frequency === 'mucha' ? 0.5 : 1);
 
 interface Spec { state: PetState; face: Face; secs: number; needs?: 'arms' | 'legs'; travel?: boolean }
@@ -41,17 +41,19 @@ export const ACTIONS: Record<Action, Spec> = {
   saludar: { state: 'INTERACTUANDO', face: 'sonrisa', secs: 1.2 }, sonreir: { state: 'INTERACTUANDO', face: 'sonrisa', secs: 1 },
   sorprender: { state: 'INTERACTUANDO', face: 'sorpresa', secs: 1 }, saltito: { state: 'INTERACTUANDO', face: 'sonrisa', secs: 0.8 }, mirar: { state: 'INTERACTUANDO', face: 'normal', secs: 1 },
   festejar: { state: 'JUGANDO', face: 'sonrisa', secs: 4 }, preocuparse: { state: 'OBSERVANDO', face: 'preocupado', secs: 5 },
-  enojarse: { state: 'ENOJADO', face: 'enojado', secs: 3 }, observar: { state: 'OBSERVANDO', face: 'normal', secs: 4 },
+  enojarse: { state: 'ENOJADO', face: 'enojado', secs: 4 }, observar: { state: 'OBSERVANDO', face: 'normal', secs: 4 },
   volver: { state: 'REINICIANDO', face: 'normal', secs: 0.8 },
   divertirse: { state: 'JUGANDO', face: 'risa', secs: 2.5 }, marearse: { state: 'MAREADO', face: 'mareado', secs: 4 },
   volar: { state: 'JUGANDO', face: 'sorpresa', secs: 2 },
+  malabares: { state: 'JUGANDO', face: 'sonrisa', secs: 9, needs: 'arms' }, aplaudir: { state: 'JUGANDO', face: 'risa', secs: 4, needs: 'arms' },
+  aburrirse: { state: 'ABURRIDO', face: 'aburrido', secs: 6 }, impacientarse: { state: 'ENOJADO', face: 'enojado', secs: 4, needs: 'legs' },
 };
 
 const POOL = {
   awake: ['quieto', 'quieto', 'quieto', 'parpadear', 'mirarIzq', 'mirarDer'],
   calm: ['quieto', 'parpadear', 'mirarIzq', 'mirarDer', 'cabeza', 'explorar', 'postura'],
-  bored: ['quieto', 'parpadear', 'mirarAbajo', 'bostezar', 'suspirar', 'esperar', 'mirarIzq'],
-  free: ['caminar', 'correr', 'sentarse', 'estirarse', 'saltar', 'jugar', 'escalar', 'colgarse', 'estudiar', 'bailar', 'dormir', 'bostezar', 'explorar', 'quieto'],
+  bored: ['quieto', 'parpadear', 'mirarAbajo', 'bostezar', 'suspirar', 'esperar', 'mirarIzq', 'aburrirse'],
+  free: ['caminar', 'malabares', 'aplaudir', 'aburrirse', 'impacientarse', 'divertirse', 'correr', 'sentarse', 'estirarse', 'saltar', 'jugar', 'escalar', 'colgarse', 'estudiar', 'bailar', 'dormir', 'bostezar', 'explorar', 'quieto'],
 } satisfies Record<string, Action[]>;
 
 export function start(p: Pet, action: Action, now: number): Pet {
@@ -119,3 +121,19 @@ export function settle(p: Pet, now: number): Pet {
 }
 
 export const restore = (now: number): Pet => ({ ...newPet(now), state: 'REINICIANDO', action: 'volver', until: now + 800 });
+
+/** Pedidos cortos por chat: "hacé malabares", "caminá". Solo el mensaje entero, para no confundirlos con un gasto. */
+const ORDERS: [RegExp, Action][] = [
+  [/^(camina|caminar|pasea|anda a caminar)( un poco)?$/, 'caminar'], [/^(corre|correr)$/, 'correr'],
+  [/^(hace |hacer |hacete |haceme )?(unos )?(malabares?|marabares)$/, 'malabares'], [/^(baila|bailar|bailate)( un poco)?$/, 'bailar'],
+  [/^(salta|saltar)$/, 'saltar'], [/^(juga|jugar|juga un rato)$/, 'jugar'], [/^(aplaudi|aplaudir|aplaudime)$/, 'aplaudir'],
+  [/^(dormi|dormite|dormir|anda a dormir)$/, 'dormir'], [/^(enojate|enojarte|hacete el enojado)$/, 'enojarse'],
+  [/^(aburrite|aburrirte|hacete el aburrido)$/, 'aburrirse'], [/^(divertite|divertirte|reite|reir|reirte)$/, 'divertirse'],
+  [/^(estudia|estudiar)$/, 'estudiar'], [/^(saluda|saludar|saludame)$/, 'saludar'], [/^(sentate|sentarte)$/, 'sentarse'],
+  [/^(trepa|escala|escalar)$/, 'escalar'], [/^(colgate|colgarte)$/, 'colgarse'],
+];
+export function order(text: string): Action | null {
+  const t = text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^((che|robot|robotito|dale) )+/, '').replace(/ (por favor|porfa|robot)$/, '');
+  return ORDERS.find(([re]) => re.test(t))?.[1] ?? null;
+}

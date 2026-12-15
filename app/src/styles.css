@@ -104,9 +104,10 @@ main, .app { position: relative; }
 .trash:disabled { opacity: .4; }
 .trash svg { width: 18px; height: 18px; flex-shrink: 0; } .trash.armed { color: var(--bad); }
 .pet { position: fixed; right: 12px; bottom: calc(132px + var(--sab)); width: 48px; height: 48px; z-index: 4; pointer-events: none; }
-.fab { position: absolute; inset: 0; width: 48px; height: 48px; min-height: 0; border-radius: 50%; padding: 4px; pointer-events: auto;
-  border: 2px solid #8b93f8; background: linear-gradient(135deg, #2f86e8, #6d4be8); box-shadow: 0 0 16px #4f7df066; }
-.fab svg { width: 100%; height: 100%; display: block; }
+.fab { position: absolute; inset: 0; width: 48px; height: 48px; min-height: 0; border: 0; border-radius: 50%; padding: 4px; background: none; pointer-events: auto; isolation: isolate; }
+.fab::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: 50%; border: 2px solid #8b93f8;
+  background: linear-gradient(135deg, #2f86e8, #6d4be8); box-shadow: 0 0 16px #4f7df066; transition: opacity .8s; }
+.fab svg { width: 100%; height: 100%; display: block; overflow: visible; }
 .page { padding-bottom: 130px; }
 .turns { max-height: 55vh; overflow-y: auto; margin-bottom: 10px; }
 .pre { white-space: pre-wrap; } .used { border: 0; padding: 4px 0; background: none; font-size: 12px; }
@@ -171,9 +172,16 @@ input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 9
 /* La mascota. Solo se animan transformaciones (liviano para la batería). */
 .pet-move { position: absolute; inset: 0; transition: transform ease-in-out; }
 .pet-act { position: absolute; inset: 0; transition: transform .5s; }
-.limbs { position: absolute; left: -24px; top: -24px; width: 96px; height: 96px; overflow: visible; }
-.limb { transform: scale(0); opacity: 0; transition: transform 2.4s cubic-bezier(.3,1.4,.5,1), opacity .8s; }
+.limb { transform: scale(0); opacity: 0; transition: transform .9s cubic-bezier(.3,1.4,.5,1), opacity .6s; }
+.body { opacity: 0; transition: opacity .8s; }
+.fab .figure { transform: translateY(1.5px); transition: transform 1s; }
+/* Al evolucionar se va el círculo y queda el robot entero: los brazos salen del cuello. */
+.pet.arms .fab::before { opacity: 0; }
+.pet.arms .body { opacity: 1; }
+.pet.arms .fab .figure { transform: translate(-3.6px, -5px) scale(1.15); }
 .pet.arms .limb.arm, .pet.legs .limb.leg { transform: scale(1); opacity: 1; }
+.pet.legs .pet-act { top: -18px; bottom: 18px; }
+.pet-act { transition: transform .5s, top .8s, bottom .8s; }
 .pet[data-state="INTERACTUANDO"] .limb, .pet[data-state="REINICIANDO"] .limb { transition-duration: .6s; }
 .fab .head, .fab .look, .fab .eyes { transform-box: fill-box; transform-origin: center; transition: transform .35s; }
 .pet[data-face="dormido"] .eyes { transform: scaleY(.15); }
@@ -192,9 +200,9 @@ input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 9
 .pet[data-action="saltito"] .pet-act { animation-iteration-count: 1; }
 .pet[data-action="bailar"] .pet-act { animation: baile .8s ease-in-out infinite; }
 .pet[data-action="bostezar"] .pet-act, .pet[data-action="estirarse"] .pet-act { animation: estirar 2.8s ease-in-out; }
-.pet.arms[data-action="bostezar"] .arm.l, .pet.arms[data-action="estirarse"] .arm.l, .pet.arms[data-action="festejar"] .arm.l, .pet.arms[data-action="colgarse"] .arm.l { transition-duration: .6s; transform: rotate(140deg); }
-.pet.arms[data-action="bostezar"] .arm.r, .pet.arms[data-action="estirarse"] .arm.r, .pet.arms[data-action="festejar"] .arm.r, .pet.arms[data-action="colgarse"] .arm.r { transition-duration: .6s; transform: rotate(-140deg); }
-.pet.arms[data-action="saludar"] .arm.r { animation: saluda .4s ease-in-out 3 alternate; }
+.pet.arms[data-action="bostezar"] .arm.l, .pet.arms[data-action="estirarse"] .arm.l, .pet.arms[data-action="festejar"] .arm.l, .pet.arms[data-action="colgarse"] .arm.l, .pet.arms[data-action="volar"] .arm.l { transform: rotate(65deg); }
+.pet.arms[data-action="bostezar"] .arm.r, .pet.arms[data-action="estirarse"] .arm.r, .pet.arms[data-action="festejar"] .arm.r, .pet.arms[data-action="colgarse"] .arm.r, .pet.arms[data-action="volar"] .arm.r { transform: rotate(-65deg); }
+.pet.arms[data-action="saludar"] .arm.r { animation: saluda .35s ease-in-out infinite alternate; }
 .pet.legs[data-action="caminar"] .leg.l, .pet.legs[data-action="caminar"] .arm.r, .pet.legs[data-action="escalar"] .leg.l, .pet[data-action="escalar"] .arm.l { animation: paso .45s ease-in-out infinite alternate; }
 .pet.legs[data-action="caminar"] .leg.r, .pet.legs[data-action="caminar"] .arm.l, .pet.legs[data-action="escalar"] .leg.r, .pet[data-action="escalar"] .arm.r { animation: paso .45s ease-in-out infinite alternate-reverse; }
 .pet.legs[data-action="correr"] .leg.l { animation: paso .2s infinite alternate; } .pet.legs[data-action="correr"] .leg.r { animation: paso .2s infinite alternate-reverse; }
@@ -202,10 +210,47 @@ input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 9
 .pet[data-action="colgarse"] .pet-act { animation: hamaca 1.6s ease-in-out infinite alternate; transform-origin: 50% -12px; }
 .pet.legs[data-action="sentarse"] .leg.l { transform: rotate(70deg); } .pet.legs[data-action="sentarse"] .leg.r { transform: rotate(-70deg); }
 .pet[data-action="sentarse"] .pet-act { transform: translateY(9px); }
-.pet.arms[data-action="estudiar"] .arm.l { transform: rotate(-45deg); } .pet.arms[data-action="estudiar"] .arm.r { transform: rotate(45deg); }
+.pet.arms[data-action="estudiar"] .arm.l { transform: scale(.8) rotate(-65deg); } .pet.arms[data-action="estudiar"] .arm.r { transform: scale(.8) rotate(65deg); }
+.pet[data-action="caminar"] .pet-act { animation: paso-cuerpo .45s ease-in-out infinite alternate; }
+.pet[data-action="caminar"][data-dir="l"] .look, .pet[data-action="correr"][data-dir="l"] .look { transform: translateX(-2px); }
+.pet[data-action="caminar"][data-dir="r"] .look, .pet[data-action="correr"][data-dir="r"] .look { transform: translateX(2px); }
+.balls { display: none; }
+.pet[data-action="malabares"] .balls { display: inline; }
+.pet[data-action="malabares"] .balls circle { animation: malabar 1.2s linear infinite; }
+.pet[data-action="malabares"] .balls circle:nth-child(2) { animation-delay: -.4s; }
+.pet[data-action="malabares"] .balls circle:nth-child(3) { animation-delay: -.8s; }
+.pet.arms[data-action="malabares"] .arm.l { animation: brazo-l .3s ease-in-out infinite alternate; }
+.pet.arms[data-action="malabares"] .arm.r { animation: brazo-r .3s ease-in-out infinite alternate-reverse; }
+.pet.arms[data-action="bailar"] .arm.l, .pet.arms[data-action="divertirse"] .arm.l { animation: brazo-l .4s ease-in-out infinite alternate; }
+.pet.arms[data-action="bailar"] .arm.r, .pet.arms[data-action="divertirse"] .arm.r { animation: brazo-r .4s ease-in-out infinite alternate-reverse; }
+.pet.arms[data-action="jugar"] .arm.r { animation: brazo-r .8s ease-in-out infinite alternate; }
+.pet.arms[data-action="aplaudir"] .arm.l { animation: aplauso-l .22s ease-in-out infinite alternate; }
+.pet.arms[data-action="aplaudir"] .arm.r { animation: aplauso-r .22s ease-in-out infinite alternate; }
+/* Enojado: brazos cruzados, patea el piso y se pone colorado. */
+.pet.arms[data-action="enojarse"] .arm.l, .pet.arms[data-action="impacientarse"] .arm.l { transform: scale(.72) rotate(-100deg); }
+.pet.arms[data-action="enojarse"] .arm.r, .pet.arms[data-action="impacientarse"] .arm.r { transform: scale(.72) rotate(100deg); }
+.pet.legs[data-action="enojarse"] .leg.r, .pet.legs[data-action="impacientarse"] .leg.r { animation: pisoton .28s ease-in infinite alternate; }
+.pet[data-action="enojarse"] .head, .pet[data-action="impacientarse"] .head { animation: no .35s ease-in-out infinite; }
+.pet[data-face="enojado"] .visor { fill: #56143c; } .pet[data-face="enojado"] .iris, .pet[data-face="enojado"] .tip { fill: #ff7b7b; }
+/* Aburrido: ojos caídos, cabeza de costado y el pie marcando el tiempo. */
+.pet[data-face="aburrido"] .eyes { transform: scaleY(.45); }
+.pet[data-action="aburrirse"] .head { transform: translateY(2px) rotate(11deg); }
+.pet.legs[data-action="aburrirse"] .leg.r { animation: pisoton .7s ease-in-out infinite alternate; }
+.heart { animation: latido 2.4s ease-in-out infinite; }
+.tricks { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; }
+.tricks .chip { flex-shrink: 0; min-height: 30px; padding: 3px 10px; font-size: 12px; }
+@keyframes paso-cuerpo { to { transform: translateY(-3px); } }
+@keyframes malabar { 0%, 100% { transform: translate(5px, 34px); } 28% { transform: translate(12px, -3px); } 55% { transform: translate(36px, -3px); } 78% { transform: translate(43px, 34px); } 90% { transform: translate(28px, 44px); } }
+@keyframes brazo-l { from { transform: rotate(5deg); } to { transform: rotate(60deg); } }
+@keyframes brazo-r { from { transform: rotate(-5deg); } to { transform: rotate(-60deg); } }
+@keyframes aplauso-l { from { transform: scale(.75) rotate(-60deg); } to { transform: scale(.75) rotate(-92deg); } }
+@keyframes aplauso-r { from { transform: scale(.75) rotate(60deg); } to { transform: scale(.75) rotate(92deg); } }
+@keyframes pisoton { to { transform: rotate(-30deg); } }
+@keyframes no { 25% { transform: translateX(-2px); } 75% { transform: translateX(2px); } }
+@keyframes latido { 50% { opacity: .45; } }
 .prop { position: absolute; pointer-events: none; }
 .ball { width: 11px; height: 11px; border-radius: 50%; background: #fbb315; left: -18px; top: 38px; animation: pelota .8s ease-in-out infinite alternate; }
-.book { left: 14px; top: 34px; font-size: 18px; }
+.book { left: 14px; top: 40px; font-size: 18px; }
 .zzz { right: -6px; top: -16px; color: #8b93f8; font-weight: 700; animation: flota 2.2s ease-in-out infinite; }
 .pet-say { position: absolute; bottom: 56px; width: max-content; max-width: min(200px, 56vw); background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 14px; padding: 6px 10px; font-size: 12px; line-height: 1.3; box-shadow: 0 4px 14px #0003; animation: aparece .25s ease-out; }
 .pet-say.to-left { right: 0; border-bottom-right-radius: 4px; } .pet-say.to-right { left: 0; border-bottom-left-radius: 4px; }
@@ -226,7 +271,7 @@ input.small { width: 82px; min-height: 34px; padding: 4px 10px; border-radius: 9
 @keyframes salto { 40% { transform: translateY(-16px); } 70% { transform: translateY(0) scale(1.08, .92); } }
 @keyframes baile { 25% { transform: rotate(-14deg) translateX(-4px); } 75% { transform: rotate(14deg) translateX(4px); } }
 @keyframes estirar { 50% { transform: scale(.94, 1.12); } }
-@keyframes saluda { from { transform: rotate(-110deg); } to { transform: rotate(-150deg); } }
+@keyframes saluda { from { transform: rotate(-50deg); } to { transform: rotate(-78deg); } }
 @keyframes paso { from { transform: rotate(-28deg); } to { transform: rotate(28deg); } }
 @keyframes hamaca { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
 @keyframes pelota { to { transform: translateY(-26px); } }
