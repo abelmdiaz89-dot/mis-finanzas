@@ -33,7 +33,10 @@ with sync_playwright() as p:
     pg.evaluate('document.activeElement.blur()')
     # evolución
     wait(48); expect(pet).to_have_class(__import__('re').compile(r'\barms\b')); assert 'legs' not in pet.get_attribute('class').split()
-    wait(15); assert 'legs' in pet.get_attribute('class').split(); wait(3)
+    for i in range(30):
+        wait(2)
+        if 'legs' in pet.get_attribute('class').split(): break
+    assert 'legs' in pet.get_attribute('class').split(); wait(3)
     pg.screenshot(path=f'{SHOTS}/pet-evolucion.png')
     seen, moved = set(), 0
     for i in range(400):

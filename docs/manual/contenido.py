@@ -1,7 +1,7 @@
 # Texto del manual: única fuente para Word, PDF y TXT.
 # ('h', subtítulo) · ('p', párrafo) · ('l', [pasos numerados]) · ('b', [viñetas]) · ('img', captura)
 TITULO = 'Mis finanzas — Manual de uso'
-INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.12.1, diciembre de 2026.'
+INTRO = 'Guía práctica, paso a paso, de todas las funciones. Las capturas usan datos de ejemplo. Versión 0.12.2, diciembre de 2026.'
 SECCIONES = [
  ('Empezar en 5 minutos', [
    ('p', 'Si es la primera vez, hacé esto en orden. Cada punto se explica en detalle más adelante.'),
@@ -40,8 +40,8 @@ SECCIONES = [
 
  ('Compras inteligentes', [
    ('p', 'El carrito arriba a la izquierda, en Inicio, abre las compras del súper, la despensa del hogar y las recomendaciones. La flecha de arriba vuelve al chat.'),
-   ('h', 'La lista de compras'),
-   ('p', 'Anotá lo que falta en "Qué comprar > Lista de compras" (por ejemplo "2 leche"). Ahí se tilda y se tacha. Cuando estás en el súper, abrí "Compra", elegí el comercio y la lista aparece adentro: escribí el precio de cada producto (te sugiere el último que pagaste) y tocá ✓. El producto se tacha, pasa a la compra con su precio y se suma al total de arriba. Lo que no está en la lista lo agregás escribiendo abajo, como siempre.'),
+   ('h', 'La lista se completa sola'),
+   ('p', 'Mientras cargás una compra, "Qué comprar > Lista de compras" la acompaña: lo que agregás y ya estaba en la lista se tilda y toma la cantidad y el precio de la compra; lo que no estaba se agrega tildado. Los que vienen de una compra llevan un carrito chiquito. Si quitás un producto de la compra o la descartás, la lista vuelve a como estaba.'),
    ('h', 'Cargar una compra'),
    ('l', ['Tocá el carrito, escribí dónde estás comprando y tocá la flecha. El comercio queda guardado: la próxima lo tocás.', 'Escribí cada producto en la barra de abajo, como en WhatsApp: "yerba 4 x 5000", "5 edulcorante 2500", "arroz 1kg 2 x 1800", "carne 1,5 kg total 12000".', 'El precio es por unidad. Si es el total del renglón, poné "total" delante.', 'Con + y − cambiás la cantidad. Tocando el producto editás precio, categoría, observaciones y vencimiento.', 'Arriba de la barra: Descartar, Guardar (deja el borrador) y Finalizar. Al finalizar elegí cómo pagaste y confirmá.']),
    ('p', 'Arriba queda el total; el ícono del local muestra comercio, fecha y cantidad. Para quitar un comercio: Configuración > Comercios guardados.'),

@@ -79,13 +79,16 @@ with sync_playwright() as p:
     expect(tip('Yerba')).to_contain_text('3 compras (7)')
     btn('Armar la lista con esto').click(); expect(pg.locator('.shop')).to_contain_text('Yerba × 3')
     pg.screenshot(path=f'{SHOTS}/que-comprar.png', full_page=True)
-    # la lista dentro de la compra: precio por producto, se tacha y suma al total
-    tab('Compra'); start('Día'); sec = pg.locator('.sub', has_text='Lista de compras'); expect(sec).to_contain_text('Yerba × 3')
-    pg.get_by_label('Precio de Yerba').fill('2000'); pg.get_by_label('Comprado: Yerba').click()
-    expect(sec.locator('.done', has_text='Yerba')).to_be_visible(); expect(pg.locator('.shop-head .total')).to_contain_text('6.000')
-    pg.get_by_label('Precio de Edulcorante').fill('1000'); pg.get_by_label('Comprado: Edulcorante').click(); expect(pg.locator('.shop-head .total')).to_contain_text('7.000')
-    pg.screenshot(path=f'{SHOTS}/compra-lista.png'); btn('Descartar').click(); btn('¿Seguro?').click()
-    nav('Inicio'); btn('Compras inteligentes').click(); tab('Qué comprar')
+    # lo que se carga en la compra completa la lista de Qué comprar
+    nav('Estadísticas'); btn('Nosotros').click(); pg.get_by_label('Mostrar el detalle (productos, precios y pago)').check(); nav('Inicio'); btn('Compras inteligentes').click()
+    tab('Compra'); start('Día'); add('yerba 4 x 2000'); add('fideos 2 x 900'); nav('Inicio'); btn('Compras inteligentes').click(); tab('Qué comprar')
+    row = lambda n: pg.locator('.shop li', has_text=n)
+    expect(row('Yerba × 4')).to_contain_text('$\xa02.000 c/u'); expect(row('Yerba × 4').locator('svg.from-cart')).to_have_count(1)
+    expect(row('Yerba × 4').get_by_role('checkbox')).to_be_checked(); expect(row('Fideos × 2').get_by_role('checkbox')).to_be_checked()
+    expect(row('Edulcorante').get_by_role('checkbox')).not_to_be_checked(); pg.screenshot(path=f'{SHOTS}/lista-vinculada.png', full_page=True)
+    tab('Compra'); btn('Descartar').click(); btn('¿Seguro?').click(); tab('Qué comprar')
+    nav('Estadísticas'); btn('Nosotros').click(); pg.get_by_label('Mostrar el detalle (productos, precios y pago)').uncheck(); nav('Inicio'); btn('Compras inteligentes').click(); tab('Qué comprar')
+    expect(row('Yerba × 3').get_by_role('checkbox')).not_to_be_checked(); expect(pg.locator('.shop')).not_to_contain_text('Fideos')
     tab('Precios'); expect(pg.locator('.shop')).to_contain_text('Más barato: Carrefour'); pg.screenshot(path=f'{SHOTS}/precios.png')
 
     # PRUEBAS 5 y 7: en las estadísticas, una sola vez

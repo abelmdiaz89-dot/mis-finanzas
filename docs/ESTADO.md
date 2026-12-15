@@ -71,6 +71,7 @@ Falta: sincronizar objetivos, presupuestos, tarjetas, préstamos y gastos fijos;
 - Evoluciona antes: brazos 45 s, piernas 60 s.
 - Sin probar en teléfonos reales ni Safari.
 
-## 0.12.1
+## 0.12.2
 
-- La lista de compras aparece dentro de la compra: precio por producto, ✓ tacha y suma al total.
+- Se vuelve a la pantalla de compra de 0.12.0 (se quitó la lista dentro de la compra).
+- La lista de Qué comprar se completa con lo que se carga en la compra: tilda, cantidad y precio, o agrega lo nuevo (con carrito). Se deshace al quitar el producto o descartar.

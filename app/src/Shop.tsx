@@ -66,19 +66,6 @@ function Cart({ head, open }: { head: ReactNode; open: (id: string) => void }) {
   </div>;
 }
 
-/** Una línea de la lista dentro de la compra: se escribe el precio, se tacha y suma al total. */
-function ListRow({ entry, item, last, onAdd, onEdit }: { entry: { id: string; data: { name: string; qty: number } }; item?: Item; last: number | null; onAdd: (text: string) => void; onEdit: (i: Item) => void }) {
-  const [price, setPrice] = useState('');
-  const d = entry.data;
-  if (item) return <li className="row between"><button className="item" onClick={() => onEdit(item)} aria-label={`Editar ${d.name}`}>
-    <span className="done"><b>✓ {d.name} × {fmtQty(item.qty, item.measure)}</b></span><strong>{money(itemTotal(item))}</strong></button></li>;
-  const go = () => { const n = price.trim() || (last ? fromMinor(last) : ''); onAdd(`${d.name} ${fromMinor(Math.round(d.qty * 100))}${n ? ` x ${n}` : ''}`); setPrice(''); };
-  return <li className="row between"><span className="grow"><b>{d.name} × {fmtQty(d.qty)}</b></span>
-    <input className="small" inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }}
-      placeholder={last ? fromMinor(last) : 'Precio'} aria-label={`Precio de ${d.name}`} />
-    <button type="button" className="send" aria-label={`Comprado: ${d.name}`} onClick={go}>✓</button></li>;
-}
-
 function Draft({ head, id, p, onLeave }: { head: ReactNode; id: string; p: Purchase; onLeave: () => void }) {
   const { state } = useStore();
   const [text, setText] = useState('');
@@ -95,7 +82,7 @@ function Draft({ head, id, p, onLeave }: { head: ReactNode; id: string; p: Purch
   const typed = productKey(text);
   const inCart = new Set(p.items.map(i => productKey(i.name, ss.aliases(state))));
   const suggestions = [...names].filter(([k, i]) => (typed ? k.includes(typed) && k !== typed : !inCart.has(k) && i.store === p.store)).slice(0, 8);
-  const entries = ss.listEntries(state).filter(d => !d.data.done || inCart.has(d.data.key));
+  const pending = ss.listEntries(state).filter(d => !d.data.done && !inCart.has(d.data.key));
   const add = () => {
     if (!text.trim()) return;
     if (!good.length) { setError('No entendí el producto. Probá: yerba 4 x 5000'); return; }
@@ -123,9 +110,9 @@ function Draft({ head, id, p, onLeave }: { head: ReactNode; id: string; p: Purch
           <strong>{money(itemTotal(i))}</strong></button>
         <span className="stepper"><button aria-label={`Menos ${i.name}`} disabled={i.qty <= 1} onClick={() => setQty(i, Math.max(1, i.qty - 1))}>−</button>
           <b>{fmtQty(i.qty, i.measure)}</b><button aria-label={`Más ${i.name}`} onClick={() => setQty(i, i.qty + 1)}>+</button></span></li>)}</ul>
-      {entries.length > 0 && <section className="sub"><h3>Lista de compras · falta {entries.filter(d => !inCart.has(d.data.key) && !d.data.done).length}</h3>
-        <ul className="list">{entries.map(d => <ListRow key={d.id} entry={d} item={p.items.find(x => productKey(x.name, ss.aliases(state)) === d.data.key)}
-          last={names.get(d.data.key)?.unitPriceMinor ?? null} onAdd={t => { const l = parseLine(t, today()); if (l) ss.addItems(id, [l]); }} onEdit={setEdit} />)}</ul></section>}
+      {pending.length > 0 && <details className="sub"><summary>Te falta de la lista ({pending.length})</summary><div className="options">{pending.map(d => <button key={d.id} className="chip"
+        onClick={() => { const last = names.get(d.data.key); setText(`${d.data.name} ${fromMinor(Math.round(d.data.qty * 100))}${last?.unitPriceMinor ? ` x ${fromMinor(last.unitPriceMinor)}` : ''}`); }}>
+        {d.data.name} ({fmtQty(d.data.qty)})</button>)}</div></details>}
       {cats.length > 1 && <p className="muted">{cats.map(([c, v]) => `${c} ${Math.round((v / total) * 100)}%`).join(' · ')}</p>}
       <div ref={end} />
     </div>
@@ -396,7 +383,9 @@ function Suggestions() {
       {!list.length && <p className="muted">La lista está vacía.</p>}
       <ul className="list">{list.map(d => <li key={d.id} className="row between">
         <label className="check-line"><input type="checkbox" checked={d.data.done} onChange={() => ss.toggleList(d.id)} />
-          <span className={d.data.done ? 'done' : ''}>{d.data.name} × {fmtQty(d.data.qty)}</span></label>
+          <span className={d.data.done ? 'done' : ''}>{d.data.name} × {fmtQty(d.data.qty)}</span>
+          {d.data.priceMinor != null && <small className="muted"> · {money(d.data.priceMinor)} c/u</small>}
+          {(d.data.fromCart || d.data.via) && <svg className="from-cart" viewBox="0 0 24 24" role="img" aria-label="Cargado desde una compra"><title>Cargado desde una compra</title><path d="M3 4h2.5l2 10h10l2-7H7" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /><circle cx="9.5" cy="19" r="1.3" fill="currentColor" /><circle cx="16.5" cy="19" r="1.3" fill="currentColor" /></svg>}</label>
         <button className="plain" aria-label={`Quitar ${d.data.name}`} onClick={() => ss.removeFromList(d.id)}>✕</button></li>)}</ul>
     </section>
   </>;

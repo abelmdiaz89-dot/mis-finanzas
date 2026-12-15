@@ -1,6 +1,6 @@
 // Acciones de compras inteligentes: borradores, confirmación (con su gasto), stock, listas e historial.
 import { firstDueDate, type Plan } from '../../core/agenda';
-import { guessCategory, productKey, purchaseTotal, STORES, type Item, type Line, type ListEntry, type Payment, type Purchase, type StockEvent, type StockPhrase, type Summary } from '../../core/shop';
+import { guessCategory, linkList, productKey, purchaseTotal, STORES, type Item, type Line, type ListEntry, type Payment, type Purchase, type StockEvent, type StockPhrase, type Summary } from '../../core/shop';
 import { analyze, byCategory, priceRecords } from '../../core/shop';
 import type { Doc, DocKind } from '../../core/shop-sync';
 import { strip } from '../../core/parser';
@@ -50,8 +50,13 @@ export function newDraft(store: string): string {
   setShop(shop => [...shop, { id, kind: 'draft', data, private: true }]);
   return id;
 }
-export const editDraft = (id: string, fn: (p: Purchase) => Purchase) => setShop(shop => shop.map(d => (d.id === id && d.kind === 'draft' ? { ...d, data: fn(d.data) } : d)));
-export const discardDraft = (id: string) => setShop(shop => shop.filter(d => d.id !== id));
+const link = (shop: Doc[], id: string, items: Item[]) => linkList(shop, id, items, n => productKey(n, aliases(getState())), () => `list:${uid()}`, getState().shopPrefs.shareDetail);
+export const editDraft = (id: string, fn: (p: Purchase) => Purchase) => setShop(shop => {
+  const next = shop.map(d => (d.id === id && d.kind === 'draft' ? { ...d, data: fn(d.data) } : d));
+  const draft = next.find(d => d.id === id && d.kind === 'draft');
+  return draft ? link(next, id, (draft.data as Purchase).items) : next;   // la lista de "Qué comprar" acompaña lo que se va cargando
+});
+export const discardDraft = (id: string) => setShop(shop => link(shop, id, []).filter(d => d.id !== id));
 
 /** Si ya corregiste la categoría o el envase de un producto, se recuerda para la próxima. */
 export function itemFromLine(l: Line): Item {
@@ -125,13 +130,13 @@ export function confirmPurchase(draftId: string, c: Closing): string {
   }
   const done: Purchase = { ...p, payments: link ? [] : total ? c.payments : [], txIds: txs.map(t => t.id), planIds: plans.map(x => x.id),
     planData: plans, linkedTxId: link?.id ?? null, deletedAt: null,
-    planned: p.planned ?? listEntries(s).filter(d => !d.data.done).map(({ data }) => ({ key: data.key, name: data.name, qty: data.qty })) };
+    planned: p.planned ?? listEntries(s).filter(d => !d.data.fromCart && (!d.data.done || d.data.via === draftId)).map(({ data }) => ({ key: data.key, name: data.name, qty: data.via === draftId ? data.wasQty ?? data.qty : data.qty })) };
   const keys = new Set(done.items.map(i => productKey(i.name, aliases(s))));
   const fix = link && !link.isPlan && c.fixAmount && link.amountMinor !== total;
   update(st => ({
     txs: [...(fix ? st.txs.map(t => (t.id === link.id ? { ...t, amountMinor: total, version: t.version + 1, updatedAt: now() } : t)) : st.txs), ...txs],
     plans: plans.length ? [...st.plans, ...plans] : st.plans,
-    shop: [...st.shop.filter(d => d.id !== draftId).map(d => (d.kind === 'list' && keys.has(d.data.key) ? { ...d, data: { ...d.data, done: true } } : d)),
+    shop: [...st.shop.filter(d => d.id !== draftId).map(d => { if (d.kind !== 'list') return d; const { via, wasQty: _q, wasDone: _w, ...rest } = d.data as ListEntry; return via === draftId || keys.has(rest.key) ? { ...d, data: { ...rest, done: true } } : d; }),
       { id: draftId, kind: 'purchase' as const, owner: st.sync?.userId, private: !st.shopPrefs.shareDetail, data: done }, ...derived(draftId, done, st)],
   }));
   return '';

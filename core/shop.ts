@@ -20,7 +20,32 @@ export interface Purchase {
 export type EventType = 'compra' | 'consumo' | 'descarte' | 'conteo' | 'ajuste' | 'visto';
 export interface StockEvent { key: string; name: string; type: EventType; qty: number; date: string; at: string; measure?: Measure; purchaseId?: string; expires?: string | null }
 export interface Summary { purchaseId: string; store: string; date: string; totalMinor: number; cats: Record<string, number> }
-export interface ListEntry { key: string; name: string; qty: number; done: boolean }
+/** priceMinor y fromCart: lo que quedó anotado desde una compra. via/was*: la compra en curso que lo tocó (para deshacerlo si se quita). */
+export interface ListEntry { key: string; name: string; qty: number; done: boolean; priceMinor?: number | null; fromCart?: boolean; via?: string; wasQty?: number; wasDone?: boolean }
+
+/** Lo que una compra en curso hace con la lista: tilda lo que está, agrega lo que no estaba y ajusta cantidad y precio. */
+export function linkList<T extends { id: string; kind: string; data: unknown }>(shop: T[], draftId: string, items: Item[], keyOf: (name: string) => string, newId: () => string, share = true): T[] {
+  // Sin "mostrar el detalle", lo compartido solo se tilda: ni precio ni cantidad nueva salen del dispositivo, y lo nuevo queda privado.
+  const by = new Map<string, { name: string; qty: number; total: number | null }>();
+  for (const i of items) {
+    const k = keyOf(i.name), o = by.get(k);
+    by.set(k, { name: o?.name ?? i.name, qty: (o?.qty ?? 0) + i.qty, total: o ? (o.total === null || i.totalMinor === null ? null : o.total + i.totalMinor) : i.totalMinor });
+  }
+  const unit = (v: { qty: number; total: number | null }) => (v.total === null || !v.qty ? null : Math.round(v.total / v.qty));
+  const out: T[] = [];
+  for (const d of shop) {
+    if (d.kind !== 'list') { out.push(d); continue; }
+    const e = d.data as ListEntry, v = by.get(e.key);
+    if (v) { by.delete(e.key); out.push({ ...d, data: { ...e, done: true, ...((d as { private?: boolean }).private || share ? { qty: v.qty, priceMinor: unit(v) } : {}), via: draftId, wasQty: e.via === draftId ? e.wasQty : e.qty, wasDone: e.via === draftId ? e.wasDone : e.done } }); }
+    else if (e.via === draftId) {
+      if (e.fromCart) continue;                                     // la agregó esta compra: se quita con el producto
+      const { via: _v, wasQty, wasDone, priceMinor: _p, ...rest } = e;
+      out.push({ ...d, data: { ...rest, qty: wasQty ?? e.qty, done: wasDone ?? false } });
+    } else out.push(d);
+  }
+  for (const [key, v] of by) out.push({ id: newId(), kind: 'list', private: !share, data: { key, name: v.name, qty: v.qty, done: true, priceMinor: unit(v), fromCart: true, via: draftId } } as unknown as T);
+  return out;
+}
 
 export const STORES = ['Gómez Pardo', 'Carrefour', 'Chango Más', 'Libertad', 'Makro', 'Almacén', 'Verdulería', 'Carnicería', 'Farmacia', 'Otros'];
 export const METHODS = ['Efectivo', 'Débito', 'Crédito', 'Transferencia', 'Billetera virtual', 'Otros'];
